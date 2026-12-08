@@ -12,3 +12,12 @@ Python reads. It never reads payload. It is the last task; the project works wit
 commands touching your real network interface, `chmod 777`, skipped tests.
 **Demo plan:** 1) A0 vs A1 vs A3 graph, 2) S2 rate drop live, 3) lease flips call into Voice tin (show `tc -s qdisc`), 4) `kill -9` controller ->
 watchdog restores, 5) show PROGRESS.md/SLIDE_MAP honesty tags. Keep a recorded backup video.
+
+## Antigravity (Google) setup
+1. Open this folder as the workspace in Antigravity (desktop app or `agy` CLI). It auto-loads AGENTS.md and GEMINI.md; `.agents/` holds rules, subagents, skills and workflows.
+2. Rules panel: set `.agents/rules/no-fake-evidence.md` and `testbed-safety.md` to ALWAYS ON. Keep terminal commands on review/strict mode for anything with sudo.
+3. Model selector: Orchestrator with Neon planning and Hydrogen executing (Neon High / Hydrogen Low-Medium). Names and limits change; check the selector.
+4. Wave 1 (single agent, serial): type `/next-task` workflow, or ask it to follow `.agents/workflows/next-task.md`. You approve sudo.
+5. Wave 2 (parallel): type `/swarm`, press Tab, paste the prompt from docs/SWARM_PLAN.md.
+6. Never swarm kernel/testbed work: workers share your one machine and the same `harp_*` namespaces. `scripts/tb.sh` blocks a second operator.
+Claude Code still works from the same repo (CLAUDE.md, .claude/). AGENTS.md is the shared source of truth.
