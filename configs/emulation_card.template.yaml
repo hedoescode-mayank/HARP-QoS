@@ -1,0 +1,7 @@
+# Copy into each result folder; every field must be filled by scripts/emulation_card.sh output, not by hand-guessing.
+label: EMULATED            # or "PHYSICAL DEVICE, EMULATED ISP"
+software: {kernel: , iproute2: , cake: , netem: , iperf3: , flent: , cake_autorate_tag: v3.2.1, cake_autorate_commit: }
+host: {cpu: , vm_or_bare_metal: , governor: , pinning: }
+bottleneck: {dl_mbit: , ul_mbit: , tbf_burst_bytes: , tbf_limit_bytes: , netem_delay_ms: , netem_limit_pkts: , netem_seed: }
+buffer: {bytes_dl: , ms_dl: , bytes_ul: , ms_ul: , queue_location: isp-namespace}
+offload: {gro: , gso: , tso: , hw_flow_offload: , cake_overhead: , congestion_control: cubic, ecn: }

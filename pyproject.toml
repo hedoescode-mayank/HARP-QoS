@@ -1,0 +1,16 @@
+[project]
+name = "harp-qos"
+version = "0.1.0"
+description = "HARP-QoS: policy, intent and assurance layer around Linux CAKE (TELIPORT S4, Case Study 3)"
+requires-python = ">=3.10"
+dependencies = []
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff"]
+api = ["fastapi", "uvicorn"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["kernel: needs the Linux testbed (root, tc, CAKE); skipped on plain machines"]
+[tool.ruff]
+line-length = 100

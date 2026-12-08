@@ -1,0 +1,40 @@
+# PROGRESS.md (single source of truth for status; update after EVERY task)
+Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/acceptance: docs/TASKS.md
+
+## Status snapshot
+- Software core with unit tests (capacity, leases, verifier+watchdog logic, tc plan renderer, classifier B1,
+  analysis): [x] `scripts/run_tests.sh` -> 18 passed (written without kernel access).
+- ALL shell scripts: UNTESTED ON TARGET (written in an environment without namespace/qdisc permission).
+  First real run will likely need small fixes: that is expected; log them in docs/KNOWN_ISSUES.md.
+- No network measurement exists yet. Nothing below P0 may be claimed.
+
+## MUST tier (do not cut)
+- [ ] P0-1 Environment check on the human's Linux machine (`scripts/00_check_env.sh` ALL PASS)
+- [ ] P0-2 Testbed up + smoke ping (`scripts/testbed_up.sh`), emulation card saved
+- [ ] P0-3 Calibration gate: A0 loaded RTT ~= buffer_bytes*8/rate (few-% tolerance)
+- [ ] P1-1 A0 vs A1 on S1-DL (first before/after, raw files + analysis table)
+- [ ] P2-1 Tin-mapping unit test (kernel): one UDP flow per mark, read per-tin counters, IPv4 + IPv6
+- [ ] P2-2 Ingress path via ctinfo -> IFB works (download class recovered), or fall back to post-NAT egress
+- [ ] P3-1 Telemetry: parse REAL `tc -s -j qdisc` output (fixture captured first)
+- [ ] P3-2 Probes: >=20 Hz, >=3 reflectors, 100 ms windows
+- [ ] P3-3 Capacity loop live on S2; compare with cake-autorate v3.2.1 on identical traces (tuning seeds only)
+- [ ] P4-1 Enforcer: snapshot/apply/rollback in netns; rate-only `change` measured
+- [ ] P4-2 nft marks + static per-device marks (A1s/A2s arms)
+- [ ] P4-3 Call-shaped echo canary (replaces ping)
+- [ ] P5-1 Deterministic classifier wired to conntrack mark (class-scoped)
+- [ ] P5-2 Intent API (token 0600, 409 conflicts, audit) + lease -> mark -> Voice tin visible in tc counters
+- [ ] P6-1 Watchdog separate process; S5 `kill -9` restore <= 3 s; F1-F4 fault injection
+- [ ] P7-1 Experiment runner: arms A0/A1/A1s/A2/A2s/A3 x S1,S1x,S2,S4,S5, 10 paired runs, seeds split
+- [ ] P7-2 Stats: cluster bootstrap, Wilcoxon, Holm; pre-registration git tag + SHA-256 of plan BEFORE test seeds
+- [ ] P8-1 Dashboard (6 metric families + control/policy/safety/cost) and report generator
+- [ ] P8-2 One-command judge demo (`scripts/judge_demo.sh`: reset, inject S1/S2/S5, collect, report)
+## SHOULD
+- [ ] P9-1 IPv6 dual-stack S6 (temp addresses, NDP/RA)  - [ ] P9-2 S3 ABR TVs  - [ ] P9-3 physical device S7
+- [ ] P9-4 eBPF 8-bin size/IAT histograms (tc-attached)  - [ ] P9-5 four ablations
+## COULD
+- [ ] A4 ML + H5 gate  - [ ] A3-H HTB bulk floor  - [ ] A5 autorate-ingress  - [ ] E-model MOS
+
+## Blocked / needs human
+(none yet)
+
+## Session log (newest first; one line each: date | task | evidence path | next)
