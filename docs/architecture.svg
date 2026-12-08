@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" width="1100" height="760" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+    </marker>
+    <marker id="arrow-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
+    </marker>
+  </defs>
+
+  <rect width="1100" height="760" fill="#f8fafc" />
+  <text x="28" y="34" font-size="20" font-weight="700" fill="#0f172a">HARP-QoS Six-Tier Architecture — Three Planes, Two Control Loops &amp; Independent Watchdog</text>
+
+  <!-- Plane legends -->
+  <rect x="28" y="48" width="1044" height="28" rx="6" fill="#e2e8f0" />
+  <text x="44" y="67" font-size="12" font-weight="600" fill="#0f172a">Planes: Control Plane (T3) | Assurance Plane (T1/T2/T4 Verifier+Watchdog) | Data Plane (T5/T6)</text>
+  <text x="640" y="67" font-size="12" font-weight="600" fill="#0f766e">Teal: Telemetry Up</text>
+  <text x="780" y="67" font-size="12" font-weight="600" fill="#1e3a8a">Navy: Config Down</text>
+  <text x="920" y="67" font-size="12" font-weight="600" fill="#b91c1c">Red: Watchdog Safe Path</text>
+
+  <!-- T1 UI & Analytics -->
+  <rect x="28" y="90" width="1044" height="86" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" />
+  <text x="42" y="112" font-size="14" font-weight="700" fill="#1e3a8a">T1 · UI &amp; Analytics (Assurance / User Plane)</text>
+  <rect x="44" y="122" width="320" height="42" rx="6" fill="#ffffff" stroke="#93c5fd" />
+  <text x="56" y="141" font-size="12" font-weight="600" fill="#0f172a">Dashboard (report.py): 6 Metric Families</text>
+  <text x="56" y="156" font-size="11" fill="#475569">Latency · Jitter · Loss · Throughput · Queue · Fairness</text>
+  <rect x="384" y="122" width="320" height="42" rx="6" fill="#ffffff" stroke="#93c5fd" />
+  <text x="396" y="141" font-size="12" font-weight="600" fill="#0f172a">Intent API (api.py): LAN-bound HTTP</text>
+  <text x="396" y="156" font-size="11" fill="#475569">0600 bearer token · TTL 60–3600s · 409 · correction</text>
+  <rect x="724" y="122" width="330" height="42" rx="6" fill="#ffffff" stroke="#93c5fd" />
+  <text x="736" y="141" font-size="12" font-weight="600" fill="#0f172a">Report Generator (stats.py): H1–H5</text>
+  <text x="736" y="156" font-size="11" fill="#475569">Cluster bootstrap 95% CI · Wilcoxon · Holm · labels</text>
+
+  <!-- T2 Data Store -->
+  <rect x="28" y="192" width="1044" height="76" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" />
+  <text x="42" y="214" font-size="14" font-weight="700" fill="#0f766e">T2 · Data Store &amp; Artifacts (Assurance Plane)</text>
+  <rect x="44" y="224" width="320" height="34" rx="6" fill="#ffffff" stroke="#5eead4" />
+  <text x="56" y="245" font-size="12" fill="#0f172a">1 Hz Time-Series Store (telemetry.py)</text>
+  <rect x="384" y="224" width="320" height="34" rx="6" fill="#ffffff" stroke="#5eead4" />
+  <text x="396" y="245" font-size="12" fill="#0f172a">Decision &amp; Lease Audit Log (JSONL)</text>
+  <rect x="724" y="224" width="330" height="34" rx="6" fill="#ffffff" stroke="#5eead4" />
+  <text x="736" y="245" font-size="12" fill="#0f172a">Raw Artifacts (results/raw/) &amp; Emulation Card</text>
+
+  <!-- T3 Control Plane -->
+  <rect x="28" y="284" width="760" height="176" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" />
+  <text x="42" y="306" font-size="14" font-weight="700" fill="#312e81">T3 · Control Plane (User Space) — Two Separated Loops (Capacity vs Policy)</text>
+
+  <rect x="44" y="318" width="225" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="54" y="338" font-size="12" font-weight="700" fill="#0f172a">Telemetry &amp; Probes</text>
+  <text x="54" y="354" font-size="11" fill="#475569">telemetry.py · probes.py</text>
+  <text x="54" y="368" font-size="11" fill="#475569">&gt;=20 Hz, &gt;=3 reflectors, STALE</text>
+
+  <rect x="288" y="318" width="235" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="298" y="338" font-size="12" font-weight="700" fill="#0f172a">Loop 1: Capacity v2</text>
+  <text x="298" y="354" font-size="11" fill="#475569">capacity.py (UL/DL independent)</text>
+  <text x="298" y="368" font-size="11" fill="#475569">Goodput dec · accel inc · B_safe</text>
+
+  <rect x="542" y="318" width="230" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="552" y="338" font-size="12" font-weight="700" fill="#0f172a">SLO Verifier v2</text>
+  <text x="552" y="354" font-size="11" fill="#475569">verifier.py + canary.py</text>
+  <text x="552" y="368" font-size="11" fill="#475569">ACCEPT / INCONCLUSIVE / REVERT</text>
+
+  <rect x="44" y="390" width="225" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="54" y="410" font-size="12" font-weight="700" fill="#0f172a">Classifier + Features</text>
+  <text x="54" y="426" font-size="11" fill="#475569">classifier.py · features.py</text>
+  <text x="54" y="440" font-size="11" fill="#475569">8-bin hist · abstains UNKNOWN</text>
+
+  <rect x="288" y="390" width="235" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="298" y="410" font-size="12" font-weight="700" fill="#0f172a">Loop 2: Policy &amp; Leases</text>
+  <text x="298" y="426" font-size="11" fill="#475569">lease.py (class-scoped default)</text>
+  <text x="298" y="440" font-size="11" fill="#475569">Never alters link capacity</text>
+
+  <rect x="542" y="390" width="230" height="58" rx="6" fill="#ffffff" stroke="#818cf8" />
+  <text x="552" y="410" font-size="12" font-weight="700" fill="#0f172a">Transactional Enforcer</text>
+  <text x="552" y="426" font-size="11" fill="#475569">enforcer.py · tcplan.py</text>
+  <text x="552" y="440" font-size="11" fill="#475569">Snapshot · apply · rollback</text>
+
+  <!-- T4 Safety & Runner -->
+  <rect x="804" y="284" width="268" height="176" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+  <text x="818" y="306" font-size="14" font-weight="700" fill="#991b1b">T4 · Safety &amp; Runner</text>
+  <rect x="818" y="318" width="240" height="68" rx="6" fill="#ffffff" stroke="#fca5a5" />
+  <text x="828" y="338" font-size="12" font-weight="700" fill="#991b1b">Independent Watchdog</text>
+  <text x="828" y="354" font-size="11" fill="#475569">watchdog_proc.py (separate PID)</text>
+  <text x="828" y="370" font-size="11" fill="#475569">1 Hz heartbeat · 10s confirm · B_safe</text>
+
+  <rect x="818" y="396" width="240" height="52" rx="6" fill="#ffffff" stroke="#fca5a5" />
+  <text x="828" y="416" font-size="12" font-weight="700" fill="#0f172a">Experiment Runner</text>
+  <text x="828" y="432" font-size="11" fill="#475569">run_matrix.sh · tb.sh · judge_demo.sh</text>
+
+  <!-- T5 Edge Data Plane -->
+  <rect x="28" y="476" width="1044" height="122" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+  <text x="42" y="498" font-size="14" font-weight="700" fill="#0f172a">T5 · Edge Data Plane (Linux Router Namespace harp_rtr)</text>
+  <rect x="44" y="510" width="320" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" />
+  <text x="56" y="530" font-size="12" font-weight="700" fill="#0f172a">nftables + Conntrack Mark</text>
+  <text x="56" y="546" font-size="11" fill="#475569">Forward-path verdict stored in ct mark</text>
+  <text x="56" y="562" font-size="11" fill="#475569">Pre-NAT ingress: tc ct + ctinfo cpmark</text>
+  <rect x="384" y="510" width="320" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" />
+  <text x="396" y="530" font-size="12" font-weight="700" fill="#0f172a">WAN Egress CAKE (r-wan)</text>
+  <text x="396" y="546" font-size="11" fill="#475569">diffserv4 · dual-srchost · nat · fwmark 0xff</text>
+  <text x="396" y="562" font-size="11" fill="#475569">wash untrusted DSCP · tc change rate-only</text>
+  <rect x="724" y="510" width="330" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" />
+  <text x="736" y="530" font-size="12" font-weight="700" fill="#0f172a">IFB Ingress CAKE (ifb-wan)</text>
+  <text x="736" y="546" font-size="11" fill="#475569">mirred egress redirect -&gt; ifb-wan</text>
+  <text x="736" y="562" font-size="11" fill="#475569">diffserv4 · dual-dsthost · nat · ingress · wash</text>
+
+  <!-- T6 Devices & Network -->
+  <rect x="28" y="614" width="1044" height="114" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+  <text x="42" y="636" font-size="14" font-weight="700" fill="#0f172a">T6 · Devices &amp; Emulated ISP Network (harp_h1..h3 / harp_isp / harp_srv)</text>
+  <rect x="44" y="648" width="320" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="56" y="668" font-size="12" font-weight="700" fill="#0f172a">Household Hosts (br-lan)</text>
+  <text x="56" y="684" font-size="11" fill="#475569">h1: Call canary · h2: Gamer · h3: 4/8-flow Bulk</text>
+  <text x="56" y="700" font-size="11" fill="#475569">Wired path only; IPv4 + IPv6</text>
+  <rect x="384" y="648" width="320" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="396" y="668" font-size="12" font-weight="700" fill="#0f172a">Emulated ISP (harp_isp)</text>
+  <text x="396" y="684" font-size="11" fill="#475569">netem delay -&gt; tbf bottleneck rate/buffer</text>
+  <text x="396" y="700" font-size="11" fill="#475569">Label: EMULATED (calibration gate A0)</text>
+  <rect x="724" y="648" width="330" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="736" y="668" font-size="12" font-weight="700" fill="#0f172a">Servers &amp; Reflectors (harp_srv)</text>
+  <text x="736" y="684" font-size="11" fill="#475569">iperf3 sink · canary echo · 3 UDP reflectors</text>
+  <text x="736" y="700" font-size="11" fill="#475569">cake-autorate v3.2.1 baseline (separate proc)</text>
+
+  <!-- Upward telemetry arrows (teal) -->
+  <line x1="150" y1="510" x2="150" y2="454" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)" />
+  <line x1="150" y1="318" x2="150" y2="262" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)" />
+  <line x1="200" y1="224" x2="200" y2="168" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)" />
+
+  <!-- Downward config arrows (navy) -->
+  <line x1="544" y1="168" x2="544" y2="224" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrow-navy)" />
+  <line x1="406" y1="268" x2="406" y2="386" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrow-navy)" />
+  <line x1="656" y1="448" x2="656" y2="506" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrow-navy)" />
+
+  <!-- Watchdog safe rollback path (red) -->
+  <path d="M 938 386 L 938 472 L 780 472 L 780 506" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-red)" />
+</svg>

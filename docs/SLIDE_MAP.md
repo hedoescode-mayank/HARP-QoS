@@ -14,11 +14,11 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T3 eBPF classifier (abstains) | classifier.py, features.py (8-bin size/IAT) | tests/test_core.py, tests/test_classifier.py | PARTIAL (tc-eBPF attach pending) |
 | T4 Watchdog (10 s commit-confirm, B_safe, FREEZE) | verifier.WatchdogLogic, watchdog_proc.py | tests/test_watchdog_proc.py (SIGKILL) | PARTIAL (netns S5 pending) |
 | T4 Experiment runner | scripts/run_matrix.sh, run_s1..s5.sh, judge_demo.sh | tests/test_runner.py (dry-run + bash -n) | PARTIAL (live runs pending) |
-| T5 nft+conntrack mark / tc-eBPF histograms | | | PLANNED |
-| T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh | | PLANNED (A1 plain CAKE script untested) |
+| T5 nft+conntrack mark / tc-eBPF histograms | scripts/arm_apply.sh (`A1s`), features.py (user-space 8-bin) | tests/test_classifier.py, tests/test_kernel_dataplane.py (skip w/o root) | PARTIAL (kernel attach pending) |
+| T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh (`A0/A1/A1s`) | tests/test_core.py, tests/test_kernel_dataplane.py | PARTIAL (untested on target) |
 | T6 Mixed hosts + emulated ISP (TBF+netem) | scripts/testbed_up.sh | | PLANNED (untested on target) |
 | C1 capacity v2 | capacity.py | | PARTIAL (SYNTHETIC) |
 | C2 pre-NAT ingress + leases | tcplan.py | | PLANNED |
 | C3 classifier + ML gate | classifier.py | | PARTIAL (B1 only) |
 | C4 verifier + F1-F4 | verifier.py | | PARTIAL (logic only) |
-| Eval matrix S1x..S7, H1-H4 | analysis.py, run_s1.sh | | PLANNED |
+| Eval matrix S1x..S7, H1-H4 | analysis.py, stats.py, configs/scenarios.yaml, run_matrix.sh | tests/test_stats.py, tests/test_runner.py | PARTIAL (live runs pending) |

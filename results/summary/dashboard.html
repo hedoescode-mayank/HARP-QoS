@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>HARP-QoS Evidence Dashboard &amp; Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #111827; background: #f9fafb; }
+    h1, h2, h3 { margin: 0 0 8px 0; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .EMULATED { background: #dbeafe; color: #1e40af; }
+    .SYNTHETIC { background: #fef3c7; color: #92400e; }
+    .PHYSICAL { background: #dcfce7; color: #166534; }
+    .PENDING { background: #e5e7eb; color: #374151; }
+    .PASS { background: #dcfce7; color: #166534; }
+    .FAIL { background: #fee2e2; color: #991b1b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; background: #fff; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 13px; }
+    th { background: #f3f4f6; }
+    pre { background: #111827; color: #f9fafb; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HARP-QoS Evidence Dashboard &amp; Evaluation Report</h1>
+    <p>Generated: <code>2026-12-08T13:30:07.908729+00:00</code> | Runs on disk: <strong>0</strong> | Overall provenance: <span class="badge PENDING">PENDING (NO MEASURED DATA ON DISK)</span></p>
+  </header>
+
+  <section class="card">
+    <h2>Pre-Registered Hypotheses (H1&ndash;H5) <span class="badge PENDING">PENDING (NO MEASURED DATA ON DISK)</span></h2>
+    <table>
+      <thead><tr><th>ID</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody><tr><td>H1</td><td><span class='badge PENDING'>PENDING</span></td><td>Awaiting measured S2 runs vs cake-autorate v3.2.1</td></tr>
+<tr><td>H2</td><td><span class='badge PENDING'>PENDING</span></td><td>Awaiting measured S1x/S4 paired runs (A3 vs A2s)</td></tr>
+<tr><td>H3</td><td><span class='badge PENDING'>PENDING</span></td><td>Awaiting measured S3/S4 fairness + 5% bulk floor runs</td></tr>
+<tr><td>H4</td><td><span class='badge PENDING'>PENDING</span></td><td>Awaiting measured S5/S6 watchdog + F1-F4 fault runs</td></tr>
+<tr><td>H5</td><td><span class='badge PENDING'>PENDING</span></td><td>Optional ML gate; deterministic B1 ships unless H5 passes</td></tr></tbody>
+    </table>
+  </section>
+
+  <h2>10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
+  <div class="grid">
+    <div class='card'><h3>Latency <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Baseline/loaded/added RTT p50/p95/p99 per class</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Jitter <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Consecutive-RTT difference p95/p99 per class</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Loss <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Probe/canary loss, max burst, CAKE per-tin drops and ECN marks</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Throughput <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Per-direction/device/class goodput vs shaper rate</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Queue Depth <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>CAKE per-tin backlog bytes and pk/av/sp delay</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Fairness <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Satisfaction-Jain, min/max host satisfaction, bulk share during lease</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Control State <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>CALIBRATING/STEADY/ADAPT/DEGRADED/RECOVERY, changes/min</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Policy / Intent <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Active lease, tin, threshold, classifier confidence, UNKNOWN rate</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Safety <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Verifier verdict, revert count, watchdog state, B_safe</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+<div class='card'><h3>Cost <span class='badge PENDING'>PENDING (NO MEASURED DATA ON DISK)</span></h3><p>Controller/CAKE CPU delta, memory, tc update duration</p><p><em>NO MEASURED DATA ON DISK</em></p></div>
+  </div>
+
+  <section class="card">
+    <h2>Per-Run Summary Table <span class="badge PENDING">PENDING (NO MEASURED DATA ON DISK)</span></h2>
+    <table>
+      <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Jitter p95 (ms)</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
+      <tbody><tr><td colspan='10'><em>NO MEASURED DATA ON DISK</em></td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Emulation Card &amp; Known Limitations</h2>
+    <pre>NO MEASURED DATA ON DISK</pre>
+    <ul>
+      <li>Ingress IFB shaping runs post-ISP queue and encourages responsive TCP senders to back off; non-responsive UDP must be evaluated separately.</li>
+      <li>Wired namespace/emulated-ISP paths only; no Wi-Fi airtime contention claims.</li>
+      <li>CAKE DiffServ thresholds (Voice 25%, Video 50%, Bulk 6.25%) are priority-sharing boundaries, not HTB hard minimum-rate reservations.</li>
+      <li>Metadata classification is probabilistic (ECH/QUIC-safe); UNKNOWN abstains safely to Best-Effort.</li>
+    </ul>
+  </section>
+</body>
+</html>
