@@ -22,7 +22,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [ ] P4-2 nft marks + static per-device marks (A1s/A2s arms)
 - [ ] P4-3 Call-shaped echo canary (replaces ping)
 - [ ] P5-1 Deterministic classifier wired to conntrack mark (class-scoped)
-- [ ] P5-2 Intent API (token 0600, 409 conflicts, audit) + lease -> mark -> Voice tin visible in tc counters
+- [~] P5-2 Intent API (token 0600, 409 conflicts, audit) + lease -> mark -> Voice tin visible in tc counters (API HTTP + 0600 + 409 + correction + audit tested on loopback; tc Voice tin live check blocked on sudo/kernel)
 - [ ] P6-1 Watchdog separate process; S5 `kill -9` restore <= 3 s; F1-F4 fault injection
 - [ ] P7-1 Experiment runner: arms A0/A1/A1s/A2/A2s/A3 x S1,S1x,S2,S4,S5, 10 paired runs, seeds split
 - [ ] P7-2 Stats: cluster bootstrap, Wilcoxon, Holm; pre-registration git tag + SHA-256 of plan BEFORE test seeds
@@ -38,4 +38,5 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - P0-1..P8-2 live kernel/testbed runs (`sudo` requires interactive password in this terminal; `iperf3`, `fping`, `ethtool`, `sysstat`, `jq` not yet apt-installed). Software-only modules, loopback UDP/HTTP tests, stats, reporting, configs, and kernel test suite are being completed and verified first.
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-08 | T-A (P5-2 software): Implement FastAPI Intent API + 0600 token guard + 409 + rate limit + flow correction | tests/test_api.py (21 passed, ruff clean) | T-B stats + prereg plan
 - 2026-12-08 | S-0: Fix ruff lint (6 issues), Debian PATH in env scripts, .venv deps, RESEARCH_LOG + THIRD_PARTY.md | scripts/run_tests.sh (18 passed), ruff clean | T-A Intent API (api.py)
