@@ -1,9 +1,9 @@
-import json
 import pytest
+
 from harp_qos import analysis, synthetic, tcplan
 from harp_qos.capacity import CapacityController, Params, Sample, State
 from harp_qos.classifier import Flow, classify
-from harp_qos.lease import (AuthError, ConflictError, FakeClock, LeaseManager)
+from harp_qos.lease import AuthError, ConflictError, FakeClock, LeaseManager
 from harp_qos.verifier import Obs, Verdict, Verifier, WatchdogLogic
 
 

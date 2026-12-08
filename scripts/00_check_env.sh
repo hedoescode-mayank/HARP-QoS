@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Checks whether this machine can run the testbed. Prints PASS/FAIL per item; never changes anything.
+export PATH="/usr/sbin:/sbin:$PATH"
 fail=0; chk(){ if eval "$2" >/dev/null 2>&1; then echo "PASS  $1"; else echo "FAIL  $1   -> $3"; fail=1; fi; }
 echo "kernel: $(uname -r)  distro: $(. /etc/os-release; echo $PRETTY_NAME)"
 chk "root or sudo"            '[ "$(id -u)" -eq 0 ] || sudo -n true'         "run: sudo -v"

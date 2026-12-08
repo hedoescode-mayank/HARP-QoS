@@ -35,6 +35,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [ ] A4 ML + H5 gate  - [ ] A3-H HTB bulk floor  - [ ] A5 autorate-ingress  - [ ] E-model MOS
 
 ## Blocked / needs human
-(none yet)
+- P0-1..P8-2 live kernel/testbed runs (`sudo` requires interactive password in this terminal; `iperf3`, `fping`, `ethtool`, `sysstat`, `jq` not yet apt-installed). Software-only modules, loopback UDP/HTTP tests, stats, reporting, configs, and kernel test suite are being completed and verified first.
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-08 | S-0: Fix ruff lint (6 issues), Debian PATH in env scripts, .venv deps, RESEARCH_LOG + THIRD_PARTY.md | scripts/run_tests.sh (18 passed), ruff clean | T-A Intent API (api.py)

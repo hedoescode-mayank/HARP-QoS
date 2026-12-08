@@ -28,7 +28,8 @@ def main(argv=None) -> int:
             w = csv.writer(f); w.writerow(["t_s", "capacity_mbps", "rate_mbps", "rtt_ms", "state"]); w.writerows(rows)
         print(f"down {synthetic.convergence(rows, 10, 20, False)} s, up {synthetic.convergence(rows, 40, 100, True)} s  [{synthetic.LABEL}]")
     else:
-        rows = analysis.parse_ping(open(n.file).read())
+        with open(n.file, encoding="utf-8") as f:
+            rows = analysis.parse_ping(f.read())
         added = [x - n.baseline for _, _, x in rows]
         print(f"n={len(added)} loss={analysis.loss_fraction(rows):.3%} added_rtt p50/p95/p99 = "
               + "/".join(f"{analysis.percentile(added, q):.1f}" for q in (.5, .95, .99)) + " ms")

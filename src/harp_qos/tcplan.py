@@ -17,8 +17,12 @@ def _check(iface: str, rate_mbit: float) -> None:
 def egress(wan: str, ul_mbit: float, netns: str | None = None) -> list[str]:
     _check(wan, ul_mbit)
     pre = f"ip netns exec {netns} " if netns else ""
-    return [f"{pre}tc qdisc replace dev {wan} root cake bandwidth {ul_mbit:g}mbit diffserv4 "
-            f"dual-srchost nat fwmark 0xff wash"]
+    return [
+        (
+            f"{pre}tc qdisc replace dev {wan} root cake bandwidth {ul_mbit:g}mbit diffserv4 "
+            "dual-srchost nat fwmark 0xff wash"
+        )
+    ]
 
 
 def ingress(wan: str, ifb: str, dl_mbit: float, zone: int | None = None,
@@ -32,10 +36,14 @@ def ingress(wan: str, ifb: str, dl_mbit: float, zone: int | None = None,
         f"{pre}ip link add {ifb} type ifb",
         f"{pre}ip link set dev {ifb} up",
         f"{pre}tc qdisc replace dev {wan} clsact",
-        f"{pre}tc filter replace dev {wan} ingress protocol all pref 10 matchall "
-        f"{ct}action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev {ifb}",
-        f"{pre}tc qdisc replace dev {ifb} root cake bandwidth {dl_mbit:g}mbit diffserv4 "
-        f"dual-dsthost nat ingress fwmark 0xff wash",
+        (
+            f"{pre}tc filter replace dev {wan} ingress protocol all pref 10 matchall "
+            f"{ct}action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev {ifb}"
+        ),
+        (
+            f"{pre}tc qdisc replace dev {ifb} root cake bandwidth {dl_mbit:g}mbit diffserv4 "
+            "dual-dsthost nat ingress fwmark 0xff wash"
+        ),
     ]
 
 
