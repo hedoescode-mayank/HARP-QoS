@@ -1,0 +1,64 @@
+# Pre-Registered Statistical Analysis Plan (docs/09_EXPERIMENTS.md, P7-2)
+# Freeze parameters and tag git `prereg-v1` + record SHA-256 BEFORE executing test seeds (101..110).
+version: 1
+preregistration_tag: prereg-v1
+
+seeds:
+  tuning: [1, 2, 3, 4, 5]
+  validation: [6, 7, 8, 9, 10]
+  test: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+
+inference:
+  paired_runs_per_cell: 10
+  resampling_unit: whole_run
+  bootstrap_resamples: 10000
+  alpha: 0.05
+  paired_test: wilcoxon_signed_rank
+  multiple_comparison_correction: holm_bonferroni
+  primary_endpoints:
+    - id: E1
+      scenario: S1x
+      comparison: A3_vs_A2s
+      metric: call_p99_added_rtt_ms
+      direction: lower
+    - id: E2
+      scenario: S2
+      comparison: A3_vs_A2
+      metric: time_to_10pct_r_star_and_integrated_excess_delay
+      direction: non_inferior_le_110pct
+    - id: E3
+      scenario: S3
+      comparison: A3_vs_A2s
+      metric: gamer_p99_added_rtt_ms_and_satisfaction_jain
+      direction: jain_ge_0.95
+    - id: E4
+      scenario: S5
+      comparison: A3_watchdog
+      metric: detection_to_restore_s
+      direction: le_3.0s
+
+hypotheses:
+  H1:
+    down_median_s_max: 3.0
+    up_s_max: 30.0
+    excess_delay_vs_a2_upper_95ci_max: 1.10
+  H2:
+    call_p99_reduction_min: 0.25
+    ci_lower_gt: 0.0
+    bulk_goodput_ratio_vs_a2s_min: 0.90
+  H3:
+    satisfaction_jain_min: 0.95
+    min_host_satisfaction_min: 0.80
+    min_max_satisfaction_ratio_min: 0.95
+    sustained_bulk_floor_fraction_r_star: 0.05
+  H4:
+    watchdog_restore_s_max: 3.0
+    longest_unshaped_s_max: 1.0
+    f1_f2_detection_fraction: 1.0
+    false_reverts_per_hr_max: 1.0
+    ndp_loss_s_max: 1.0
+  H5:
+    macro_f1_gain_pts_min: 5.0
+    ci_lower_gt: 0.0
+    ece_max: 0.05
+    extra_cpu_pts_max: 1.0

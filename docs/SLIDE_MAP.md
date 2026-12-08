@@ -4,7 +4,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 |---|---|---|---|
 | T1 Dashboard (6 families) | (todo) | | PLANNED |
 | T1 Intent API + UI (TTL, 0600) | lease.py (logic), api.py (FastAPI) | tests/test_core.py, tests/test_api.py (loopback) | PARTIAL (live tc pending) |
-| T1 Report generator (bootstrap CIs) | analysis.py (stats helpers) | | PARTIAL |
+| T1 Report generator (bootstrap CIs) | analysis.py, stats.py (Wilcoxon, Holm, H1-H5) | tests/test_core.py, tests/test_stats.py | PARTIAL (HTML report next) |
 | T2 Time-series store / audit log / artifacts | lease audit; scripts/emulation_card.sh | | PARTIAL |
 | T3 Telemetry collector / probes | telemetry.py, probes.py | | PLANNED |
 | T3 Capacity estimator v2 | capacity.py | synthetic only | PARTIAL (SYNTHETIC) |
