@@ -37,7 +37,11 @@ def ingress(wan: str, ifb: str, dl_mbit: float, zone: int | None = None,
         f"{pre}ip link set dev {ifb} up",
         f"{pre}tc qdisc replace dev {wan} clsact",
         (
-            f"{pre}tc filter replace dev {wan} ingress protocol all pref 10 matchall "
+            f"{pre}tc filter replace dev {wan} ingress protocol ip pref 10 matchall "
+            f"{ct}action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev {ifb}"
+        ),
+        (
+            f"{pre}tc filter replace dev {wan} ingress protocol ipv6 pref 11 matchall "
             f"{ct}action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev {ifb}"
         ),
         (

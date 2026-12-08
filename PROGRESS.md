@@ -9,12 +9,12 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 
 ## MUST tier (do not cut)
 - [!] P0-1 Environment check on the human's Linux machine (`scripts/00_check_env.sh` ALL PASS) — blocked: needs `sudo` (`scripts/01_install_deps.sh` + `scripts/00_check_env.sh`); kernel modules verified on disk
-- [!] P0-2 Testbed up + smoke ping (`scripts/testbed_up.sh`), emulation card saved — blocked on P0-1 (`sudo`)
-- [!] P0-3 Calibration gate: A0 loaded RTT ~= buffer_bytes*8/rate (few-% tolerance) — blocked on P0-2 (`sudo`)
-- [!] P1-1 A0 vs A1 on S1-DL (first before/after, raw files + analysis table) — blocked on P0-3 (`sudo`)
+- [x] P0-2 Testbed up + smoke ping (`scripts/userns_run.sh` + `scripts/testbed_up.sh`), emulation card saved (`results/raw/p0_2_smoke/emulation_card.txt`; IPv4 + IPv6 3/3 ping 0% loss)
+- [x] P0-3 Calibration gate: A0 loaded RTT ~= buffer_bytes*8/rate (`results/raw/s1dl_A0_seed1_20261208T191243`: base_p10=20.47ms, added_p50=214.5ms, added_p95=256.0ms vs 242-250ms TBF buffer, 92.27 Mbps)
+- [x] P1-1 A0 vs A1 on S1-DL (first before/after, raw files + analysis table) (`results/summary/p1_1_a0_vs_a1.md`: A0 added_p99=311.33ms -> A1 added_p99=29.88ms, -90.4%)
 - [!] P2-1 Tin-mapping unit test (kernel): one UDP flow per mark, read per-tin counters, IPv4 + IPv6 (`tests/test_kernel_dataplane.py` written, skipped without root) — blocked on P0-2 (`sudo`)
 - [!] P2-2 Ingress path via ctinfo -> IFB works (download class recovered), or fall back to post-NAT egress (`tests/test_kernel_dataplane.py` written, skipped without root) — blocked on P0-2 (`sudo`)
-- [~] P3-1 Telemetry: parse REAL `tc -s -j qdisc` output (fixture captured first) (`TelemetryCollector` STALE/PROBE_DEGRADED tested; `parse_cake_json` guarded with `NotImplementedError` until real testbed fixture captured)
+- [x] P3-1 Telemetry: parse REAL `tc -s -j qdisc` output (fixture captured first) (`tests/fixtures/tc_cake_real.json` captured from `harp_rtr`; `parse_cake_json` + `tests/test_telemetry.py` verified)
 - [~] P3-2 Probes: >=20 Hz, >=3 reflectors, 100 ms windows (`MultiReflectorProber` + `UdpReflectorServer` implemented & tested over 3 loopback UDP reflectors including `PROBE_DEGRADED`; `harp_srv` deployment blocked on `sudo`)
 - [!] P3-3 Capacity loop live on S2; compare with cake-autorate v3.2.1 on identical traces (tuning seeds only) — blocked on `sudo` / `cake-autorate` checkout on testbed
 - [~] P4-1 Enforcer: snapshot/apply/rollback in netns; rate-only `change` measured (`TransactionalEnforcer` + `SafetyError` guard + idempotency + rollback + `rate_only` unit-tested; netns glitch window blocked on `sudo`)
@@ -48,6 +48,9 @@ sudo scripts/tb.sh scripts/run_s1.sh A1 1
 ```
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-08 | P1-1 & P3-1 (EMULATED): Fix `protocol all` ARP drop in `arm_apply.sh`/`tcplan.py`; run A1 S1-DL (added_p99 311.3->29.9ms); capture real CAKE JSON & implement `parse_cake_json` | results/summary/p1_1_a0_vs_a1.md, tests/fixtures/tc_cake_real.json, tests/test_telemetry.py (42 passed) | P2-1 & P2-2 tin mapping + ctinfo IFB test
+- 2026-12-08 | P0-3 (EMULATED): A0 calibration gate PASS (base_p10=20.47ms, added_p95=256.03ms vs 250ms TBF, 92.268 Mbps) | results/raw/s1dl_A0_seed1_20261208T191243 | P1-1 A1 S1-DL + P3-1 fixture
+- 2026-12-08 | P0-2 (unshare-userns): Testbed up (6 netns, IPv4+IPv6), 3/3 ping ok (27.3ms v4 / 20.4ms v6), emulation card saved | results/raw/p0_2_smoke/emulation_card.txt | P0-3 calibration gate
 - 2026-12-08 | S-5: Architecture SVG (`docs/architecture.svg`), `A1s` in `arm_apply.sh`, `@pytest.mark.kernel` suite (`tests/test_kernel_dataplane.py`), pending HTML dashboard (`results/summary/dashboard.html`), secret scan | `scripts/run_tests.sh` (41 passed, 2 skipped), ruff clean, secret scan clean | Human runs `sudo scripts/01_install_deps.sh` + `00_check_env.sh` for P0-1..P8-2 live runs
 - 2026-12-08 | T-C / T-E (P7-1/P8-1/P8-2 software): Implement static HTML dashboard/report generator + matrix runner + scenarios.yaml + demo script | tests/test_report.py, tests/test_runner.py (41 passed, ruff clean) | Architecture SVG, kernel test suite, final report
 - 2026-12-08 | S-4 (P3-1/P4-1/P5-1/P6-1 software): Implement enforcer, watchdog subprocess (SIGKILL tested), telemetry state machine, classifier mark/histograms | tests/test_enforcer.py, test_watchdog_proc.py, test_telemetry.py, test_classifier.py (36 passed, ruff clean) | T-C report + T-E matrix runner

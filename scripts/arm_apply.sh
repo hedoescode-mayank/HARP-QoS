@@ -16,7 +16,9 @@ apply_cake_base() {
   ns "$NS_RTR" ip link add ifb-wan type ifb
   ns "$NS_RTR" ip link set ifb-wan up
   ns "$NS_RTR" tc qdisc replace dev r-wan clsact
-  ns "$NS_RTR" tc filter replace dev r-wan ingress protocol all pref 10 matchall \
+  ns "$NS_RTR" tc filter replace dev r-wan ingress protocol ip pref 10 matchall \
+    action ct zone 0 pipe action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev ifb-wan
+  ns "$NS_RTR" tc filter replace dev r-wan ingress protocol ipv6 pref 11 matchall \
     action ct zone 0 pipe action ctinfo cpmark 0x000000ff pipe action mirred egress redirect dev ifb-wan
   ns "$NS_RTR" tc qdisc replace dev ifb-wan root cake bandwidth "${dl}mbit" diffserv4 dual-dsthost nat ingress fwmark 0xff wash
 }

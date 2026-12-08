@@ -1,10 +1,14 @@
-"""Unit tests for telemetry state flags and fixture guard (docs/01, P3-1)."""
+"""Unit tests for telemetry state flags and real `tc -s -j` CAKE parser (docs/01, P3-1)."""
 from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
 from harp_qos.probes import ProbeWindow
 from harp_qos.telemetry import TelemetryCollector, parse_cake_json
+
+_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "tc_cake_real.json"
 
 
 def test_telemetry_stale_and_probe_degraded_flags():
@@ -23,6 +27,17 @@ def test_telemetry_stale_and_probe_degraded_flags():
     assert s3.validity == "PROBE_DEGRADED"
 
 
-def test_parse_cake_json_refuses_until_real_fixture_captured():
-    with pytest.raises(NotImplementedError):
+def test_parse_cake_json_real_captured_fixture():
+    raw = _FIXTURE.read_text(encoding="utf-8")
+    ifb_tins = parse_cake_json(raw, dev="ifb-wan")
+    assert [t.tin_name for t in ifb_tins] == ["bulk", "best_effort", "video", "voice"]
+    assert ifb_tins[1].sent_packets == 133290
+    assert ifb_tins[1].sent_bytes == 200945528
+    assert ifb_tins[1].drops == 60
+    assert ifb_tins[1].peak_delay_ms == pytest.approx(9.237)
+
+    rwan_tins = parse_cake_json(raw, dev="r-wan")
+    assert rwan_tins[1].sent_packets == 31224
+
+    with pytest.raises(ValueError):
         parse_cake_json("[]")
