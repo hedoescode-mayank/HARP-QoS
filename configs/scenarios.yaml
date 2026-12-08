@@ -1,0 +1,99 @@
+# HARP-QoS Experiment Matrix (docs/09_EXPERIMENTS.md, SWARM_PLAN T-E)
+arms:
+  A0:
+    description: "No router QoS (explicit pfifo limit 1000)"
+    tier: must
+  A1:
+    description: "Static CAKE at 95% line rate"
+    tier: must
+  A1s:
+    description: "Static CAKE + static per-device nft marks"
+    tier: must
+  A2:
+    description: "cake-autorate v3.2.1 (separate process, pinned tag+commit)"
+    tier: must
+  A2s:
+    description: "cake-autorate v3.2.1 + static per-device nft marks"
+    tier: must
+  A3:
+    description: "HARP-QoS deterministic B1 + leases + capacity v2 + verifier + watchdog"
+    tier: must
+  A4:
+    description: "HARP-QoS + ML classifier (conditional on H5 gate)"
+    tier: could
+  A5:
+    description: "CAKE autorate-ingress (download only)"
+    tier: could
+  A3-H:
+    description: "HARP policy with HTB minimum-rate bulk floor + CAKE leaf"
+    tier: could
+
+scenarios:
+  S1-DL:
+    tier: must
+    dl_mbit: 100
+    ul_mbit: 20
+    rtt_ms: 20
+    buf_ms: 250
+    arms: [A0, A1, A1s, A2, A2s, A3]
+    script: scripts/run_s1.sh
+  S1-UL:
+    tier: must
+    dl_mbit: 100
+    ul_mbit: 20
+    rtt_ms: 20
+    buf_ms: 250
+    arms: [A0, A1, A1s, A2, A2s, A3]
+    script: scripts/run_s1.sh
+  S1x:
+    tier: must
+    dl_mbit: 25
+    ul_mbit: 10
+    rtt_ms: 20
+    buf_ms: 250
+    arms: [A0, A1, A1s, A2, A2s, A3]
+    script: scripts/run_s1.sh
+  S2:
+    tier: must
+    dl_mbit: 100
+    ul_mbit: 20
+    step_down_mbit: 20
+    step_down_s: 60
+    step_up_s: 180
+    total_s: 300
+    arms: [A0, A1, A2, A3]
+    script: scripts/run_s2.sh
+  S3:
+    tier: should
+    dl_mbit: 25
+    ul_mbit: 10
+    total_s: 180
+    arms: [A0, A1, A1s, A2, A2s, A3]
+    script: scripts/run_s2.sh
+  S4:
+    tier: must
+    dl_mbit: 25
+    ul_mbit: 10
+    lease_at_s: 60
+    lease_ttl_s: 60
+    arms: [A1s, A2s, A3]
+    script: scripts/run_s4.sh
+  S5:
+    tier: must
+    dl_mbit: 100
+    ul_mbit: 20
+    kill_at_s: 70
+    arms: [A2, A3]
+    script: scripts/run_s5.sh
+  S6:
+    tier: should
+    dl_mbit: 25
+    ul_mbit: 10
+    ipv6_temp_addr: true
+    arms: [A1, A3]
+    script: scripts/run_s5.sh
+  S7:
+    tier: should
+    physical_device: true
+    arms: [A1, A3]
+    script: scripts/run_s5.sh

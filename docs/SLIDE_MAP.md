@@ -2,9 +2,9 @@
 Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must show these tags before final submission.
 | Slide box | Code | Evidence file | Status |
 |---|---|---|---|
-| T1 Dashboard (6 families) | (todo) | | PLANNED |
+| T1 Dashboard (6 families) | report.py, templates/dashboard.html | tests/test_report.py (synthetic_* fixtures) | PARTIAL (live results pending) |
 | T1 Intent API + UI (TTL, 0600) | lease.py (logic), api.py (FastAPI) | tests/test_core.py, tests/test_api.py (loopback) | PARTIAL (live tc pending) |
-| T1 Report generator (bootstrap CIs) | analysis.py, stats.py (Wilcoxon, Holm, H1-H5) | tests/test_core.py, tests/test_stats.py | PARTIAL (HTML report next) |
+| T1 Report generator (bootstrap CIs) | analysis.py, stats.py, report.py | tests/test_core.py, test_stats.py, test_report.py | PARTIAL (live runs pending) |
 | T2 Time-series store / audit log / artifacts | lease audit; scripts/emulation_card.sh | | PARTIAL |
 | T3 Telemetry collector / probes | telemetry.py, probes.py (3-reflector >=20Hz) | tests/test_telemetry.py, tests/test_probes.py | PARTIAL (tc -s -j fixture pending) |
 | T3 Capacity estimator v2 | capacity.py | synthetic only | PARTIAL (SYNTHETIC) |
@@ -13,7 +13,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T3 SLO guardrail verifier | verifier.py | tests (logic) | PARTIAL |
 | T3 eBPF classifier (abstains) | classifier.py, features.py (8-bin size/IAT) | tests/test_core.py, tests/test_classifier.py | PARTIAL (tc-eBPF attach pending) |
 | T4 Watchdog (10 s commit-confirm, B_safe, FREEZE) | verifier.WatchdogLogic, watchdog_proc.py | tests/test_watchdog_proc.py (SIGKILL) | PARTIAL (netns S5 pending) |
-| T4 Experiment runner | scripts/run_s1.sh | | PARTIAL (untested on target) |
+| T4 Experiment runner | scripts/run_matrix.sh, run_s1..s5.sh, judge_demo.sh | tests/test_runner.py (dry-run + bash -n) | PARTIAL (live runs pending) |
 | T5 nft+conntrack mark / tc-eBPF histograms | | | PLANNED |
 | T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh | | PLANNED (A1 plain CAKE script untested) |
 | T6 Mixed hosts + emulated ISP (TBF+netem) | scripts/testbed_up.sh | | PLANNED (untested on target) |
