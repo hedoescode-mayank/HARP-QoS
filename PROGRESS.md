@@ -16,11 +16,11 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [ ] P2-1 Tin-mapping unit test (kernel): one UDP flow per mark, read per-tin counters, IPv4 + IPv6
 - [ ] P2-2 Ingress path via ctinfo -> IFB works (download class recovered), or fall back to post-NAT egress
 - [ ] P3-1 Telemetry: parse REAL `tc -s -j qdisc` output (fixture captured first)
-- [ ] P3-2 Probes: >=20 Hz, >=3 reflectors, 100 ms windows
+- [~] P3-2 Probes: >=20 Hz, >=3 reflectors, 100 ms windows (MultiReflectorProber + UdpReflectorServer implemented & tested over 3 loopback UDP reflectors including PROBE_DEGRADED; srv-ns deployment pending sudo)
 - [ ] P3-3 Capacity loop live on S2; compare with cake-autorate v3.2.1 on identical traces (tuning seeds only)
 - [ ] P4-1 Enforcer: snapshot/apply/rollback in netns; rate-only `change` measured
 - [ ] P4-2 nft marks + static per-device marks (A1s/A2s arms)
-- [ ] P4-3 Call-shaped echo canary (replaces ping)
+- [~] P4-3 Call-shaped echo canary (replaces ping) (CanaryEchoServer + 30fps/50pps client + jitter/loss/burst metrics implemented & tested over loopback UDP; testbed run pending sudo)
 - [ ] P5-1 Deterministic classifier wired to conntrack mark (class-scoped)
 - [~] P5-2 Intent API (token 0600, 409 conflicts, audit) + lease -> mark -> Voice tin visible in tc counters (API HTTP + 0600 + 409 + correction + audit tested on loopback; tc Voice tin live check blocked on sudo/kernel)
 - [ ] P6-1 Watchdog separate process; S5 `kill -9` restore <= 3 s; F1-F4 fault injection
@@ -38,6 +38,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - P0-1..P8-2 live kernel/testbed runs (`sudo` requires interactive password in this terminal; `iperf3`, `fping`, `ethtool`, `sysstat`, `jq` not yet apt-installed). Software-only modules, loopback UDP/HTTP tests, stats, reporting, configs, and kernel test suite are being completed and verified first.
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-08 | T-D / P3-2 / P4-3 (loopback): Implement call-shaped UDP canary + >=20 Hz 3-reflector prober | tests/test_canary.py, tests/test_probes.py (28 passed, ruff clean) | P4-1 enforcer, P6-1 watchdog, P3-1 telemetry, P5-1 classifier
 - 2026-12-08 | T-B (P7-2 software): Implement exact Wilcoxon, Holm-Bonferroni, H1-H5 evaluators, configs/analysis_plan.yaml, preregister.sh | tests/test_stats.py (25 passed, ruff clean) | T-D canary + probes
 - 2026-12-08 | T-A (P5-2 software): Implement FastAPI Intent API + 0600 token guard + 409 + rate limit + flow correction | tests/test_api.py (21 passed, ruff clean) | T-B stats + prereg plan
 - 2026-12-08 | S-0: Fix ruff lint (6 issues), Debian PATH in env scripts, .venv deps, RESEARCH_LOG + THIRD_PARTY.md | scripts/run_tests.sh (18 passed), ruff clean | T-A Intent API (api.py)

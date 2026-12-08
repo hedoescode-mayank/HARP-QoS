@@ -6,7 +6,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T1 Intent API + UI (TTL, 0600) | lease.py (logic), api.py (FastAPI) | tests/test_core.py, tests/test_api.py (loopback) | PARTIAL (live tc pending) |
 | T1 Report generator (bootstrap CIs) | analysis.py, stats.py (Wilcoxon, Holm, H1-H5) | tests/test_core.py, tests/test_stats.py | PARTIAL (HTML report next) |
 | T2 Time-series store / audit log / artifacts | lease audit; scripts/emulation_card.sh | | PARTIAL |
-| T3 Telemetry collector / probes | telemetry.py, probes.py | | PLANNED |
+| T3 Telemetry collector / probes | telemetry.py, probes.py (3-reflector >=20Hz) | tests/test_probes.py (loopback) | PARTIAL (tc -s -j fixture pending) |
 | T3 Capacity estimator v2 | capacity.py | synthetic only | PARTIAL (SYNTHETIC) |
 | T3 Policy & lease engine | lease.py | tests | PARTIAL |
 | T3 Transactional enforcer | enforcer.py, tcplan.py (render only) | | PLANNED |
