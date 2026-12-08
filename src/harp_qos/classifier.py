@@ -15,13 +15,14 @@ if TYPE_CHECKING:
 
 CLASSES = ("INTERACTIVE_REALTIME", "STREAMING", "BULK", "BEST_EFFORT", "UNKNOWN")
 
-# Tentative fwmark values (mask 0xff). Must be confirmed by kernel tin-mapping test P2-1.
-TENTATIVE_TIN_MARK: dict[str, int] = {
+# Verified fwmark values (mask 0xff, 1-based on kernel 6.12.101 diffserv4 per P2-1/P2-2).
+VERIFIED_TIN_MARK: dict[str, int] = {
     "bulk": 1,
     "best_effort": 0,
     "video": 3,
     "voice": 4,
 }
+TENTATIVE_TIN_MARK = VERIFIED_TIN_MARK  # backwards-compatible alias
 
 CLASS_DEFAULT_TIN: dict[str, str] = {
     "INTERACTIVE_REALTIME": "best_effort",  # boosted to "voice" by an active class/device lease

@@ -22,6 +22,12 @@ fi
 
 off() { [ "$OFFLOADS" = off ] && command -v ethtool >/dev/null && ns "$1" ethtool -K "$2" gro off gso off tso off >/dev/null 2>&1 || true; }
 
+# Disable DAD before adding ULA IPv6 addresses so addresses are immediately usable without 1-2s tentative delay
+for n in $NS_RTR $NS_ISP $NS_SRV harp_h1 harp_h2 harp_h3; do
+  ns "$n" sysctl -qw net.ipv6.conf.all.accept_dad=0
+  ns "$n" sysctl -qw net.ipv6.conf.default.accept_dad=0
+done
+
 # LAN: bridge in router ns
 ns "$NS_RTR" ip link add br-lan type bridge
 ns "$NS_RTR" ip addr add 192.168.10.1/24 dev br-lan
