@@ -106,7 +106,7 @@ def parse_cake_json(raw_json: str, dev: str | None = None) -> list[TinStats]:
     cake_objs = [
         obj for obj in records
         if isinstance(obj, dict) and obj.get("kind") == "cake"
-        and (dev is None or obj.get("dev") == dev)
+        and (dev is None or obj.get("dev") in (None, dev))
     ]
     if not cake_objs:
         raise ValueError(f"no CAKE qdisc found in tc JSON (dev={dev!r})")

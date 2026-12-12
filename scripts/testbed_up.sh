@@ -53,6 +53,7 @@ ip link add r-wan type veth peer name i-rtr; set_netns r-wan "$NS_RTR"; set_netn
 ip link add i-srv type veth peer name s-isp; set_netns i-srv "$NS_ISP"; set_netns s-isp "$NS_SRV"
 ns "$NS_RTR" ip addr add 10.0.1.2/30 dev r-wan; ns "$NS_ISP" ip addr add 10.0.1.1/30 dev i-rtr
 ns "$NS_ISP" ip addr add 10.0.2.1/24 dev i-srv; ns "$NS_SRV" ip addr add 10.0.2.2/24 dev s-isp
+ns "$NS_SRV" ip addr add 10.0.2.3/24 dev s-isp; ns "$NS_SRV" ip addr add 10.0.2.4/24 dev s-isp
 ns "$NS_RTR" ip -6 addr add fd00:1::2/64 dev r-wan; ns "$NS_ISP" ip -6 addr add fd00:1::1/64 dev i-rtr
 ns "$NS_ISP" ip -6 addr add fd00:2::1/64 dev i-srv; ns "$NS_SRV" ip -6 addr add fd00:2::2/64 dev s-isp
 
