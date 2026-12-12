@@ -8,7 +8,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - **Execution-mode note:** `P0-1` host `sudo` (`apt-get install iperf3 fping ethtool`) is blocked because user `hunter` is not in `sudoers`. All kernel dataplane work executed cleanly on real Linux `6.12.101+deb13-amd64` namespaces via unprivileged `unshare -r -m -n` + `nsenter` (`scripts/userns_run.sh`) and real kernel TCP sockets (`harp_qos.loadgen`), honestly labelled `EMULATED (unshare-userns)`.
 
 ## MUST tier (do not cut)
-- [!] P0-1 Environment check on the human's Linux machine (`scripts/00_check_env.sh` ALL PASS) — blocked on host `sudo` (`hunter is not in the sudoers file`); kernel modules & unprivileged `unshare -r -m -n` multi-netns verified instead (`docs/KNOWN_ISSUES.md`)
+- [!] P0-1 Environment check on the human's Linux machine (`scripts/00_check_env.sh` ALL PASS) — re-verified 2026-12-13: `hunter is not in the sudoers file`; host `apt install` (`iperf3`, `fping`, `ethtool`, `clang`, `bpftool`) blocked, and `kernel.unprivileged_bpf_disabled=2` blocks eBPF maps (`docs/KNOWN_ISSUES.md`). All comparisons remain consistently in `unshare-userns` (`EMULATED`).
 - [x] P0-2 Testbed up + smoke ping (`scripts/userns_run.sh` + `scripts/testbed_up.sh`), emulation card saved (`results/raw/p0_2_smoke/emulation_card.txt`; IPv4 + IPv6 3/3 ping 0% loss)
 - [x] P0-3 Calibration gate: A0 loaded RTT ~= buffer_bytes*8/rate (`results/raw/s1dl_A0_seed1_20261208T191243`: base_p10=20.47ms, added_p95=256.03ms vs 242–250ms TBF buffer, 92.27 Mbps)
 - [x] P1-1 A0 vs A1 on S1-DL (`results/summary/p1_1_a0_vs_a1.md`: A0 added_p99=311.33ms -> A1 added_p99=29.88ms, -90.4%)
@@ -40,7 +40,21 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 ## Blocked / needs human
 - Host-level `sudo` (`apt-get install iperf3 fping ethtool sysstat jq` + `scripts/00_check_env.sh` + physical NIC `S7`) blocked because `hunter is not in the sudoers file`. All emulated namespace experiments (`P0-2`..`P8-2`) completed cleanly via `unshare -r -m -n`.
 
+## Round 3 (JUDGE_VERDICT_R3) tasks (strict order)
+- [ ] R1 Root-cause "marks hurt" (`docs/ROOT_CAUSE_MARKS.md`, exploratory seeds 1–10)
+- [ ] R2 Do-no-harm policy (dual-canary in-class + BE shadow, verifier ceiling `p95<=30ms`, arm `A3b`)
+- [ ] R3 Finish `prereg-v1` (seeds 107–110 -> `n=10`, Holm `p<0.05` rule, exploratory `A3 vs A1`/`A2`)
+- [ ] R4 S2 rigour (`prereg-v2`, seeds 201–210, same day, 300s with >=90s recovery, goodput >=90% A2)
+- [ ] R5 Variable-link S2b (LTE/5G random walk 20–100 Mbps, `A1/A2/A3b`, `prereg-v2`)
+- [ ] R6 Classifier evidence (D2 or honest downgrade; tc-eBPF load attempted & logged)
+- [ ] R7 Minimum S3-lite + 2 ablations (`no-verifier`, `no-lease`) + S6 NDP/RA check
+- [ ] R8 Honesty pass (`SLIDE_MAP.md` downgrades + `docs/CLAIMS_VS_EVIDENCE.md`)
+- [ ] R9 Hygiene (`results/INDEX.md`, `README` 10-min verify, fresh-clone `judge_demo.sh` timing)
+- [ ] R10 Judge demo (`docs/JUDGE_DEMO_SCRIPT.md` + `docs/JUDGE_QA.md`)
+- [ ] R11 (SHOULD) CAKE `rtt`/overhead ablations
+
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-13 | R3-Init: Save `docs/JUDGE_VERDICT_R3.md`; re-verify P0-1 sudo (`hunter not in sudoers`) & tc-eBPF once (`unprivileged_bpf_disabled=2`, no clang/bpftool); add `.ruff_cache/` to `.gitignore` | docs/JUDGE_VERDICT_R3.md, docs/KNOWN_ISSUES.md | R1 root-cause "marks hurt"
 - 2026-12-12 | P7-1 / P7-2 / P8-1 / P8-2 (EMULATED): Pre-register `prereg-v1`, run 36 paired S1x test runs (`101..106` x 6 arms), compute Wilcoxon/Holm/bootstrap CIs (`H2 PASS -34.9% p=0.03125`, `H4 PASS`), render HTML dashboard (39 runs), verify `judge_demo.sh` | results/summary/p7_statistical_report.md, results/summary/dashboard.html, results/summary/preregistration.txt | Final report to user (SHOULD items P9-1..P9-5 optional next)
 - 2026-12-12 | P4-1 / P4-2 / P5-1 / P5-2 / P6-1 (EMULATED): Live Intent API lease->Voice tin (`0.038s`, +2059 UL / +2051 DL pkts, Bulk 19.36 Mbps) + S5 `kill -9` restore (`1.796s`) + malformed tc rollback + F1-F4 10/10 | results/raw/p5_2_s4_lease_live_*, results/raw/p6_1_s5_f1_f4_* | P7-1/P7-2 pre-reg paired S1x runs & P8 dashboard/demo
 - 2026-12-08 | P3-2 / P3-3 / P4-3 (EMULATED): Persistent prober fix + live S2 A3 vs unmodified `cake-autorate v3.2.1` (`7157e2fe`) on identical trace (0.74s vs 3.32s down, 0.46x excess delay) | results/summary/p3_3_s2_comparison.md | P4-1/P4-2/P5-2 live lease->Voice tin & P6-1 watchdog S5/F1-F4
