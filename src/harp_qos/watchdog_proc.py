@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import shlex
 import subprocess
 import sys
 import time
@@ -145,7 +147,13 @@ def run(
             if "restore_snapshot" in actions:
                 files.restore_marker.write_text(json.dumps(rec), encoding="utf-8")
             if restore_cmd:
-                subprocess.run(restore_cmd, check=False)
+                cmd = restore_cmd
+                ndir = os.environ.get("HARP_NETNS_DIR")
+                if len(cmd) >= 4 and cmd[:3] == ["ip", "netns", "exec"] and ndir:
+                    pid_file = Path(ndir) / f"{cmd[3]}.pid"
+                    if pid_file.is_file():
+                        cmd = ["nsenter", "-n", "-t", pid_file.read_text(encoding="utf-8").strip(), *cmd[4:]]
+                subprocess.run(cmd, check=False)
 
         ticks += 1
         time.sleep(tick_s)
@@ -161,8 +169,10 @@ def main(argv=None) -> int:
     ap.add_argument("--heartbeat-ttl-s", type=float, default=1.5)
     ap.add_argument("--b-safe-ul", type=float, default=10.0)
     ap.add_argument("--b-safe-dl", type=float, default=50.0)
+    ap.add_argument("--restore-cmd", help="Safe netns restore command executed on FAILSAFE/restore")
     ap.add_argument("--max-ticks", type=int)
     args = ap.parse_args(argv)
+    restore_parts = shlex.split(args.restore_cmd) if args.restore_cmd else None
     return run(
         state_dir=args.state_dir,
         tick_s=args.tick_s,
@@ -171,6 +181,7 @@ def main(argv=None) -> int:
         heartbeat_ttl_s=args.heartbeat_ttl_s,
         b_safe_ul=args.b_safe_ul,
         b_safe_dl=args.b_safe_dl,
+        restore_cmd=restore_parts,
         max_ticks=args.max_ticks,
     )
 
