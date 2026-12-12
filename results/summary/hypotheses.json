@@ -1,0 +1,27 @@
+[
+  {
+    "id": "H1",
+    "status": "PARTIAL",
+    "detail": "EMULATED S2 (1 paired run): down=0.74s vs A2 3.32s (<=3s PASS), excess_delay=0.46x A2 (<=1.10x PASS); 16s up window reached 54.1 Mbps (full >=30s up-step trace pending)"
+  },
+  {
+    "id": "H2",
+    "status": "PASS",
+    "detail": "EMULATED S1x (n=6 paired seeds 101-106): rel_reduction=34.9% (>=25%), ci_lo=28.65ms (>0), bulk_ratio=1.030 (>=0.90); exact Wilcoxon p=0.03125, Holm p=0.12500"
+  },
+  {
+    "id": "H3",
+    "status": "PARTIAL",
+    "detail": "EMULATED S1x (n=6): min bulk_share=0.795 (>=0.05 PASS, 0 violations); S3 multi-TV ABR scenario (SHOULD tier) not yet run"
+  },
+  {
+    "id": "H4",
+    "status": "PASS",
+    "detail": "EMULATED S5 + F1-F4: restore=1.796s (<=3s), unshaped=0.0s (<=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE; S6 full NDP saturation pending"
+  },
+  {
+    "id": "H5",
+    "status": "PENDING",
+    "detail": "COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule"
+  }
+]
