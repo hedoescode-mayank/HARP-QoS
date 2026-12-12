@@ -48,6 +48,7 @@ class Params:
     degraded_after_s: float = 30.0
     baseline_window_s: float = 300.0
     baseline_load: float = 0.2
+    min_bloat_load_frac: float = 0.9  # set 0.20 on DL to detect upstream ISP drops < R
 
 
 def _pct(values, q: float) -> float:
@@ -142,9 +143,10 @@ class CapacityController:
             self.state = State.ADAPT
 
         e = s.rtt_ms - base
-        # On download, an upstream ISP bottleneck caps arrival rate at C (< R) while RTT spikes;
-        # require non-trivial traffic (>= r_min) so true idle spikes do not trigger bloat cuts.
-        active_for_bloat = saturated or (s.load_mbps >= p.r_min)
+        # UL sees true offered load (use default min_bloat_load_frac=0.90).
+        # DL sits behind the ISP bottleneck so an upstream drop caps arrival rate below R;
+        # setting min_bloat_load_frac=0.20 on DL catches upstream drops without blaming idle links.
+        active_for_bloat = saturated or (load >= p.min_bloat_load_frac and s.load_mbps >= p.r_min)
         self._high.append(active_for_bloat and e > p.e_hi)
         bloat = sum(self._high) >= 2
         self._sat_n = self._sat_n + 1 if saturated else 0

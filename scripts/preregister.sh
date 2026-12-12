@@ -11,7 +11,7 @@ if [ "${1:-}" = "--tag" ]; then
   if git rev-parse prereg-v1 >/dev/null 2>&1; then
     echo "Tag prereg-v1 already exists at $(git rev-parse prereg-v1)"
   else
-    git tag -a prereg-v1 -m "Pre-registered analysis plan before test seeds (101..110)"
+    git -c user.name="HARP-QoS Agent" -c user.email="harp-qos@local" tag -a prereg-v1 -m "Pre-registered analysis plan before test seeds (101..110)"
     echo "Created tag prereg-v1 at $(git rev-parse prereg-v1)"
   fi
 fi

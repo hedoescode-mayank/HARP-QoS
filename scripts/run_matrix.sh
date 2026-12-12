@@ -9,19 +9,21 @@ PY=$(command -v python || command -v python3)
 MODE="smoke"
 TIER="must"
 DRY_RUN=0
+PREREG_TAG="prereg-v1"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --mode) MODE="${2:?}"; shift 2 ;;
     --tier) TIER="${2:?}"; shift 2 ;;
+    --prereg-tag) PREREG_TAG="${2:?}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
 
 if [ "$MODE" = "test" ]; then
-  if ! git rev-parse prereg-v1 >/dev/null 2>&1; then
-    echo "ERROR: --mode test requires pre-registration tag 'prereg-v1' (run scripts/preregister.sh --tag after freezing params)" >&2
+  if ! git rev-parse "$PREREG_TAG" >/dev/null 2>&1; then
+    echo "ERROR: --mode test requires pre-registration tag '$PREREG_TAG' (run scripts/preregister.sh --tag after freezing params)" >&2
     exit 4
   fi
 fi

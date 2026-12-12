@@ -46,8 +46,14 @@ def test_controller_step_updates_shaper_on_bloat_and_writes_heartbeat(tmp_path: 
         state_dir=tmp_path,
     )
     mgr = LeaseManager(FakeClock(), devices={"h1": "alice"})
-    dl_ctl = CapacityController(Params(r_min=2.0, r_max=200.0, r_base=50.0), rate=95.0)
-    ul_ctl = CapacityController(Params(r_min=2.0, r_max=50.0, r_base=19.0), rate=19.0)
+    dl_ctl = CapacityController(
+        Params(r_min=2.0, r_max=200.0, r_base=50.0, min_bloat_load_frac=0.20),
+        rate=95.0,
+    )
+    ul_ctl = CapacityController(
+        Params(r_min=2.0, r_max=50.0, r_base=19.0, min_bloat_load_frac=0.90),
+        rate=19.0,
+    )
     ctrl = HarpController(
         cfg=cfg,
         lease_manager=mgr,
@@ -62,15 +68,18 @@ def test_controller_step_updates_shaper_on_bloat_and_writes_heartbeat(tmp_path: 
         ctrl.step(ClosedLoopStep(t=i * 0.1, rtt_ms=20.0, dl_rx_bytes=i * 50_000, dl_tx_bytes=i * 50_000,
                                  ul_tx_bytes=i * 10_000, dt_s=0.1))
 
-    # Saturate with 20 Mbps external bottleneck + 100 ms bloat -> DL shaper steps down
+    # Saturate DL with 20 Mbps external bottleneck + 100 ms bloat, while UL only sends 2.5 Mbps call
     b_rx = 300_000
     b_tx = 300_000
+    u_tx = 60_000
     for i in range(6, 15):
         b_rx += int(20e6 / 8 * 0.1)
         b_tx += int(20e6 / 8 * 0.1)
+        u_tx += int(2.5e6 / 8 * 0.1)
         ctrl.step(ClosedLoopStep(t=i * 0.1, rtt_ms=120.0, dl_rx_bytes=b_rx, dl_tx_bytes=b_tx,
-                                 ul_tx_bytes=0, dt_s=0.1))
+                                 ul_tx_bytes=u_tx, dt_s=0.1))
 
     assert dl_ctl.rate < 95.0
+    assert ul_ctl.rate == 19.0  # UL must NOT cut rate due to DL bloat when UL load is only 2.5/19!
     assert any("tc qdisc change dev ifb-wan" in c for c in runner.cmds)
     assert (tmp_path / "heartbeat.json").exists()

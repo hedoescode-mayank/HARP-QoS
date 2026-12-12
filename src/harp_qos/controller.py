@@ -78,11 +78,21 @@ class HarpController:
         self.cfg = cfg
         self.lease_manager = lease_manager
         self.dl_ctl = dl_ctl or CapacityController(
-            Params(r_min=cfg.dl_min_mbps, r_max=cfg.dl_max_mbps, r_base=cfg.dl_init_mbps),
+            Params(
+                r_min=cfg.dl_min_mbps,
+                r_max=cfg.dl_max_mbps,
+                r_base=cfg.dl_init_mbps,
+                min_bloat_load_frac=0.20,
+            ),
             rate=cfg.dl_init_mbps,
         )
         self.ul_ctl = ul_ctl or CapacityController(
-            Params(r_min=cfg.ul_min_mbps, r_max=cfg.ul_max_mbps, r_base=cfg.ul_init_mbps),
+            Params(
+                r_min=cfg.ul_min_mbps,
+                r_max=cfg.ul_max_mbps,
+                r_base=cfg.ul_init_mbps,
+                min_bloat_load_frac=0.90,
+            ),
             rate=cfg.ul_init_mbps,
         )
         self.prober = prober

@@ -33,12 +33,22 @@ def test_run_matrix_dry_run_deterministic_and_prereg_guard():
     assert r1.stdout == r2.stdout
     assert "S1x" in r1.stdout and "A2s" in r1.stdout and "A3" in r1.stdout
 
-    # Test seeds MUST fail without prereg-v1 tag
+    # Test seeds MUST fail without the required pre-registration tag
     r_test = subprocess.run(
-        ["bash", str(REPO / "scripts" / "run_matrix.sh"), "--mode", "test", "--tier", "must", "--dry-run"],
+        [
+            "bash",
+            str(REPO / "scripts" / "run_matrix.sh"),
+            "--mode",
+            "test",
+            "--tier",
+            "must",
+            "--prereg-tag",
+            "missing-prereg-tag",
+            "--dry-run",
+        ],
         capture_output=True,
         text=True,
         check=False,
     )
     assert r_test.returncode != 0
-    assert "prereg-v1" in (r_test.stdout + r_test.stderr)
+    assert "missing-prereg-tag" in (r_test.stdout + r_test.stderr)
