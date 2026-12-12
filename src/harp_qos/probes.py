@@ -2,9 +2,10 @@
 
 Contract:
 - Probes >= 20 Hz across >= 3 independent reflectors, aggregated into 100 ms windows.
+- Uses persistent non-blocking UDP sockets so delayed replies (e.g. 250 ms bufferbloat RTT)
+  are measured accurately across window boundaries rather than falsely timing out.
 - Emits ProbeWindow with median RTT and validity flag (`valid=False`, `rtt_ms=None` when
-  fewer than `min_valid_reflectors` respond or inter-reflector spread exceeds threshold).
-- Probes remain best-effort (no privileged fwmark) to observe true queue delay.
+  fewer than `min_valid_reflectors` have answered within `stale_window_s` or spread > max).
 """
 from __future__ import annotations
 
@@ -103,7 +104,7 @@ class MultiReflectorProber:
         window_s: float = 0.1,
         min_valid_reflectors: int = 2,
         max_spread_ms: float = 150.0,
-        timeout_s: float = 0.08,
+        timeout_s: float = 0.5,
     ):
         if len(targets) < 3:
             raise ValueError("at least 3 reflectors required (docs/05_CAPACITY_CONTROLLER.md)")
@@ -116,52 +117,71 @@ class MultiReflectorProber:
         self.max_spread_ms = max_spread_ms
         self.timeout_s = timeout_s
         self._seq = 0
+        self._socks: dict[int, socket.socket] = {}
+        self._inflight: dict[int, tuple[int, float]] = {}
+
+    def _ensure_socks(self) -> None:
+        if not self._socks:
+            for idx, tgt in enumerate(self.targets):
+                s = socket.socket(_sock_family(tgt.host), socket.SOCK_DGRAM)
+                s.setblocking(False)
+                self._socks[idx] = s
+
+    def close(self) -> None:
+        for s in self._socks.values():
+            s.close()
+        self._socks.clear()
+        self._inflight.clear()
+
+    def _drain(self, per_ref: dict[int, list[float]]) -> None:
+        for s in self._socks.values():
+            while True:
+                try:
+                    data, _ = s.recvfrom(512)
+                except (BlockingIOError, TimeoutError, OSError):
+                    break
+                if len(data) >= _PROBE_HDR.size:
+                    r_idx, seq, tx_t = _PROBE_HDR.unpack_from(data)
+                    self._inflight.pop(seq, None)
+                    per_ref.setdefault(r_idx, []).append((time.monotonic() - tx_t) * 1000.0)
 
     def collect_window(self, now: float | None = None) -> ProbeWindow:
-        """Probe reflectors for one window_s interval and return aggregated ProbeWindow."""
+        """Probe reflectors for one `window_s` interval and aggregate arrived RTT samples."""
+        self._ensure_socks()
         ts = time.monotonic() if now is None else now
         probes_in_win = max(len(self.targets), round(self.rate_hz * self.window_s))
         per_ref: dict[int, list[float]] = {}
-        socks: dict[int, socket.socket] = {}
 
-        try:
-            for idx, tgt in enumerate(self.targets):
-                s = socket.socket(_sock_family(tgt.host), socket.SOCK_DGRAM)
-                s.settimeout(0.005)
-                socks[idx] = s
+        spacing = self.window_s / probes_in_win
+        for k in range(probes_in_win):
+            idx = k % len(self.targets)
+            tgt = self.targets[idx]
+            self._seq += 1
+            tx_now = time.monotonic()
+            pkt = _PROBE_HDR.pack(idx, self._seq, tx_now)
+            self._inflight[self._seq] = (idx, tx_now)
+            try:
+                self._socks[idx].sendto(pkt, (tgt.host, tgt.port))
+            except OSError as exc:
+                LOG.debug("probe send failed for %s:%s: %s", tgt.host, tgt.port, exc)
+            self._drain(per_ref)
+            if k + 1 < probes_in_win:
+                time.sleep(spacing)
 
-            spacing = self.window_s / probes_in_win
-            for k in range(probes_in_win):
-                idx = k % len(self.targets)
-                tgt = self.targets[idx]
-                self._seq += 1
-                pkt = _PROBE_HDR.pack(idx, self._seq, time.monotonic())
-                try:
-                    socks[idx].sendto(pkt, (tgt.host, tgt.port))
-                except OSError as exc:
-                    LOG.debug("probe send failed for %s:%s: %s", tgt.host, tgt.port, exc)
-                if k + 1 < probes_in_win:
-                    time.sleep(spacing)
-
-            deadline = time.monotonic() + self.timeout_s
-            while time.monotonic() < deadline:
-                got_any = False
-                for idx, s in socks.items():
-                    try:
-                        data, _ = s.recvfrom(512)
-                    except (TimeoutError, OSError):
-                        continue
-                    if len(data) >= _PROBE_HDR.size:
-                        r_idx, _seq, tx_t = _PROBE_HDR.unpack_from(data)
-                        per_ref.setdefault(r_idx, []).append((time.monotonic() - tx_t) * 1000.0)
-                        got_any = True
-                if len(per_ref) == len(self.targets) and sum(len(v) for v in per_ref.values()) >= probes_in_win:
+        # Wait briefly if fewer than all targets have replied in this window yet
+        if len(per_ref) < len(self.targets):
+            end_wait = time.monotonic() + min(0.02, self.window_s * 0.25)
+            while time.monotonic() < end_wait and len(per_ref) < len(self.targets):
+                self._drain(per_ref)
+                if len(per_ref) >= len(self.targets):
                     break
-                if not got_any:
-                    time.sleep(0.002)
-        finally:
-            for s in socks.values():
-                s.close()
+                time.sleep(0.002)
+
+        # Prune expired inflight entries older than max(0.5, timeout_s)
+        cutoff = time.monotonic() - max(0.5, self.timeout_s)
+        stale_seqs = [seq for seq, (_idx, tx_t) in self._inflight.items() if tx_t < cutoff]
+        for seq in stale_seqs:
+            del self._inflight[seq]
 
         ref_medians = [statistics.median(v) for v in per_ref.values() if v]
         n_valid = len(ref_medians)
@@ -199,4 +219,8 @@ class MultiReflectorProber:
 
 def collect_window(targets: Sequence[ReflectorTarget], **kwargs) -> ProbeWindow:
     """Convenience wrapper collecting one 100 ms window across >=3 reflectors."""
-    return MultiReflectorProber(targets=targets, **kwargs).collect_window()
+    prober = MultiReflectorProber(targets=targets, **kwargs)
+    try:
+        return prober.collect_window()
+    finally:
+        prober.close()

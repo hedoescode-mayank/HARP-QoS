@@ -142,7 +142,10 @@ class CapacityController:
             self.state = State.ADAPT
 
         e = s.rtt_ms - base
-        self._high.append(saturated and e > p.e_hi)
+        # On download, an upstream ISP bottleneck caps arrival rate at C (< R) while RTT spikes;
+        # require non-trivial traffic (>= r_min) so true idle spikes do not trigger bloat cuts.
+        active_for_bloat = saturated or (s.load_mbps >= p.r_min)
+        self._high.append(active_for_bloat and e > p.e_hi)
         bloat = sum(self._high) >= 2
         self._sat_n = self._sat_n + 1 if saturated else 0
         self._good_n = self._good_n + 1 if (saturated and e < p.e_lo) else 0

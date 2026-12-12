@@ -1,7 +1,7 @@
 # 05 Capacity controller v2 (code: src/harp_qos/capacity.py)
 Per direction. Window 100 ms; >=20 probes/s over >=3 reflectors. Baseline RTT = p10 of last 5 min, updated only
 when load < 20% of R. e = median(RTT) - baseline. High if e > 20 ms (sweep {10,20,30} on tuning seeds) in 2 of 3
-windows while saturated (load >= 90% of R).
+windows while active (saturated or load >= R_min, resolving the DL upstream-bottleneck case where arrival rate drops to C < R while RTT spikes).
 Decrease: R_new = max(Rmin, max(0.5R, min(0.95R, 0.9*G90))), G90 = p90 goodput over last 5 windows; 200 ms refractory.
 Also decrease if after 5 saturated windows p90 goodput < 99% of R (external cap). Drain guard (added in code): do not
 decrease again on RTT alone when delivered goodput already ~= R (residual queue draining).

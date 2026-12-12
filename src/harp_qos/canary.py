@@ -175,7 +175,7 @@ def run_canary(
     sock = socket.socket(family, socket.SOCK_DGRAM)
     if cfg.fwmark is not None and hasattr(socket, "SO_MARK"):
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_MARK, cfg.fwmark)
-    sock.settimeout(0.01)
+    sock.setblocking(False)
 
     sent_meta: list[tuple[int, str, float]] = []
     rtts: dict[int, float] = {}

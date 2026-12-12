@@ -6,8 +6,8 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T1 Intent API + UI (TTL, 0600) | lease.py (logic), api.py (FastAPI) | tests/test_core.py, tests/test_api.py (loopback) | PARTIAL (live tc pending) |
 | T1 Report generator (bootstrap CIs) | analysis.py, stats.py, report.py | tests/test_core.py, test_stats.py, test_report.py | PARTIAL (live runs pending) |
 | T2 Time-series store / audit log / artifacts | lease audit; scripts/emulation_card.sh | | PARTIAL |
-| T3 Telemetry collector / probes | telemetry.py, probes.py (3-reflector >=20Hz) | tests/fixtures/tc_cake_real.json, test_telemetry.py, test_probes.py | PARTIAL (live probes on srv pending) |
-| T3 Capacity estimator v2 | capacity.py | synthetic only | PARTIAL (SYNTHETIC) |
+| T3 Telemetry collector / probes | telemetry.py, probes.py (3-reflector >=20Hz) | tests/fixtures/tc_cake_real.json, p3_3_s2_A3 (533/534 OK) | IMPLEMENTED (EMULATED) |
+| T3 Capacity estimator v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (live S2 vs A2) | IMPLEMENTED (EMULATED) |
 | T3 Policy & lease engine | lease.py | tests | PARTIAL |
 | T3 Transactional enforcer | enforcer.py, tcplan.py | tests/test_enforcer.py (mock runner) | PARTIAL (netns glitch pending) |
 | T3 SLO guardrail verifier | verifier.py | tests (logic) | PARTIAL |
@@ -17,7 +17,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T5 nft+conntrack mark / tc-eBPF histograms | scripts/arm_apply.sh (`A1s`), features.py (user-space 8-bin) | tests/test_classifier.py, tests/test_kernel_dataplane.py (skip w/o root) | PARTIAL (kernel attach pending) |
 | T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh (`A0/A1/A1s`) | tests/test_kernel_dataplane.py (`pytest -m kernel` PASSED v4+v6), docs/04_DATAPLANE.md | IMPLEMENTED (EMULATED) |
 | T6 Mixed hosts + emulated ISP (TBF+netem) | scripts/testbed_up.sh | | PLANNED (untested on target) |
-| C1 capacity v2 | capacity.py | | PARTIAL (SYNTHETIC) |
+| C1 capacity v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (0.74s down, 0.46x A2 delay) | IMPLEMENTED (EMULATED) |
 | C2 pre-NAT ingress + leases | tcplan.py, arm_apply.sh | tests/test_kernel_dataplane.py (`ctinfo -> IFB` v4+v6 PASSED) | PARTIAL (live lease->Voice tc next) |
 | C3 classifier + ML gate | classifier.py | | PARTIAL (B1 only) |
 | C4 verifier + F1-F4 | verifier.py | | PARTIAL (logic only) |
