@@ -36,9 +36,10 @@ class Params:
     gamma: float = 0.9
     dec_factor: float = 0.95
     dec_floor: float = 0.5
-    u0: float = 0.02
-    u_max: float = 0.08
-    u_double_after: int = 10
+    u0: float = 0.03
+    u_max: float = 0.12
+    u_double_after: int = 4
+    good_ticks: int = 4
     sat_load: float = 0.9
     idle_load: float = 0.5
     steady_after_s: float = 30.0
@@ -158,11 +159,11 @@ class CapacityController:
             return self.rate
 
         g90 = _pct(self._rate_win, 0.90)
-        ext_cap = self._sat_n >= 5 and len(self._rate_win) == 5 and g90 < 0.99 * self.rate
+        ext_cap = (e > p.e_lo) and self._sat_n >= 5 and len(self._rate_win) == 5 and g90 < 0.90 * self.rate
         recent = list(self._rate_win)[-3:]
         # drain guard: if delivered goodput already ~= shaper rate, our rate is not what keeps
         # the queue full (residual queue is draining), so do not decrease again on RTT alone.
-        shaper_is_cause = sum(recent) / len(recent) < 0.99 * self.rate
+        shaper_is_cause = sum(recent) / len(recent) < 0.96 * self.rate
         if (bloat and shaper_is_cause) or ext_cap:                                   # fast decrease (always allowed)
             new = max(p.r_min, max(p.dec_floor * self.rate, min(p.dec_factor * self.rate, p.gamma * g90)))
             self._set(s.t, new, "bloat" if bloat else "goodput below shaper")
@@ -174,7 +175,7 @@ class CapacityController:
         steady = self.state == State.STEADY
         if steady and len(self._changes) >= p.steady_cap_per_min:
             return self.rate                                   # STEADY-only change-rate cap
-        if self._good_n >= 5:                                  # slow, accelerating increase
+        if self._good_n >= p.good_ticks:                       # slow, accelerating increase
             self._set(s.t, self.rate * (1 + self._u), "increase")
             self._succ += 1
             self._good_n = 0

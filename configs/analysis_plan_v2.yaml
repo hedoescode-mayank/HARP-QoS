@@ -1,0 +1,48 @@
+# Pre-Registered Statistical Analysis Plan v2 (R4 S2 + R5 S2b)
+# Freeze parameters, compute SHA-256, and tag git `prereg-v2` BEFORE running seeds 201..210.
+version: 2
+preregistration_tag: prereg-v2
+
+seeds:
+  exploratory: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  test_v2: [201, 202, 203, 204, 205, 206, 207, 208, 209, 210]
+
+inference:
+  paired_runs_per_cell: 10
+  resampling_unit: whole_run
+  bootstrap_resamples: 10000
+  alpha: 0.05
+  paired_test: wilcoxon_signed_rank
+  multiple_comparison_correction: holm_bonferroni
+
+scenarios:
+  S2:
+    duration_s: 300
+    step_down_s: 60
+    step_up_s: 180
+    dl_hi_mbit: 100
+    dl_lo_mbit: 20
+    ul_hi_mbit: 20
+    ul_lo_mbit: 10
+    arms: [A1, A2, A3, A3b]
+    same_day_randomized_order: true
+    baseline_a2_commit: 7157e2fe3e90e5feee78d55fee8593d08a56f3a1
+    criteria:
+      down_stay2s_median_s_max: 3.0
+      up_90pct_r_star_median_s_max: 30.0
+      excess_delay_vs_a2_upper95_ci_max: 1.10
+      goodput_ratio_vs_a2_median_min: 0.90
+      pass_rule: "All S2 targets met for A3b (and reported separately for A3) with paired A3b vs A2 stats"
+  S2b:
+    duration_s: 180
+    dl_range_mbit: [20, 100]
+    step_interval_s: 5
+    arms: [A1, A2, A3b]
+    same_day_randomized_order: true
+    endpoints:
+      - comparison: A3b_vs_A1
+        metric: canary_added_p99_ms_and_integrated_excess_delay_ms_s
+        direction: lower_with_holm_lt_0.05
+      - comparison: A3b_vs_A2
+        metric: goodput_ratio_and_integrated_excess_delay_ms_s
+        direction: non_inferior_goodput_ge_0.90_and_delay_le_1.10
