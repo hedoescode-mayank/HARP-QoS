@@ -1,30 +1,36 @@
-# P7-2: Statistical Evaluation Report (Pre-Registered Seeds 101–106)
-**Provenance label:** `EMULATED` (`unshare-userns`, Linux `6.12.101+deb13-amd64`, 25/10 Mbps S1x + 100/20 Mbps S2).
+# P7-2 / R3: Statistical Evaluation Report (Pre-Registered Seeds 101–110, n=10)
+**Provenance label:** `EMULATED` (`unshare-userns`, Linux `6.12.101+deb13-amd64`, 25/10 Mbps S1x).
 
-## 1. S1x Paired Arm Comparison (n = 6 test seeds: 101..106, randomized arm order)
-| Arm | Added p99 RTT Median (ms) | Added p99 Range (ms) | Bulk DL Goodput Median (Mbps) | Mean Loss |
-|---|---|---|---|---|
-| A0 | 258.86 | 247.52–301.41 | 20.94 | 0.3077% |
-| A1 | 22.33 | 12.83–47.48 | 18.69 | 0.0860% |
-| A1s | 76.47 | 76.28–155.85 | 19.03 | 0.0287% |
-| A2 | 79.30 | 73.81–108.60 | 20.36 | 0.0573% |
-| A2s | 120.37 | 110.30–135.77 | 19.01 | 0.0143% |
-| A3 | 77.47 | 73.14–95.06 | 19.52 | 0.0143% |
+## 1. S1x Paired Arm Comparison (n = 10 test seeds: 101..110, randomized arm order)
+| Arm | Added p95 Median (ms) | Added p99 Median (ms) | Added p99 Range (ms) | Bulk DL Median (Mbps) | Mean Loss |
+|---|---:|---:|---|---:|---:|
+| A0 | 246.92 | 251.72 | 247.52–339.29 | 20.95 | 0.3435% |
+| A1 | 7.50 | 19.36 | 11.87–47.48 | 18.82 | 0.0731% |
+| A1s | 64.74 | 77.93 | 76.28–174.60 | 19.06 | 0.0258% |
+| A2 | 72.30 | 79.38 | 73.81–108.60 | 20.31 | 0.0602% |
+| A2s | 107.80 | 120.47 | 110.30–135.77 | 19.01 | 0.0086% |
+| A3 | 65.35 | 81.51 | 73.14–187.32 | 19.46 | 0.0172% |
 
-## 2. Paired Non-Parametric Comparisons (Cluster Bootstrap on Whole Runs, 10,000 resamples)
-| Comparison | Median Diff (ms) | % Change | 95% Bootstrap CI (ms) | Exact Wilcoxon p | Holm Adj p | Rank-Biserial r |
-|---|---|---|---|---|---|---|
-| **A3 vs A2s (H2 Primary)** | -42.02 | -34.9% | [-51.85, -28.65] | 0.03125 | 0.12500 | -1.00 |
-| A3 vs A0 (Unmanaged) | -174.50 | -67.4% | [-207.59, -164.17] | 0.03125 | 0.12500 | -1.00 |
-| A1s vs A1 (Static Marks) | +58.53 | +262.1% | [+36.59, +96.69] | 0.03125 | 0.12500 | +1.00 |
-| A2s vs A2 (Static Marks on CA) | +40.18 | +50.7% | [+24.21, +51.06] | 0.03125 | 0.12500 | +1.00 |
+## 2. Pre-Registered Paired Non-Parametric Comparisons (n=10, 10,000 Bootstrap Resamples, Holm m=4)
+| Comparison | Median Diff (ms) | % Change | 95% Bootstrap CI (ms) | Exact Wilcoxon p | Holm Adj p (m=4) | Rank-Biserial r |
+|---|---:|---:|---|---:|---:|---:|
+| **A3 vs A2s (H2 Primary)** | -39.88 | -33.1% | [-44.40, -28.92] | 0.08398 | 0.08398 | -0.64 |
+| A3 vs A0 (Unmanaged) | -171.48 | -68.1% | [-201.99, -163.55] | 0.00195 | 0.00781 | -1.00 |
+| A1s vs A1 (Static Marks) | +60.62 | +313.1% | [+51.48, +96.01] | 0.00195 | 0.00781 | +1.00 |
+| A2s vs A2 (Static Marks on CA) | +39.51 | +49.8% | [+27.11, +44.55] | 0.00195 | 0.00781 | +1.00 |
 
-## 3. Hypotheses H1–H5 Honest Gate Summary
+## 3. EXPLORATORY Paired Comparisons (Outside Pre-Registered H2)
+| Comparison (EXPLORATORY) | Median Diff (ms) | % Change | 95% Bootstrap CI (ms) | Exact Wilcoxon p (unadjusted) | Rank-Biserial r |
+|---|---:|---:|---|---:|---:|
+| A3 vs A1 (EXPLORATORY) | +61.79 | +319.2% | [+56.29, +72.91] | 0.00195 | +1.00 |
+| A3 vs A2 (EXPLORATORY) | -0.55 | -0.7% | [-7.44, +12.63] | 0.92188 | +0.05 |
+
+## 4. Hypotheses H1–H5 Honest Gate Summary (Rule: H2 PASS only if Holm p<0.05 AND CI>0 AND effect>=25%)
 - **H1 [PARTIAL]**: EMULATED S2 (1 paired run): down=0.74s vs A2 3.32s (<=3s PASS), excess_delay=0.46x A2 (<=1.10x PASS); 16s up window reached 54.1 Mbps (full >=30s up-step trace pending)
-- **H2 [PASS]**: EMULATED S1x (n=6 paired seeds 101-106): rel_reduction=34.9% (>=25%), ci_lo=28.65ms (>0), bulk_ratio=1.030 (>=0.90); exact Wilcoxon p=0.03125, Holm p=0.12500
-- **H3 [PARTIAL]**: EMULATED S1x (n=6): min bulk_share=0.795 (>=0.05 PASS, 0 violations); S3 multi-TV ABR scenario (SHOULD tier) not yet run
+- **H2 [FAIL]**: EMULATED S1x (n=10 paired seeds 101-110): holm_p=0.08398 (<0.05), rel_reduction=33.1% (>=25%), ci_lo=28.92ms (>0), bulk_ratio=1.024 (>=0.90); exact Wilcoxon p=0.08398, Holm p=0.08398 (H2 PASS requires Holm p<0.05 AND CI>0 AND effect>=25%)
+- **H3 [PARTIAL]**: EMULATED S1x (n=10): min bulk_share=0.753 (>=0.05 PASS, 0 violations); S3 multi-TV ABR scenario pending R7
 - **H4 [PASS]**: EMULATED S5 + F1-F4: restore=1.796s (<=3s), unshaped=0.0s (<=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE; S6 full NDP saturation pending
 - **H5 [PENDING]**: COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule
 
-## 4. Null / Non-Obvious Finding Reported Honestly
-- On S1x (25/10 Mbps, 8-flow TCP download + 2.5 Mbps call canary), plain `A1` (all traffic in `Best Effort`, 5 ms CoDel target) achieved lower call p99 added RTT (22.33 ms median) than `A1s`/`A2s` (76.47 / 120.37 ms median) because placing 8 aggressive TCP flows into `Bulk` (`diffserv4` 6.25% threshold, higher CoDel target) allowed slightly deeper standing queue in the upstream ISP `tbf` buffer before drops signaled TCP backoff. However, against the pre-registered adaptive marked baseline `A2s`, **A3 (`HARP-QoS`) passed H2** (`34.9%` call p99 added RTT reduction, 95% CI excluding 0, `p=0.03125`, bulk goodput `103.0%` of `A2s`).
+## 5. Honest Interpretation & Link to R1/R2
+- Under the strict pre-registered rule (`Holm p < 0.05 AND CI > 0 AND effect >= 25%`), **H2 FAILS** at `n=10` (`Holm p = 0.08398`), and the **EXPLORATORY** contrasts confirm `A3` is worse than unmarked `A1` (`+61.79 ms, +319.2%`) and tied with unmarked `A2` (`-0.55 ms`). Meanwhile `A1s vs A1` (`+313.1%`, `Holm p = 0.00781`) and `A2s vs A2` (`+49.8%`, `Holm p = 0.00781`) prove static `Bulk` marking causes the regression, which is root-caused in `docs/ROOT_CAUSE_MARKS.md` (R1) and guarded by `DoNoHarmGuard` (`A3b`) in R2.

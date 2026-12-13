@@ -60,10 +60,11 @@ def test_hypothesis_evaluators_do_not_weaken_targets():
     assert evaluate_h1(down_median_s=2.1, up_s=18.5, excess_delay_ratios=[0.95, 1.02, 1.01, 0.99, 1.04]).status == "PASS"
     assert evaluate_h1(down_median_s=3.2, up_s=18.5, excess_delay_ratios=[1.0] * 5).status == "FAIL"
 
-    # H2 requires >=25% call p99 reduction AND 95% CI > 0 AND bulk >=90%
+    # H2 requires Holm p<0.05 AND >=25% call p99 reduction AND 95% CI > 0 AND bulk >=90%
     a2s = [40.0] * 10
     a3 = [28.0] * 10  # 30% lower
-    assert evaluate_h2(a2s, a3, bulk_ratios=[0.94] * 10).status == "PASS"
+    assert evaluate_h2(a2s, a3, bulk_ratios=[0.94] * 10, holm_p=0.008).status == "PASS"
+    assert evaluate_h2(a2s, a3, bulk_ratios=[0.94] * 10, holm_p=0.125).status == "FAIL"
     # 20% lower fails pre-registered 25% target
     assert evaluate_h2(a2s, [32.0] * 10, bulk_ratios=[0.95] * 10).status == "FAIL"
     # Bulk starvation fails even if latency improves

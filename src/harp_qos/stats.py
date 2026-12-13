@@ -175,8 +175,9 @@ def evaluate_h2(
     a3_call_p99_ms: Sequence[float],
     bulk_ratios: Sequence[float],
     seed: int = 0,
+    holm_p: float | None = None,
 ) -> HypothesisResult:
-    """H2: A3 lowers call p99 added RTT >=25% vs A2s (95% CI > 0) with bulk >=90% of A2s."""
+    """H2: PASS only if Holm p<0.05 AND CI>0 AND effect>=25% (and bulk >=90% of baseline)."""
     if len(a2s_call_p99_ms) != len(a3_call_p99_ms) or not a2s_call_p99_ms or not bulk_ratios:
         raise ValueError("inputs must be non-empty and matched in length")
     improvements = [a - b for a, b in zip(a2s_call_p99_ms, a3_call_p99_ms)]
@@ -184,15 +185,19 @@ def evaluate_h2(
     base_med = statistics.median(a2s_call_p99_ms)
     rel_red = med_imp / base_med if base_med > 0 else 0.0
     bulk_med = statistics.median(bulk_ratios)
-    ok = rel_red >= 0.25 and ci_lo > 0.0 and bulk_med >= 0.90
+    raw_p = wilcoxon_signed_rank(improvements).p_value
+    effective_p = raw_p if holm_p is None else holm_p
+    ok = effective_p < 0.05 and rel_red >= 0.25 and ci_lo > 0.0 and bulk_med >= 0.90
     return HypothesisResult(
         hypothesis_id="H2",
         status="PASS" if ok else "FAIL",
         detail=(
-            f"rel_reduction={rel_red:.1%} (>=25%), ci_lo={ci_lo:.2f}ms (>0), "
-            f"bulk_ratio={bulk_med:.3f} (>=0.90)"
+            f"holm_p={effective_p:.5f} (<0.05), rel_reduction={rel_red:.1%} (>=25%), "
+            f"ci_lo={ci_lo:.2f}ms (>0), bulk_ratio={bulk_med:.3f} (>=0.90)"
         ),
         metrics={
+            "raw_p": raw_p,
+            "holm_p": effective_p,
             "rel_reduction": rel_red,
             "ci_lo_ms": ci_lo,
             "ci_hi_ms": ci_hi,

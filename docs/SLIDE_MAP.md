@@ -21,4 +21,4 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | C2 pre-NAT ingress + leases | tcplan.py, arm_apply.sh, api.py | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_* | IMPLEMENTED (EMULATED) |
 | C3 classifier + ML gate | classifier.py, stats.evaluate_h5 | tests/test_classifier.py (B1 + abstention); ML gate pending D2/D3 | PARTIAL (B1 deterministic ships; ML optional) |
 | C4 verifier + F1-F4 | verifier.py (`DoNoHarmGuard` p95<=30ms + BE shadow), watchdog_proc.py | p6_1_s5_f1_f4_* (F1-F4 10/10, 1.796s S5 restore), s1x_A3b_seed1_20261213T060533 | IMPLEMENTED (EMULATED) |
-| Eval matrix S1x..S7, H1-H4 | analysis.py, stats.py, configs/scenarios.yaml, run_s1x_paired.sh | results/summary/p7_statistical_report.md, dashboard.html | PARTIAL (MUST S1/S1x/S2/S4/S5 DONE; S3/S6/S7 SHOULD todo) |
+| Eval matrix S1x..S7, H1-H4 | analysis.py, stats.py, configs/scenarios.yaml, run_s1x_paired.sh, compute_s1x_stats.py | results/summary/p7_statistical_report.md (prereg-v1 n=10: H2 FAIL p=0.084, H4 PASS), dashboard.html | PARTIAL (S1x n=10 & S4/S5 DONE; R4 S2 & R5 S2b & R7 S3/S6 pending) |
