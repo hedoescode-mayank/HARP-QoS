@@ -72,7 +72,7 @@ if [ "$KIND" = "S3lite" ]; then
       ;;
   esac
 
-  ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -90,16 +90,16 @@ PY
   SRV_PID=$!
   sleep 0.3
 
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --mode gamer --duration 2 --out "$OUT/gamer_idle.jsonl" > "$OUT/gamer_idle_summary.json"
-  IDLE_P50=$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/gamer_idle_summary.json")
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --mode gamer --duration 2 --out "$OUT/gamer_idle.jsonl" > "$OUT/gamer_idle_summary.json"
+  IDLE_P50=$("$HARP_PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/gamer_idle_summary.json")
 
   AUX_PID="" SHADOW_PID="" CAN_EXTRA=""
   if [ "$VARIANT" = "A3b" ]; then
     : > "$OUT/in_class.live.jsonl"
     : > "$OUT/be_shadow.live.jsonl"
-    ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/be_shadow.jsonl" > "$OUT/be_shadow_summary.json" &
+    ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/be_shadow.jsonl" > "$OUT/be_shadow_summary.json" &
     SHADOW_PID=$!
-    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
       --duration "$DUR" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
       --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 \
       --do-no-harm --in-class-live "$OUT/in_class.live.jsonl" --be-shadow-live "$OUT/be_shadow.live.jsonl" --idle-p50 "$IDLE_P50" &
@@ -107,15 +107,15 @@ PY
     CAN_EXTRA="--live-jsonl $OUT/in_class.live.jsonl"
   fi
 
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --mode gamer --duration "$DUR" $CAN_EXTRA --out "$OUT/gamer_h1.jsonl" > "$OUT/gamer_summary.json" &
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --mode gamer --duration "$DUR" $CAN_EXTRA --out "$OUT/gamer_h1.jsonl" > "$OUT/gamer_summary.json" &
   P_GM=$!
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 1 --duration "$DUR" --reverse --max-mbps 3.0 > "$OUT/abr1_3m.json" &
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 1 --duration "$DUR" --reverse --max-mbps 3.0 > "$OUT/abr1_3m.json" &
   P_A1=$!
-  ns harp_h2 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 1 --duration "$DUR" --reverse --max-mbps 6.0 > "$OUT/abr2_6m.json" &
+  ns harp_h2 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 1 --duration "$DUR" --reverse --max-mbps 6.0 > "$OUT/abr2_6m.json" &
   P_A2=$!
-  nsenter -n -t "$H4_PID" env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 2 --duration "$DUR" --reverse --max-mbps 12.0 > "$OUT/abr3_12m.json" &
+  nsenter -n -t "$H4_PID" env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 2 --duration "$DUR" --reverse --max-mbps 12.0 > "$OUT/abr3_12m.json" &
   P_A3=$!
-  ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 4 --duration "$DUR" --reverse > "$OUT/updater_25m.json" &
+  ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 4 --duration "$DUR" --reverse > "$OUT/updater_25m.json" &
   P_UP=$!
 
   wait "$P_GM" "$P_A1" "$P_A2" "$P_A3" "$P_UP" || true
@@ -124,7 +124,7 @@ PY
   ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
   kill "$SRV_PID" 2>/dev/null || true
 
-  PYTHONPATH=src .venv/bin/python - "$OUT" "$VARIANT" "$SEED" <<'PY'
+  PYTHONPATH=src "$HARP_PY" - "$OUT" "$VARIANT" "$SEED" <<'PY'
 import json, sys
 from pathlib import Path
 from harp_qos.analysis import max_min_fair, satisfaction, satisfaction_jain
@@ -164,7 +164,7 @@ elif [ "$KIND" = "ABL" ]; then
     ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.13 ct mark set 1 meta mark set 1
   fi
 
-  ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -181,30 +181,30 @@ with (
 PY
   SRV_PID=$!
   sleep 0.3
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
-  IDLE_P50=$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
+  IDLE_P50=$("$HARP_PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
 
   SHADOW_PID="" CAN_EXTRA=""
   if [ "$VARIANT" = "full" ]; then
     : > "$OUT/in_class.live.jsonl"; : > "$OUT/be_shadow.live.jsonl"
-    ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/be_shadow.jsonl" > "$OUT/be_shadow_summary.json" &
+    ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/be_shadow.jsonl" > "$OUT/be_shadow_summary.json" &
     SHADOW_PID=$!
-    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
       --duration "$DUR" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
       --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 \
       --do-no-harm --in-class-live "$OUT/in_class.live.jsonl" --be-shadow-live "$OUT/be_shadow.live.jsonl" --idle-p50 "$IDLE_P50" &
     AUX_PID=$!
     CAN_EXTRA="--live-jsonl $OUT/in_class.live.jsonl"
   else
-    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+    ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
       --duration "$DUR" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
       --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 &
     AUX_PID=$!
   fi
 
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
   P_C=$!
-  ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 8 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
+  ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 8 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
   P_L=$!
   wait "$P_C" "$P_L" || true
   [ -n "$SHADOW_PID" ] && wait "$SHADOW_PID" || true
@@ -212,7 +212,7 @@ PY
   ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
   kill "$SRV_PID" 2>/dev/null || true
 
-  PYTHONPATH=src .venv/bin/python - "$OUT" "$VARIANT" "$SEED" <<'PY'
+  PYTHONPATH=src "$HARP_PY" - "$OUT" "$VARIANT" "$SEED" <<'PY'
 import json, sys
 from pathlib import Path
 d, var, seed = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
@@ -240,7 +240,7 @@ elif [ "$KIND" = "S6" ]; then
     A0) scripts/arm_apply.sh A0 >/dev/null ;;
     A1|A3b) scripts/arm_apply.sh A1 >/dev/null ;;
   esac
-  ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.loadgen import TcpLoadServer
 with TcpLoadServer("::", 5201):
@@ -248,9 +248,9 @@ with TcpLoadServer("::", 5201):
 PY
   SRV_PID=$!
   sleep 0.3
-  ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host "$SRV_IP6" --port 5201 --streams 4 --duration "$DUR" --reverse > "$OUT/v6_dl.json" &
+  ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host "$SRV_IP6" --port 5201 --streams 4 --duration "$DUR" --reverse > "$OUT/v6_dl.json" &
   P1=$!
-  ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host "$SRV_IP6" --port 5201 --streams 2 --duration "$DUR" > "$OUT/v6_ul.json" &
+  ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host "$SRV_IP6" --port 5201 --streams 2 --duration "$DUR" > "$OUT/v6_ul.json" &
   P2=$!
   sleep 1.5
   ns harp_h1 ip -6 neigh flush dev eth0
@@ -260,7 +260,7 @@ PY
   ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
   kill "$SRV_PID" 2>/dev/null || true
 
-  PYTHONPATH=src .venv/bin/python - "$OUT" "$VARIANT" "$SEED" <<'PY'
+  PYTHONPATH=src "$HARP_PY" - "$OUT" "$VARIANT" "$SEED" <<'PY'
 import json, sys
 from pathlib import Path
 from harp_qos.analysis import parse_ping, percentile

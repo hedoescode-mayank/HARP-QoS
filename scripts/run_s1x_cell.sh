@@ -49,7 +49,7 @@ case "$ARM" in
     ;;
 esac
 
-ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
+ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -96,31 +96,31 @@ elif [ "$ARM" = "A3" ]; then
   ns "$NS_RTR" nft 'add chain inet harp_marks forward { type filter hook forward priority -10; }'
   ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.11 ct mark set 4 meta mark set 4
   ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.13 ct mark set 1 meta mark set 1
-  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
     --duration "$((DUR + 2))" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
     --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 &
   AUX_PID=$!
 fi
 
-ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
+ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
 SHADOW_PID=""
 CAN_EXTRA=""
 if [ "$ARM" = "A3b" ]; then
-  IDLE_P50=$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
+  IDLE_P50=$("$HARP_PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
   : > "$OUT/in_class.live.jsonl"
   : > "$OUT/be_shadow.live.jsonl"
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/canary_be_shadow.jsonl" > "$OUT/canary_be_shadow_summary.json" &
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/canary_be_shadow.jsonl" > "$OUT/canary_be_shadow_summary.json" &
   SHADOW_PID=$!
-  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
     --duration "$((DUR + 2))" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
     --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 \
     --do-no-harm --in-class-live "$OUT/in_class.live.jsonl" --be-shadow-live "$OUT/be_shadow.live.jsonl" --idle-p50 "$IDLE_P50" &
   AUX_PID=$!
   CAN_EXTRA="--live-jsonl $OUT/in_class.live.jsonl"
 fi
-ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
+ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
 CAN_PID=$!
-ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 8 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
+ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 8 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
 LD_PID=$!
 
 wait "$LD_PID" || true
@@ -132,7 +132,7 @@ ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
 kill "$SRV_PID" 2>/dev/null || true
 cp "$HARP_NETNS_DIR/log"/cake-autorate* "$OUT/" 2>/dev/null || true
 
-PYTHONPATH=src .venv/bin/python - "$OUT" "$ARM" "$SEED" <<'PY'
+PYTHONPATH=src "$HARP_PY" - "$OUT" "$ARM" "$SEED" <<'PY'
 import json, sys
 from pathlib import Path
 from harp_qos.analysis import percentile

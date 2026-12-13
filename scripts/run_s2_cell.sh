@@ -67,7 +67,7 @@ case "$ARM" in
   *) echo "Unsupported ARM=$ARM (expected A1|A2|A3|A3b)" >&2; exit 2 ;;
 esac
 
-ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
+ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -85,8 +85,8 @@ PY
 SRV_PID=$!
 sleep 0.3
 
-ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
-IDLE_P50=$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
+ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
+IDLE_P50=$("$HARP_PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
 
 AUX_PID=""
 SHADOW_PID=""
@@ -115,16 +115,16 @@ CONF
     bash /tmp/cake-autorate/cake-autorate.sh "$OUT/config.harp.sh" > "$OUT/ca_stdout.log" 2>&1 &
   AUX_PID=$!
 elif [ "$ARM" = "A3" ]; then
-  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
     --duration "$DUR" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
     --dl-init 95.0 --ul-init 19.0 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 &
   AUX_PID=$!
 elif [ "$ARM" = "A3b" ]; then
   : > "$OUT/in_class.live.jsonl"
   : > "$OUT/be_shadow.live.jsonl"
-  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/canary_be_shadow.jsonl" > "$OUT/canary_be_shadow_summary.json" &
+  ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/canary_be_shadow.jsonl" > "$OUT/canary_be_shadow_summary.json" &
   SHADOW_PID=$!
-  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src "$HARP_PY" -m harp_qos.controller \
     --duration "$DUR" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
     --dl-init 95.0 --ul-init 19.0 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 \
     --do-no-harm --in-class-live "$OUT/in_class.live.jsonl" --be-shadow-live "$OUT/be_shadow.live.jsonl" --idle-p50 "$IDLE_P50" &
@@ -133,7 +133,7 @@ elif [ "$ARM" = "A3b" ]; then
 fi
 
 # Start capacity schedule actor inside harp_isp
-.venv/bin/python - "$SCEN" "$SEED" "$DUR" "$DOWN_T" "$UP_T" "$OUT/trace_schedule.jsonl" <<'PY' &
+"$HARP_PY" - "$SCEN" "$SEED" "$DUR" "$DOWN_T" "$UP_T" "$OUT/trace_schedule.jsonl" <<'PY' &
 import json, random, subprocess, sys, time, os
 from pathlib import Path
 
@@ -179,9 +179,9 @@ sched_out.write_text("\n".join(json.dumps(r) for r in records) + "\n")
 PY
 SCHED_PID=$!
 
-ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
+ns harp_h1 env PYTHONPATH=src "$HARP_PY" -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
 CAN_PID=$!
-ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 2 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
+ns harp_h3 env PYTHONPATH=src "$HARP_PY" -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 2 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
 LD_PID=$!
 
 wait "$LD_PID" || true
@@ -194,7 +194,7 @@ ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
 kill "$SRV_PID" 2>/dev/null || true
 cp "$HARP_NETNS_DIR/log"/cake-autorate* "$OUT/" 2>/dev/null || true
 
-PYTHONPATH=src .venv/bin/python - "$OUT" "$SCEN" "$ARM" "$SEED" "$DUR" "$DOWN_T" "$UP_T" <<'PY'
+PYTHONPATH=src "$HARP_PY" - "$OUT" "$SCEN" "$ARM" "$SEED" "$DUR" "$DOWN_T" "$UP_T" <<'PY'
 import json, re, sys
 from pathlib import Path
 from datetime import datetime
