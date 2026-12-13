@@ -14,7 +14,7 @@ from harp_qos.stats import (
     paired_effect,
 )
 
-SEEDS_ALL = list(range(201, 211))
+SEEDS_ALL = list(range(203, 211))
 
 
 def load_scenario(root: Path, scen: str, arms: list[str]) -> tuple[list[int], dict[str, dict[int, dict]]]:
@@ -49,9 +49,14 @@ def med_or_na(vals: list[float | None]) -> str:
 def summarize_s2(root: Path) -> tuple[list[str], dict]:
     arms = ["A1", "A2", "A3", "A3b"]
     seeds, data = load_scenario(root, "S2", arms)
-    lines = ["# R4: S2 Rigorous Capacity-Step Evaluation (`prereg-v2`)", ""]
+    lines = [
+        "# R4: S2 Rigorous Capacity-Step Evaluation (`prereg-v3`)",
+        "",
+        "> **Pilot Note (`prereg-v2`, `seeds 201..202`):** Halted at `n=2` after Seed 202 revealed `min_bloat_load_frac=0.20` ignored a `20 Mbps` drop when `dl_rate > 100 Mbps` (`19.6/102.5 = 0.191`). Fixed in `controller.py` (`0.05`); `201..202` excluded from `prereg-v3` (`203..210`, `n=8` fresh unseen seeds).",
+        "",
+    ]
     if not seeds:
-        lines.append("No completed S2 `201..210` seed sets found yet.")
+        lines.append("No completed S2 `203..210` seed sets found yet.")
         return lines, {"n": 0, "seeds": []}
 
     lines.append(
@@ -138,9 +143,9 @@ def summarize_s2(root: Path) -> tuple[list[str], dict]:
 def summarize_s2b(root: Path) -> tuple[list[str], dict]:
     arms = ["A1", "A2", "A3b"]
     seeds, data = load_scenario(root, "S2b", arms)
-    lines = ["", "# R5: S2b Variable LTE/5G Random-Walk Evaluation (`prereg-v2`)", ""]
+    lines = ["", "# R5: S2b Variable LTE/5G Random-Walk Evaluation (`prereg-v3`)", ""]
     if not seeds:
-        lines.append("No completed S2b `201..210` seed sets found yet.")
+        lines.append("No completed S2b `203..210` seed sets found yet.")
         return lines, {"n": 0, "seeds": []}
 
     lines.append(

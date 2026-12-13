@@ -119,7 +119,8 @@ class HarpController:
                 r_min=cfg.dl_min_mbps,
                 r_max=cfg.dl_max_mbps,
                 r_base=cfg.dl_init_mbps,
-                min_bloat_load_frac=0.20,
+                baseline_load=0.05,
+                min_bloat_load_frac=0.05,
             ),
             rate=cfg.dl_init_mbps,
         )

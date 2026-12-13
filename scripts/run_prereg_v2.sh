@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paired randomized runner for prereg-v2 (R4 S2: 300s, R5 S2b: 180s) over seeds 201..210.
+# Paired randomized runner for prereg-v3 (R4 S2: 300s, R5 S2b: 180s) over unseen seeds 203..210 (n=8).
 # Usage: scripts/run_prereg_v2.sh S2|S2b [SEEDS...]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,13 +10,13 @@ PY=$(command -v python || command -v python3)
 SCEN=${1:?S2|S2b}
 shift || true
 if [ "$#" -eq 0 ]; then
-  SEEDS=(201 202 203 204 205 206 207 208 209 210)
+  SEEDS=(203 204 205 206 207 208 209 210)
 else
   SEEDS=("$@")
 fi
 
-if ! git rev-parse prereg-v2 >/dev/null 2>&1; then
-  echo "ERROR: prereg-v2 tag missing; freeze params and tag prereg-v2 before running seeds 201..210" >&2
+if ! git rev-parse prereg-v3 >/dev/null 2>&1; then
+  echo "ERROR: prereg-v3 tag missing; freeze params and tag prereg-v3 before running seeds 203..210" >&2
   exit 4
 fi
 

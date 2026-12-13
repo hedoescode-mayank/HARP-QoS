@@ -126,3 +126,21 @@ def test_controller_do_no_harm_revokes_marks_from_live_jsonl(tmp_path: Path):
     assert any(r.guard_verdict == "REVERT" and r.marks_revoked for r in recs)
     assert any("nft flush chain inet harp_marks forward" in c for c in runner.cmds)
     assert any("nft add rule inet harp_marks forward ct mark set 0 meta mark set 0" in c for c in runner.cmds)
+
+
+def test_dl_controller_catches_20m_drop_above_100m_rate(tmp_path: Path):
+    """Regression test for R4 Seed 202 bug: 19.6/102.5=0.191 must still trigger bloat reduction."""
+    runner = _DummyRunner()
+    cfg = ControllerConfig(netns="harp_rtr", dl_init_mbps=102.5, ul_init_mbps=19.0, state_dir=tmp_path)
+    ctrl = HarpController(cfg=cfg, lease_manager=LeaseManager(FakeClock(), devices={"h1": "alice"}),
+                          prober=_StaticProber(20.0), runner=runner)
+    for i in range(6):
+        ctrl.step(ClosedLoopStep(t=i * 0.1, rtt_ms=20.0, dl_rx_bytes=i * 25_000, dl_tx_bytes=i * 25_000,
+                                 ul_tx_bytes=i * 10_000, dt_s=0.1))
+    rx = tx = 200_000
+    for i in range(6, 20):
+        rx += int(19.6e6 / 8 * 0.1)
+        tx += int(19.6e6 / 8 * 0.1)
+        ctrl.step(ClosedLoopStep(t=i * 0.1, rtt_ms=200.0, dl_rx_bytes=rx, dl_tx_bytes=tx,
+                                 ul_tx_bytes=100_000, dt_s=0.1))
+    assert ctrl.dl_ctl.rate < 25.0
