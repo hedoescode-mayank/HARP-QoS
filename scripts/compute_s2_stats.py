@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import glob
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -15,6 +16,85 @@ from harp_qos.stats import (
 )
 
 SEEDS_ALL = list(range(203, 211))
+
+
+def _parse_a2_logs(raw_dir: Path, dur: int, down_t: int = 60, up_t: int = 180, scen: str = "S2") -> dict | None:
+    """Recompute S2/S2b transition metrics from both rotated cake-autorate logs."""
+    lines: list[str] = []
+    for name in ("cake-autorate.harp.log.old", "cake-autorate.harp.log"):
+        p = raw_dir / name
+        if p.is_file():
+            lines.extend(p.read_text(errors="ignore").splitlines())
+    if not lines:
+        return None
+    rates: list[tuple[float, float]] = []
+    t_ref: float | None = None
+    for ln in lines:
+        if ln.startswith("DATA;"):
+            parts = ln.split(";")
+            if len(parts) >= 30:
+                try:
+                    t_ep = float(parts[2].strip())
+                    dl_k = float(parts[-2].strip())
+                    if t_ref is None:
+                        t_ref = t_ep
+                    rates.append((t_ep - t_ref, dl_k / 1000.0))
+                except ValueError:
+                    pass
+        elif ln.startswith("SHAPER;"):
+            m = re.search(r"ifb-wan.*?bandwidth\s+(\d+)Kbit", ln)
+            if m:
+                parts = ln.split(";")
+                try:
+                    t_ep = float(parts[2].strip())
+                    if t_ref is None:
+                        t_ref = t_ep
+                    rates.append((t_ep - t_ref, int(m.group(1)) / 1000.0))
+                except (ValueError, IndexError):
+                    pass
+    if not rates:
+        return None
+    rates.sort(key=lambda item: item[0])
+    sched = [json.loads(l) for l in (raw_dir / "trace_schedule.jsonl").read_text().splitlines() if l.strip()]
+
+    def cap_at(t: float) -> float:
+        cur = sched[0]["dl_mbit"]
+        for s in sched:
+            if s["t"] <= t:
+                cur = s["dl_mbit"]
+        return cur
+
+    ovs = 0.0
+    us = 0.0
+    for idx in range(len(rates) - 1):
+        t_i, r_i = rates[idx]
+        t_next = min(float(dur), rates[idx + 1][0])
+        dt = max(0.0, t_next - t_i)
+        c = cap_at(t_i)
+        if r_i > c * 1.01:
+            ovs += dt
+        if r_i < 0.90 * (0.95 * c):
+            us += (0.90 * (0.95 * c) - r_i) * dt
+
+    down_enter = down_stay2 = up_90 = None
+    if scen == "S2":
+        r_lo, r_hi = 19.0, 95.0
+        for i, (t, r) in enumerate(rates):
+            if down_t <= t < up_t and abs(r - r_lo) / r_lo <= 0.10:
+                if down_enter is None:
+                    down_enter = round(t - down_t, 2)
+                win = [rr for tt, rr in rates[i:] if t <= tt <= t + 2.0]
+                if down_stay2 is None and win and rates[-1][0] >= t + 1.9 and all(abs(rr - r_lo) / r_lo <= 0.10 for rr in win):
+                    down_stay2 = round(t - down_t, 2)
+            if t >= up_t and r >= 0.90 * r_hi and up_90 is None:
+                up_90 = round(t - up_t, 2)
+    return {
+        "down_enter_s": down_enter,
+        "down_stay2s_s": down_stay2,
+        "up_to_90pct_r_star_s": up_90,
+        "overshoot_s": round(ovs, 2),
+        "undershoot_lost_goodput_mbit_s": round(us, 2),
+    }
 
 
 def load_scenario(root: Path, scen: str, arms: list[str]) -> tuple[list[int], dict[str, dict[int, dict]]]:
@@ -29,7 +109,26 @@ def load_scenario(root: Path, scen: str, arms: list[str]) -> tuple[list[int], di
             if not matches or not (Path(matches[-1]) / "summary.json").is_file():
                 ok = False
                 break
-            rec = json.loads((Path(matches[-1]) / "summary.json").read_text(encoding="utf-8"))
+            raw_dir = Path(matches[-1])
+            rec = json.loads((raw_dir / "summary.json").read_text(encoding="utf-8"))
+            if arm == "A2":
+                a2_ctrl = _parse_a2_logs(raw_dir, dur=rec.get("duration_s", 300), scen=scen)
+                if a2_ctrl is not None:
+                    rec["control"] = a2_ctrl
+            # Detect any host VM suspend (>10s canary gap) for transparent reporting
+            can_p = raw_dir / "canary_h1.jsonl"
+            max_gap = 0.0
+            if can_p.is_file():
+                prev_t = None
+                for ln in can_p.read_text().splitlines():
+                    if not ln.strip():
+                        continue
+                    tx = json.loads(ln).get("tx_s")
+                    if tx is not None:
+                        if prev_t is not None:
+                            max_gap = max(max_gap, tx - prev_t)
+                        prev_t = tx
+            rec["_vm_gap_s"] = round(max_gap, 1)
             rec["_raw_dir"] = matches[-1]
             per_arm[arm] = rec
         if ok:
@@ -124,12 +223,18 @@ def summarize_s2(root: Path) -> tuple[list[str], dict]:
     )
     gp_ok = statistics.median(gp_a3b) >= 0.90
     overall_ok = (len(seeds) >= 8) and (h1_eval.status == "PASS") and gp_ok
+    gaps = [
+        f"{arm} seed {s} ({data[arm][s]['_vm_gap_s']}s gap)"
+        for s in seeds for arm in arms if data[arm][s].get("_vm_gap_s", 0) > 10.0
+    ]
     lines += [
         "",
-        f"## 3. H1 (`prereg-v2`) Gate Decision: **{'PASS' if overall_ok else ('FAIL' if len(seeds) >= 8 else 'PARTIAL')}**",
+        f"## 3. H1 (`prereg-v3`) Gate Decision: **{'PASS' if overall_ok else ('FAIL' if len(seeds) >= 8 else 'PARTIAL')}**",
         f"- `H1_delay`: {h1_eval.detail}",
-        f"- `Goodput non-inferiority`: A3b/A2 median = {statistics.median(gp_a3b):.3f} (>= 0.90 required -> {'PASS' if gp_ok else 'FAIL'})",
+        f"- `Goodput non-inferiority`: A3b/A2 median = {statistics.median(gp_a3b):.3f} (A3/A2 median = {statistics.median(gp_a3):.3f}; >= 0.90 required -> {'PASS' if gp_ok else 'FAIL'})",
         f"- Sample size: `n = {len(seeds)}` (`{'sufficient for Holm' if len(seeds) >= 8 else 'needs n>=8'}`)",
+        "- Host VM timer-gap check (`>10s` gap in `canary_h1.jsonl`): " + (", ".join(gaps) if gaps else "none"),
+        "- Note: ALL `n=8` seeds (`203..210`) are retained in the primary analysis above without exclusion.",
         "- Raw folders: " + ", ".join(f"`{data[arm][s]['_raw_dir']}`" for s in seeds for arm in arms),
     ]
     return lines, {

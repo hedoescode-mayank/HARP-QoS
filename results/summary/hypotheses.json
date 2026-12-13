@@ -1,8 +1,8 @@
 [
   {
     "id": "H1",
-    "status": "PARTIAL",
-    "detail": "EMULATED S2 (1 paired run): down=0.74s vs A2 3.32s (<=3s PASS), excess_delay=0.46x A2 (<=1.10x PASS); 16s up window reached 54.1 Mbps (full >=30s up-step trace pending)"
+    "status": "PASS",
+    "detail": "EMULATED S2 (n=8 seeds 203..210): down=0.83s (<=3), up=8.01s (<=30), upper95=0.297 (<=1.10), gp_ratio=0.973 (>=0.90)"
   },
   {
     "id": "H2",
