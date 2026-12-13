@@ -66,7 +66,14 @@ def main() -> None:
             continue
         sp = p / "summary.json"
         if not sp.is_file():
-            lines.append(f"| `{p}` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |")
+            if (p / "lease_effect.json").is_file():
+                le = json.loads((p / "lease_effect.json").read_text(encoding="utf-8"))
+                lines.append(f"| `{p}` | S4 | lease Voice | 1 | `EMULATED` | time_to_effect={le.get('time_to_effect_s')}s, tin={le.get('mark_decision',{}).get('tin')} |")
+            elif (p / "fault_results.json").is_file():
+                fr = json.loads((p / "fault_results.json").read_text(encoding="utf-8"))
+                lines.append(f"| `{p}` | S5/F1-F4 | watchdog | 1..10 | `EMULATED` | s5_restore={fr.get('s5_kill9_restore_s')}s, f1={fr.get('f1_detected')}/10, f4={fr.get('f4_freeze')}/10 |")
+            else:
+                lines.append(f"| `{p}` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |")
             continue
         s = json.loads(sp.read_text(encoding="utf-8"))
         scen = s.get("scenario", "—")

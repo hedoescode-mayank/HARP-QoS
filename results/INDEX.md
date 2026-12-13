@@ -37,21 +37,21 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 ## 3. Complete Raw Directory Manifest
 | Directory | Scenario | Arm / Variant | Seed | Provenance Label | Key Summary |
 |---|---|---|---:|---|---|
-| `results/raw/p0_2_smoke` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/p3_3_s2_A2_cake_autorate_seed2_20261213T035444` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/p3_3_s2_A3_seed1_20261208T193006` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/p3_3_s2_A3_seed2_20261208T193218` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/p5_2_s4_lease_live_20261213T035649` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/p6_1_s5_f1_f4_20261213T035827` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_A1s_fps0_20261213T053041` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_A1s_fps15_20261213T053053` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_A1s_fps30_20261213T053029` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_backlog_probe_20261213T053443` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_besteffort_fps30_20261213T052940` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_diffserv3_fps30_20261213T052952` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_diffserv4_fps30_20261213T052927` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_marks-bulk-only_fps30_20261213T053005` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/r1_marks-voice-only_fps30_20261213T053017` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/p0_2_smoke` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/p3_3_s2_A2_cake_autorate_seed2_20261213T035444` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/p3_3_s2_A3_seed1_20261208T193006` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/p3_3_s2_A3_seed2_20261208T193218` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/p5_2_s4_lease_live_20261213T035649` | S4 | lease Voice | 1 | `EMULATED` | time_to_effect=0.038s, tin=voice |
+| `results/raw/p6_1_s5_f1_f4_20261213T035827` | S5/F1-F4 | watchdog | 1..10 | `EMULATED` | s5_restore=1.796s, f1=10/10, f4=10/10 |
+| `results/raw/r1_A1s_fps0_20261213T053041` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_A1s_fps15_20261213T053053` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_A1s_fps30_20261213T053029` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_backlog_probe_20261213T053443` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_besteffort_fps30_20261213T052940` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_diffserv3_fps30_20261213T052952` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_diffserv4_fps30_20261213T052927` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_marks-bulk-only_fps30_20261213T053005` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r1_marks-voice-only_fps30_20261213T053017` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r6_classifier_d1_benchmark` | — | — | — | `SYNTHETIC` | D1 unit overhead benchmark only |
 | `results/raw/r7_abl_full_seed1_20261213T191034` | S1x-ablation | full | 1 | `EMULATED` | see summary.json |
 | `results/raw/r7_abl_no_lease_seed1_20261213T191106` | S1x-ablation | no_lease | 1 | `EMULATED` | see summary.json |
@@ -60,14 +60,14 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | `results/raw/r7_s3lite_A1_seed1_20261213T190937` | S3-lite | A1 | 1 | `EMULATED` | sat_jain=0.992, gamer_p99=15.59ms |
 | `results/raw/r7_s3lite_A1s_seed1_20261213T190956` | S3-lite | A1s | 1 | `EMULATED` | sat_jain=0.8602, gamer_p99=48.88ms |
 | `results/raw/r7_s3lite_A3b_seed1_20261213T191015` | S3-lite | A3b | 1 | `EMULATED` | sat_jain=0.9927, gamer_p99=47.65ms |
-| `results/raw/r7_s6_A0_seed1_20261213T191123` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r7_s6_A0_seed1_20261213T191123` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r7_s6_A0_seed1_20261213T191219` | S6-NDP | A0 | 1 | `EMULATED` | rx=25/25, gap=0.23s |
-| `results/raw/r7_s6_A1_seed1_20261213T191126` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/r7_s6_A1_seed1_20261213T191126` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r7_s6_A1_seed1_20261213T191231` | S6-NDP | A1 | 1 | `EMULATED` | rx=25/25, gap=0.204s |
 | `results/raw/r7_s6_A3b_seed1_20261213T191242` | S6-NDP | A3b | 1 | `EMULATED` | rx=25/25, gap=0.427s |
-| `results/raw/s1dl_A0_seed1_20261208T191243` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/s1dl_A1_seed1_20261208T191349` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
-| `results/raw/s1dl_A1_seed1_20261208T191519` | (setup / trace) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/s1dl_A0_seed1_20261208T191243` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/s1dl_A1_seed1_20261208T191349` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
+| `results/raw/s1dl_A1_seed1_20261208T191519` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/s1x_A0_seed101_20261213T040600` | S1x | A0 | 101 | `EMULATED` | added_p99=301.408ms, bulk=20.684M |
 | `results/raw/s1x_A0_seed102_20261213T040651` | S1x | A0 | 102 | `EMULATED` | added_p99=247.522ms, bulk=21.093M |
 | `results/raw/s1x_A0_seed103_20261213T040821` | S1x | A0 | 103 | `EMULATED` | added_p99=253.864ms, bulk=20.893M |
