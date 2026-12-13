@@ -41,7 +41,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - Host-level `sudo` (`apt-get install iperf3 fping ethtool sysstat jq` + `scripts/00_check_env.sh` + physical NIC `S7`) blocked because `hunter is not in the sudoers file`. All emulated namespace experiments (`P0-2`..`P8-2`) completed cleanly via `unshare -r -m -n`.
 
 ## Round 3 (JUDGE_VERDICT_R3) tasks (strict order)
-- [ ] R1 Root-cause "marks hurt" (`docs/ROOT_CAUSE_MARKS.md`, exploratory seeds 1–10)
+- [x] R1 Root-cause "marks hurt" (`docs/ROOT_CAUSE_MARKS.md`, exploratory seeds 1–10: confirmed `h3` Bulk `T0` reduces `ifb-wan` drops 3–4× and shifts 76–120 ms FIFO queue into upstream `i-rtr` TBF; `marks-voice-only` does not hurt)
 - [ ] R2 Do-no-harm policy (dual-canary in-class + BE shadow, verifier ceiling `p95<=30ms`, arm `A3b`)
 - [ ] R3 Finish `prereg-v1` (seeds 107–110 -> `n=10`, Holm `p<0.05` rule, exploratory `A3 vs A1`/`A2`)
 - [ ] R4 S2 rigour (`prereg-v2`, seeds 201–210, same day, 300s with >=90s recovery, goodput >=90% A2)
@@ -54,6 +54,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [ ] R11 (SHOULD) CAKE `rtt`/overhead ablations
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-13 | R1 (EMULATED, EXPLORATORY): Isolate why `A1s`/`A3` marks hurt — 8 ablations + 4 live ISP/CAKE backlog probes prove `T0 Bulk` reduces `ifb-wan` TCP drops 3–4× and induces 76–120 ms FIFO queue on upstream `i-rtr` TBF; Voice mark alone stays 15–32 ms | docs/ROOT_CAUSE_MARKS.md, results/raw/r1_backlog_probe_20261213T053443 | R2 do-no-harm dual-canary + A3b
 - 2026-12-13 | R3-Init: Save `docs/JUDGE_VERDICT_R3.md`; re-verify P0-1 sudo (`hunter not in sudoers`) & tc-eBPF once (`unprivileged_bpf_disabled=2`, no clang/bpftool); add `.ruff_cache/` to `.gitignore` | docs/JUDGE_VERDICT_R3.md, docs/KNOWN_ISSUES.md | R1 root-cause "marks hurt"
 - 2026-12-12 | P7-1 / P7-2 / P8-1 / P8-2 (EMULATED): Pre-register `prereg-v1`, run 36 paired S1x test runs (`101..106` x 6 arms), compute Wilcoxon/Holm/bootstrap CIs (`H2 PASS -34.9% p=0.03125`, `H4 PASS`), render HTML dashboard (39 runs), verify `judge_demo.sh` | results/summary/p7_statistical_report.md, results/summary/dashboard.html, results/summary/preregistration.txt | Final report to user (SHOULD items P9-1..P9-5 optional next)
 - 2026-12-12 | P4-1 / P4-2 / P5-1 / P5-2 / P6-1 (EMULATED): Live Intent API lease->Voice tin (`0.038s`, +2059 UL / +2051 DL pkts, Bulk 19.36 Mbps) + S5 `kill -9` restore (`1.796s`) + malformed tc rollback + F1-F4 10/10 | results/raw/p5_2_s4_lease_live_*, results/raw/p6_1_s5_f1_f4_* | P7-1/P7-2 pre-reg paired S1x runs & P8 dashboard/demo

@@ -7,7 +7,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T1 Report generator (bootstrap CIs) | analysis.py, stats.py, report.py | results/summary/p7_statistical_report.md, tests/test_stats.py | IMPLEMENTED (EMULATED) |
 | T2 Time-series store / audit log / artifacts | lease audit, controller_trace.jsonl, emulation_card.sh | results/raw/*/emulation_card.txt, lease_audit.jsonl | IMPLEMENTED (EMULATED) |
 | T3 Telemetry collector / probes | telemetry.py, probes.py (3-reflector >=20Hz) | tests/fixtures/tc_cake_real.json, p3_3_s2_A3 (533/534 OK) | IMPLEMENTED (EMULATED) |
-| T3 Capacity estimator v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (live S2 vs A2) | IMPLEMENTED (EMULATED) |
+| T3 Capacity estimator v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (live S2 n=1; full R4 300s sweep pending) | PARTIAL (S2 n=1 goodput/up-ramp trade-off; R4 pending) |
 | T3 Policy & lease engine | lease.py, api.py | tests/test_core.py, p5_2_s4_lease_live_* | IMPLEMENTED (EMULATED) |
 | T3 Transactional enforcer | enforcer.py, tcplan.py | tests/test_enforcer.py, p6_1_s5_f1_f4_* (malformed rollback) | IMPLEMENTED (EMULATED) |
 | T3 SLO guardrail verifier | verifier.py, canary.py | tests/test_core.py, p6_1_s5_f1_f4_* (F1-F4 10/10) | IMPLEMENTED (EMULATED) |
@@ -17,7 +17,7 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T5 nft+conntrack mark / tc-eBPF histograms | scripts/arm_apply.sh (`A1s`), features.py (user-space 8-bin) | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_* | PARTIAL (nft+ct mark IMPLEMENTED; tc-eBPF C P9-4) |
 | T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh (`A0/A1/A1s`) | tests/test_kernel_dataplane.py (`pytest -m kernel` PASSED v4+v6), docs/04_DATAPLANE.md | IMPLEMENTED (EMULATED) |
 | T6 Mixed hosts + emulated ISP (TBF+netem) | scripts/testbed_up.sh, scripts/userns_run.sh | results/raw/p0_2_smoke, p1_1 A0 calibration | IMPLEMENTED (EMULATED) |
-| C1 capacity v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (0.74s down, 0.46x A2 delay) | IMPLEMENTED (EMULATED) |
+| C1 capacity v2 | capacity.py, controller.py | results/summary/p3_3_s2_comparison.md (0.74s down, 0.46x A2 delay; -43% goodput n=1) | PARTIAL (awaiting R4 prereg-v2 300s sweep) |
 | C2 pre-NAT ingress + leases | tcplan.py, arm_apply.sh, api.py | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_* | IMPLEMENTED (EMULATED) |
 | C3 classifier + ML gate | classifier.py, stats.evaluate_h5 | tests/test_classifier.py (B1 + abstention); ML gate pending D2/D3 | PARTIAL (B1 deterministic ships; ML optional) |
 | C4 verifier + F1-F4 | verifier.py, watchdog_proc.py | p6_1_s5_f1_f4_* (F1-F4 10/10, 1.796s S5 restore) | IMPLEMENTED (EMULATED) |
