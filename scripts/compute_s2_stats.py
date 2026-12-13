@@ -285,6 +285,10 @@ def summarize_s2b(root: Path) -> tuple[list[str], dict]:
     pes = [paired_effect(b, t, seed=42) for _, _, b, t in contrasts]
     holms = holm_adjust([pe.p_value for pe in pes])
     gp_ratio = statistics.median([data["A3b"][s]["throughput"]["dl_mbps"] / data["A2"][s]["throughput"]["dl_mbps"] for s in seeds])
+    gaps = [
+        f"{arm} seed {s} ({data[arm][s]['_vm_gap_s']}s gap)"
+        for s in seeds for arm in arms if data[arm][s].get("_vm_gap_s", 0) > 10.0
+    ]
     lines += [
         "",
         "| Comparison | Metric | Median Diff | 95% Bootstrap CI | Exact Wilcoxon p | Holm Adj p (m=4) |",
@@ -295,6 +299,7 @@ def summarize_s2b(root: Path) -> tuple[list[str], dict]:
             f"| {lbl} | {metric} | {pe.median_diff:+.2f} ({pe.pct_change:+.1f}%) | [{pe.ci_lo:+.2f}, {pe.ci_hi:+.2f}] | {pe.p_value:.5f} | {hp:.5f} |"
         )
     lines.append(f"\n- **S2b goodput ratio A3b / A2 median:** `{gp_ratio:.3f}`")
+    lines.append("- **Host VM timer-gap check (`>10s` gap in `canary_h1.jsonl`):** " + (", ".join(gaps) if gaps else "none") + " (ALL `n=8` seeds retained without exclusion)")
     lines.append("- Raw folders: " + ", ".join(f"`{data[arm][s]['_raw_dir']}`" for s in seeds for arm in arms))
     return lines, {"n": len(seeds), "seeds": seeds, "gp_ratio_vs_a2": gp_ratio}
 
