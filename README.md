@@ -14,7 +14,7 @@ No host interfaces are modified (`unshare -r -m -n` isolated namespaces only; ru
 
 2. **Kernel CAKE + `ctinfo -> IFB` + rate-only `tc change` tests (~5 s):**
    ```bash
-   bash scripts/userns_run.sh .venv/bin/python -m pytest -q -m kernel
+   bash scripts/userns_run.sh bash -c "scripts/testbed_up.sh >/dev/null && .venv/bin/python -m pytest -q -m kernel"
    ```
    Expected: `2 passed` (IPv4 + IPv6 1-based fwmark -> tin counters + `ctinfo` DL recovery).
 

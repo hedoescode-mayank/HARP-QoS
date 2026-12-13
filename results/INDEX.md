@@ -9,6 +9,7 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | `results/summary/p7_statistical_report.md` | S1x paired arm comparison (`A0/A1/A1s/A2/A2s/A3`, `n=10`, seeds `101..110`) + **H2 FAIL** | `prereg-v1` (`results/summary/preregistration.txt`), `EMULATED` |
 | `results/summary/r4_r5_s2_s2b_report.md` | S2 300 s (`A1/A2/A3/A3b`, **H1 PASS**) + S2b 180 s LTE/5G random walk (`n=8`, seeds `203..210`) | `prereg-v3` (`results/summary/preregistration_v3.txt`), `EMULATED` |
 | `results/summary/r7_s3_ablations_s6.md` | R7 `S3-lite` (`satisfaction_jain`), S1x `no_verifier`/`no_lease` ablations, `S6` IPv6 NDP check | Exploratory (`n=1`, seed `1`), `EMULATED` |
+| `results/summary/r11_cake_ablation.md` | R11 CAKE `rtt 20ms`/`300ms`, `overhead 44 mpu 84`, `ack-filter`, `besteffort` ablation | Exploratory (`n=1`, seed `1`), `EMULATED` |
 | `docs/ROOT_CAUSE_MARKS.md` | R1 root-cause proof of why `T0 Bulk` degrades upstream `i-rtr` FIFO latency | Exploratory (`n=1`, seed `1`, 12 runs), `EMULATED` |
 | `docs/CLASSIFIER_EVIDENCE.md` | R6 honest downgrade (`B1` unit-tested, NO D2/D3 accuracy claim; `tc-eBPF` `PLANNED`) | `UNIT` + `SYNTHETIC D1 (overhead ONLY)` |
 | `docs/CLAIMS_VS_EVIDENCE.md` | Complete R8 Claim -> Evidence -> Sample Size -> Label -> Status audit | Combined `EMULATED` / `UNIT` / `BLOCKED` |
@@ -33,6 +34,7 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | **R7 `S3-lite` ABR+Gamer+Updater** (`A3b sat_jain=0.9927`) | `EMULATED EXPLORATORY`, `n=4` | `results/raw/r7_s3lite_A0_seed1_20261213T190918`, `results/raw/r7_s3lite_A1_seed1_20261213T190937`, `results/raw/r7_s3lite_A1s_seed1_20261213T190956`, `results/raw/r7_s3lite_A3b_seed1_20261213T191015` |
 | **R7 S1x Ablations (`full` / `no_verifier` / `no_lease`)** | `EMULATED EXPLORATORY`, `n=3` | `results/raw/r7_abl_full_seed1_20261213T191034`, `results/raw/r7_abl_no_lease_seed1_20261213T191106`, `results/raw/r7_abl_no_verifier_seed1_20261213T191050` |
 | **R7 `S6` IPv6 NDP Recovery Under Load** (`0.204–0.427 s <= 1 s`) | `EMULATED EXPLORATORY`, `n=3` | `results/raw/r7_s6_A0_seed1_20261213T191219`, `results/raw/r7_s6_A1_seed1_20261213T191231`, `results/raw/r7_s6_A3b_seed1_20261213T191242` |
+| **R11 CAKE Param Ablations (`rtt`/`overhead`/`ack-filter`)** | `EMULATED EXPLORATORY`, `n=6` | `results/raw/r11_ack_filter_seed1_20261213T192507` .. `results/raw/r11_rtt300_oceanic_seed1_20261213T192443` (**6 dirs**) |
 
 ## 3. Complete Raw Directory Manifest
 | Directory | Scenario | Arm / Variant | Seed | Provenance Label | Key Summary |
@@ -43,6 +45,12 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | `results/raw/p3_3_s2_A3_seed2_20261208T193218` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/p5_2_s4_lease_live_20261213T035649` | S4 | lease Voice | 1 | `EMULATED` | time_to_effect=0.038s, tin=voice |
 | `results/raw/p6_1_s5_f1_f4_20261213T035827` | S5/F1-F4 | watchdog | 1..10 | `EMULATED` | s5_restore=1.796s, f1=10/10, f4=10/10 |
+| `results/raw/r11_ack_filter_seed1_20261213T192507` | R11-CAKE-Ablation | ack_filter | 1 | `EMULATED` | added_p99=13.442ms, bulk=19.47M |
+| `results/raw/r11_baseline_internet_rtt100_seed1_20261213T192418` | R11-CAKE-Ablation | baseline_internet_rtt100 | 1 | `EMULATED` | added_p99=40.438ms, bulk=18.84M |
+| `results/raw/r11_besteffort_rtt20_seed1_20261213T192520` | R11-CAKE-Ablation | besteffort_rtt20 | 1 | `EMULATED` | added_p99=13.19ms, bulk=18.792M |
+| `results/raw/r11_overhead44_mpu84_seed1_20261213T192454` | R11-CAKE-Ablation | overhead44_mpu84 | 1 | `EMULATED` | added_p99=54.452ms, bulk=18.343M |
+| `results/raw/r11_rtt20_metro_seed1_20261213T192430` | R11-CAKE-Ablation | rtt20_metro | 1 | `EMULATED` | added_p99=26.027ms, bulk=18.243M |
+| `results/raw/r11_rtt300_oceanic_seed1_20261213T192443` | R11-CAKE-Ablation | rtt300_oceanic | 1 | `EMULATED` | added_p99=62.961ms, bulk=19.834M |
 | `results/raw/r1_A1s_fps0_20261213T053041` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r1_A1s_fps15_20261213T053053` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r1_A1s_fps30_20261213T053029` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |

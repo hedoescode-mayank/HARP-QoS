@@ -1,9 +1,9 @@
 # SLIDE_MAP: every box on the slide -> code -> evidence -> honest status (update with every task)
 Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must show these tags before final submission.
-> **Round-3 Audit Note (R8):** `docs/slide/HARP_QoS_TELIPORT_Submission_2slides.pptx` is the frozen Round-2 planning deck (which still states *"NOT YET MEASURED"*); live measured status lives in `docs/CLAIMS_VS_EVIDENCE.md` and `results/summary/dashboard.html` (150 artifacts on disk).
+> **Round-3 Audit Note (R8/R11):** `docs/slide/HARP_QoS_TELIPORT_Submission_2slides.pptx` is the frozen Round-2 planning deck (which still states *"NOT YET MEASURED"*); live measured status lives in `docs/CLAIMS_VS_EVIDENCE.md` and `results/summary/dashboard.html` (156 runs across 177 raw dirs indexed in `results/INDEX.md`).
 | Slide box | Code | Evidence file | Status |
 |---|---|---|---|
-| T1 Dashboard (6 families) | report.py, templates/dashboard.html | results/summary/dashboard.html (150 runs: 149 EMULATED + 1 SYNTHETIC D1) | IMPLEMENTED (EMULATED) |
+| T1 Dashboard (6 families) | report.py, templates/dashboard.html | results/summary/dashboard.html (156 runs: 155 EMULATED + 1 SYNTHETIC D1) | IMPLEMENTED (EMULATED) |
 | T1 Intent API + UI (TTL, 0600) | lease.py, api.py | tests/test_api.py, p5_2_s4_lease_live_* (0.038s effect, Voice +2051 DL pkts) | IMPLEMENTED (EMULATED) |
 | T1 Report generator (bootstrap CIs) | analysis.py, stats.py, report.py | p7_statistical_report.md (S1x n=10), r4_r5_s2_s2b_report.md (S2/S2b n=8), tests/test_stats.py | IMPLEMENTED (EMULATED) |
 | T2 Time-series store / audit log / artifacts | lease audit, controller_trace.jsonl, emulation_card.sh | results/raw/*/emulation_card.txt, lease_audit.jsonl | IMPLEMENTED (EMULATED) |

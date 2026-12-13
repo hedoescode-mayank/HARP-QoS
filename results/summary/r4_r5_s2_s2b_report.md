@@ -1,6 +1,7 @@
 # R4: S2 Rigorous Capacity-Step Evaluation (`prereg-v3`)
 
 > **Pilot Note (`prereg-v2`, `seeds 201..202`):** Halted at `n=2` after Seed 202 revealed `min_bloat_load_frac=0.20` ignored a `20 Mbps` drop when `dl_rate > 100 Mbps` (`19.6/102.5 = 0.191`). Fixed in `controller.py` (`0.05`); `201..202` excluded from `prereg-v3` (`203..210`, `n=8` fresh unseen seeds).
+> **Hash Audit Note:** All `prereg-v3` S2/S2b experiments (`203..210`) ran on frozen commit `5588d61` (`prereg-v3` tag). Later in `R9`, `scripts/run_s2_cell.sh` was edited strictly for zero-`.venv` fresh-clone portability (`.venv/bin/python` -> `env PYTHONPATH=src $HARP_PY`); `configs/analysis_plan_v3.yaml`, `configs/seeds_v3.yaml`, `capacity.py`, `controller.py`, and `verifier.py` still match `results/summary/preregistration_v3.txt` byte-for-byte.
 
 **Provenance label:** `EMULATED (unshare-userns)`, **n = 8** paired seeds `[203, 204, 205, 206, 207, 208, 209, 210]`, `300 s` trace (`t=60 s` 100->20 Mbps, `t=180 s` 20->100 Mbps, `120 s` recovery), randomized arm order per seed.
 
