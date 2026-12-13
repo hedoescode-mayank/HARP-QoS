@@ -1,0 +1,91 @@
+{
+  "total_sanitized_flows": 0,
+  "flows_per_class": {},
+  "single_sessions": 0,
+  "mixed_sessions": 0,
+  "ambiguous_flows_discarded": 0,
+  "unseen_sessions": 0,
+  "unseen_flows": 0,
+  "unseen_b1_unknown_rate": null,
+  "capture_days": [],
+  "two_day_holdout_satisfied": false,
+  "target_150_per_class_met": false,
+  "ml_gate_valid": false,
+  "ml_gate_block_reasons": [
+    "min class flow count is 0 (< 40 minimum required)",
+    "captured on 0 day(s) (< 2 required for two-day holdout)",
+    "only 0 unseen app session(s) tested (< 2 required)"
+  ],
+  "b0_full": {
+    "n": 0,
+    "coverage": 0.0,
+    "interactive_precision": null,
+    "macro_f1": null,
+    "matrix": {}
+  },
+  "b1_full": {
+    "n": 0,
+    "coverage": 0.0,
+    "interactive_precision": null,
+    "macro_f1": null,
+    "matrix": {}
+  },
+  "by_packet_prefix": {
+    "N=20": {
+      "count": 0,
+      "median_time_to_decision_s": null,
+      "b0": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      },
+      "b1": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      }
+    },
+    "N=50": {
+      "count": 0,
+      "median_time_to_decision_s": null,
+      "b0": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      },
+      "b1": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      }
+    },
+    "N=100": {
+      "count": 0,
+      "median_time_to_decision_s": null,
+      "b0": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      },
+      "b1": {
+        "n": 0,
+        "coverage": 0.0,
+        "interactive_precision": null,
+        "macro_f1": null,
+        "matrix": {}
+      }
+    }
+  },
+  "ephemeral_salt_used": true,
+  "provenance_label": "NO_D2_DATA_COLLECTED"
+}

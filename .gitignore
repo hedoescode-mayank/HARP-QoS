@@ -5,6 +5,9 @@ __pycache__/
 .ruff_cache/
 results/raw/*
 !results/raw/.gitkeep
+.tmp_d2_sessions/
+*.pcap
+*.pcapng
 *.token
 .env
 secrets/

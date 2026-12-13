@@ -2,61 +2,202 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>HARP-QoS Evidence Dashboard &amp; Report</title>
+  <title>HARP-QoS Evidence Dashboard &amp; Assurance Console</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #111827; background: #f9fafb; }
-    h1, h2, h3 { margin: 0 0 8px 0; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .EMULATED { background: #dbeafe; color: #1e40af; }
-    .SYNTHETIC { background: #fef3c7; color: #92400e; }
-    .PHYSICAL { background: #dcfce7; color: #166534; }
-    .PENDING { background: #e5e7eb; color: #374151; }
-    .PASS { background: #dcfce7; color: #166534; }
-    .FAIL { background: #fee2e2; color: #991b1b; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; background: #fff; }
-    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 13px; }
-    th { background: #f3f4f6; }
-    pre { background: #111827; color: #f9fafb; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #2dd4bf;
+      --blue: #60a5fa;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 60%, #134e4a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 13px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .k-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .k-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px 0; color: var(--teal); }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em; vertical-align: middle;
+    }
+    .EMULATED { background: rgba(96, 165, 250, 0.18); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .SYNTHETIC { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .PHYSICAL { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .PENDING { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .PASS { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .FAIL { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .PARTIAL { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .REVERT { background: rgba(45, 212, 191, 0.18); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.4); }
+    .ACCEPT { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+    section.card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 12px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h3 { margin: 0 0 6px 0; font-size: 14px; color: var(--text); }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .panel-card p { margin: 4px 0 10px 0; color: var(--muted); font-size: 12px; }
+    .kv-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+    .kv-list dt { color: var(--muted); }
+    .kv-list dd { margin: 0; font-family: ui-monospace, SFMono-Regular, monospace; color: #e2e8f0; text-align: right; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; font-size: 12.5px; }
+    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; position: sticky; top: 0; }
+    tr:hover td { background: rgba(30, 41, 59, 0.55); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .btn {
+      background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .btn.active, .btn:hover { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+    input.search {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-left: auto; min-width: 220px;
+    }
+    .table-scroll { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    pre {
+      background: #020617; color: #cbd5e1; border: 1px solid var(--border);
+      padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 11.5px; max-height: 360px;
+    }
+    details summary { cursor: pointer; font-weight: 600; color: var(--blue); font-size: 13px; }
+    ul { margin: 8px 0 0 18px; color: #cbd5e1; font-size: 13px; }
+    svg { width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>HARP-QoS Evidence Dashboard &amp; Evaluation Report</h1>
-    <p>Generated: <code>$generated_at</code> | Runs on disk: <strong>$run_count</strong> | Overall provenance: <span class="badge $primary_badge">$primary_label</span></p>
-  </header>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>HARP-QoS &mdash; Policy, Intent &amp; Assurance Console</h1>
+        <p>Verified control layer around Linux CAKE &bull; Generated <code>$generated_at</code> &bull; Artifacts on disk: <strong>$run_count</strong></p>
+      </div>
+      <div><span class="badge $primary_badge">$primary_label</span></div>
+    </header>
 
-  <section class="card">
-    <h2>Pre-Registered Hypotheses (H1&ndash;H5) <span class="badge $primary_badge">$primary_label</span></h2>
-    <table>
-      <thead><tr><th>ID</th><th>Status</th><th>Detail</th></tr></thead>
-      <tbody>$hypotheses_rows</tbody>
-    </table>
-  </section>
+    <div class="kpis">
+      $kpis_html
+    </div>
 
-  <h2>10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
-  <div class="grid">
-    $panels_html
+    <div class="charts-grid">
+      $charts_html
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Pre-Registered Hypotheses (H1&ndash;H5) &amp; Verification Gates</span>
+        <span class="badge $primary_badge">$primary_label</span>
+      </h2>
+      <table>
+        <thead><tr><th>ID</th><th>Status</th><th>Measured Outcome / Detail</th></tr></thead>
+        <tbody>$hypotheses_rows</tbody>
+      </table>
+    </section>
+
+    <h2 style="margin: 8px 0 12px 0;">10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
+    <div class="panel-grid">
+      $panels_html
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Per-Run Experimental Explorer</span>
+        <span class="badge $primary_badge">$primary_label</span>
+      </h2>
+      <div class="filters">
+        <button class="btn active" onclick="filterScen('ALL', this)">All ($run_count)</button>
+        <button class="btn" onclick="filterScen('S2', this)">S2 Step (300s)</button>
+        <button class="btn" onclick="filterScen('S2b', this)">S2b LTE Walk</button>
+        <button class="btn" onclick="filterScen('S1x', this)">S1x Paired</button>
+        <button class="btn" onclick="filterScen('S3-lite', this)">S3-lite Fairness</button>
+        <button class="btn" onclick="filterScen('S6-NDP', this)">S6 IPv6 NDP</button>
+        <button class="btn" onclick="filterScen('R11', this)">R11 CAKE</button>
+        <input class="search" type="text" id="runSearch" placeholder="Filter by run id / arm / seed..." oninput="applyFilters()" />
+      </div>
+      <div class="table-scroll">
+        <table id="runsTable">
+          <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Goodput (Mbps)</th><th>Jitter p95</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
+          <tbody>$runs_rows</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Scope Boundaries, Root-Cause Disclosures &amp; Emulation Cards</h2>
+      <ul>
+        <li><strong>Ingress IFB shaping:</strong> runs post-ISP queue and relies on responsive congestion control (TCP); non-responsive floods remain subject to upstream FIFO queuing (demonstrated in R1 <code>T0 Bulk</code> vs <code>i-rtr</code> TBF findings).</li>
+        <li><strong>Emulation boundary:</strong> Wired Linux network namespaces + TBF/netem (<code>EMULATED</code>); no Wi-Fi airtime claims and physical router CPU validation (<code>S7</code>) remains blocked/untested without sudo/hardware.</li>
+        <li><strong>Classifier boundary:</strong> Rules-based <code>B1</code> + user-space 8-bin extractor is unit-tested only; no empirical D2/D3 accuracy claim until human D2 captures reach target flow counts; <code>tc-eBPF</code> map attach is <code>PLANNED</code> (<code>EPERM</code> when <code>unprivileged_bpf_disabled=2</code>).</li>
+        <li><strong>Pre-registration integrity:</strong> <code>prereg-v1</code> S1x <code>n=10</code> reports honest <code>H2 FAIL (Holm p=0.08398)</code>; <code>prereg-v3</code> S2 <code>n=8</code> reports <code>H1 PASS</code> retaining Seed 208 (97.3 s VM suspend flagged).</li>
+      </ul>
+      <details style="margin-top: 12px;">
+        <summary>Inspect Captured Emulation Cards ($run_count runs)</summary>
+        <pre>$emulation_cards</pre>
+      </details>
+    </section>
   </div>
-
-  <section class="card">
-    <h2>Per-Run Summary Table <span class="badge $primary_badge">$primary_label</span></h2>
-    <table>
-      <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Jitter p95 (ms)</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
-      <tbody>$runs_rows</tbody>
-    </table>
-  </section>
-
-  <section class="card">
-    <h2>Emulation Card &amp; Known Limitations</h2>
-    <pre>$emulation_cards</pre>
-    <ul>
-      <li>Ingress IFB shaping runs post-ISP queue and encourages responsive TCP senders to back off; non-responsive UDP must be evaluated separately.</li>
-      <li>Wired namespace/emulated-ISP paths only; no Wi-Fi airtime contention claims.</li>
-      <li>CAKE DiffServ thresholds (Voice 25%, Video 50%, Bulk 6.25%) are priority-sharing boundaries, not HTB hard minimum-rate reservations.</li>
-      <li>Metadata classification is probabilistic (ECH/QUIC-safe); UNKNOWN abstains safely to Best-Effort.</li>
-    </ul>
-  </section>
+  <script>
+    var currentScen = 'ALL';
+    function filterScen(scen, btn) {
+      currentScen = scen;
+      document.querySelectorAll('.filters .btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      var q = (document.getElementById('runSearch').value || '').toLowerCase();
+      document.querySelectorAll('#runsTable tbody tr').forEach(function(tr) {
+        var txt = tr.innerText.toLowerCase();
+        var scenCell = (tr.cells[2] ? tr.cells[2].innerText : '').toUpperCase();
+        var matchScen = (currentScen === 'ALL') || scenCell.indexOf(currentScen.toUpperCase()) !== -1;
+        var matchText = !q || txt.indexOf(q) !== -1;
+        tr.style.display = (matchScen && matchText) ? '' : 'none';
+      });
+    }
+  </script>
 </body>
 </html>

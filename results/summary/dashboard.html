@@ -2,223 +2,376 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>HARP-QoS Evidence Dashboard &amp; Report</title>
+  <title>HARP-QoS Evidence Dashboard &amp; Assurance Console</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #111827; background: #f9fafb; }
-    h1, h2, h3 { margin: 0 0 8px 0; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .EMULATED { background: #dbeafe; color: #1e40af; }
-    .SYNTHETIC { background: #fef3c7; color: #92400e; }
-    .PHYSICAL { background: #dcfce7; color: #166534; }
-    .PENDING { background: #e5e7eb; color: #374151; }
-    .PASS { background: #dcfce7; color: #166534; }
-    .FAIL { background: #fee2e2; color: #991b1b; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; background: #fff; }
-    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 13px; }
-    th { background: #f3f4f6; }
-    pre { background: #111827; color: #f9fafb; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #2dd4bf;
+      --blue: #60a5fa;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 60%, #134e4a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 13px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .k-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .k-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px 0; color: var(--teal); }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em; vertical-align: middle;
+    }
+    .EMULATED { background: rgba(96, 165, 250, 0.18); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .SYNTHETIC { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .PHYSICAL { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .PENDING { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .PASS { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .FAIL { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .PARTIAL { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .REVERT { background: rgba(45, 212, 191, 0.18); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.4); }
+    .ACCEPT { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+    section.card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 12px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h3 { margin: 0 0 6px 0; font-size: 14px; color: var(--text); }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .panel-card p { margin: 4px 0 10px 0; color: var(--muted); font-size: 12px; }
+    .kv-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+    .kv-list dt { color: var(--muted); }
+    .kv-list dd { margin: 0; font-family: ui-monospace, SFMono-Regular, monospace; color: #e2e8f0; text-align: right; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; font-size: 12.5px; }
+    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; position: sticky; top: 0; }
+    tr:hover td { background: rgba(30, 41, 59, 0.55); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .btn {
+      background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .btn.active, .btn:hover { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+    input.search {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-left: auto; min-width: 220px;
+    }
+    .table-scroll { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    pre {
+      background: #020617; color: #cbd5e1; border: 1px solid var(--border);
+      padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 11.5px; max-height: 360px;
+    }
+    details summary { cursor: pointer; font-weight: 600; color: var(--blue); font-size: 13px; }
+    ul { margin: 8px 0 0 18px; color: #cbd5e1; font-size: 13px; }
+    svg { width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>HARP-QoS Evidence Dashboard &amp; Evaluation Report</h1>
-    <p>Generated: <code>2026-12-13T13:56:11.416760+00:00</code> | Runs on disk: <strong>156</strong> | Overall provenance: <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></p>
-  </header>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>HARP-QoS &mdash; Policy, Intent &amp; Assurance Console</h1>
+        <p>Verified control layer around Linux CAKE &bull; Generated <code>2026-12-13T15:10:27.687409+00:00</code> &bull; Artifacts on disk: <strong>156</strong></p>
+      </div>
+      <div><span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></div>
+    </header>
 
-  <section class="card">
-    <h2>Pre-Registered Hypotheses (H1&ndash;H5) <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h2>
-    <table>
-      <thead><tr><th>ID</th><th>Status</th><th>Detail</th></tr></thead>
-      <tbody><tr><td>H1</td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S2 (n=8 seeds 203..210): down=0.83s (&lt;=3), up=8.01s (&lt;=30), upper95=0.297 (&lt;=1.10), gp_ratio=0.973 (&gt;=0.90)</td></tr>
-<tr><td>H2</td><td><span class='badge FAIL'>FAIL</span></td><td>EMULATED S1x (n=10 paired seeds 101-110): holm_p=0.08398 (&lt;0.05), rel_reduction=33.1% (&gt;=25%), ci_lo=28.92ms (&gt;0), bulk_ratio=1.024 (&gt;=0.90); exact Wilcoxon p=0.08398, Holm p=0.08398 (H2 PASS requires Holm p&lt;0.05 AND CI&gt;0 AND effect&gt;=25%)</td></tr>
-<tr><td>H3</td><td><span class='badge PARTIAL'>PARTIAL</span></td><td>EMULATED S3-lite (n=1 exploratory): A3b sat_jain=0.9927 (&gt;=0.95), min_sat=0.802 (&gt;=0.80); S1x n=10 min bulk_share=0.753 (multi-seed S3 n&gt;=8 todo)</td></tr>
-<tr><td>H4</td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S5+F1-F4+S6: restore=1.796s (&lt;=3s), unshaped=0.0s (&lt;=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE, S6 IPv6 NDP gap=0.427s (&lt;=1.0s)</td></tr>
-<tr><td>H5</td><td><span class='badge PENDING'>PENDING</span></td><td>COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule</td></tr></tbody>
-    </table>
-  </section>
+    <div class="kpis">
+      <div class='kpi'><div class='k-label'>S2 Step-Down (stay 2 s)</div><div class='k-val'>0.83 s</div><div class='k-sub'>Target &le; 3.0 s (n=8 prereg-v3 A3b)</div></div>
+<div class='kpi'><div class='k-label'>S2 Excess Delay Integral</div><div class='k-val'>-81.8% vs A2</div><div class='k-sub'>vs cake-autorate v3.2.1 (Holm p=0.031)</div></div>
+<div class='kpi'><div class='k-label'>S2 Goodput Non-Inferiority</div><div class='k-val'>97.5% of A2</div><div class='k-sub'>Floor &ge; 90.0% of A2</div></div>
+<div class='kpi'><div class='k-label'>Do-No-Harm Guard Reverts</div><div class='k-val'>22</div><div class='k-sub'>Live dual-canary automatic ct mark revocations</div></div>
+    </div>
 
-  <h2>10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
-  <div class="grid">
-    <div class='card'><h3>Latency <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Baseline/loaded/added RTT p50/p95/p99 per class</p><p>Samples on disk: 145</p><pre>{&quot;added_p50_ms&quot;: 3.235, &quot;added_p95_ms&quot;: 58.096, &quot;added_p99_ms&quot;: 178.411, &quot;base_p50_ms&quot;: 26.414, &quot;canary_p50_ms&quot;: 29.648, &quot;canary_p95_ms&quot;: 84.51, &quot;canary_p99_ms&quot;: 204.824, &quot;integrated_excess_delay_ms_s&quot;: 55411.5, &quot;mean_excess_delay_ms&quot;: 307.841}</pre></div>
-<div class='card'><h3>Jitter <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Consecutive-RTT difference p95/p99 per class</p><p>Samples on disk: 66</p><pre>{&quot;p95_ms&quot;: 7.635, &quot;p99_ms&quot;: 14.872}</pre></div>
-<div class='card'><h3>Loss <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Probe/canary loss, max burst, CAKE per-tin drops and ECN marks</p><p>Samples on disk: 145</p><pre>{&quot;loss_pct&quot;: 48.9963, &quot;max_burst&quot;: 25578}</pre></div>
-<div class='card'><h3>Throughput <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Per-direction/device/class goodput vs shaper rate</p><p>Samples on disk: 145</p><pre>{&quot;dl_mbps&quot;: 6.43, &quot;mean_cap_mbps&quot;: 88.056, &quot;utilisation&quot;: 0.073}</pre></div>
-<div class='card'><h3>Queue Depth <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CAKE per-tin backlog bytes and pk/av/sp delay</p><p>Samples on disk: 66</p><pre>{&quot;backlog_bytes&quot;: 0, &quot;max_tin_pk_delay_ms&quot;: 478.601}</pre></div>
-<div class='card'><h3>Fairness <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Satisfaction-Jain, min/max host satisfaction, bulk share during lease</p><p>Samples on disk: 66</p><pre>{&quot;bulk_share&quot;: 0.787, &quot;min_host&quot;: 1.0, &quot;satisfaction_jain&quot;: 1.0}</pre></div>
-<div class='card'><h3>Control State <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CALIBRATING/STEADY/ADAPT/DEGRADED/RECOVERY, changes/min</p><p>Samples on disk: 66</p><pre>{&quot;state&quot;: &quot;ADAPT&quot;}</pre></div>
-<div class='card'><h3>Policy / Intent <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Active lease, tin, threshold, classifier confidence, UNKNOWN rate</p><p>Samples on disk: 66</p><pre>{&quot;scope&quot;: &quot;revoked&quot;}</pre></div>
-<div class='card'><h3>Safety <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Verifier verdict, revert count, watchdog state, B_safe</p><p>Samples on disk: 139</p><pre>{&quot;marks_revoked&quot;: true, &quot;revert_time_s&quot;: 4.218}</pre></div>
-<div class='card'><h3>Cost <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Controller/CAKE CPU delta, memory, tc update duration</p><p>Samples on disk: 66</p><pre>{&quot;tc_update_ms&quot;: 5.0}</pre></div>
-  </div>
+    <div class="charts-grid">
+      <div class='card'><h3>S2 (300 s Step): Excess Delay Integral</h3>
+<p style='color:#94a3b8;font-size:12px;margin:2px 0 10px 0'>Lower is better • n=8 prereg-v3 seeds 203..210 (EMULATED)</p>
+<svg viewBox='0 0 520 160' role='img' aria-label='S2 (300 s Step): Excess Delay Integral'>
+<text x='6' y='30' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A1</text><rect x='115' y='17' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='17' width='285.0' height='18' rx='4' fill='#64748b'/><text x='408' y='30' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>25432 ms*s</text>
+<text x='6' y='64' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A2</text><rect x='115' y='51' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='51' width='125.5' height='18' rx='4' fill='#fbbf24'/><text x='408' y='64' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>11196 ms*s</text>
+<text x='6' y='98' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A3</text><rect x='115' y='85' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='85' width='44.5' height='18' rx='4' fill='#60a5fa'/><text x='408' y='98' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>3971 ms*s</text>
+<text x='6' y='132' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A3b</text><rect x='115' y='119' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='119' width='22.8' height='18' rx='4' fill='#2dd4bf'/><text x='408' y='132' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>2035 ms*s</text>
+</svg></div>
+<div class='card'><h3>S2b (LTE/5G Walk): Excess Delay Integral</h3>
+<p style='color:#94a3b8;font-size:12px;margin:2px 0 10px 0'>Lower is better • n=8 prereg-v3 seeds 203..210 (EMULATED)</p>
+<svg viewBox='0 0 520 126' role='img' aria-label='S2b (LTE/5G Walk): Excess Delay Integral'>
+<text x='6' y='30' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A1</text><rect x='115' y='17' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='17' width='285.0' height='18' rx='4' fill='#f87171'/><text x='408' y='30' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>21941 ms*s</text>
+<text x='6' y='64' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A2</text><rect x='115' y='51' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='51' width='93.0' height='18' rx='4' fill='#fbbf24'/><text x='408' y='64' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>7156 ms*s</text>
+<text x='6' y='98' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A3b</text><rect x='115' y='85' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='85' width='21.8' height='18' rx='4' fill='#2dd4bf'/><text x='408' y='98' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>1676 ms*s</text>
+</svg></div>
+<div class='card'><h3>S1x (25/10M): Added Call p99 (Honest Reversal)</h3>
+<p style='color:#94a3b8;font-size:12px;margin:2px 0 10px 0'>Shows why A1s/A3 static Bulk marks hurt A1 (EMULATED prereg-v1 n=10)</p>
+<svg viewBox='0 0 520 228' role='img' aria-label='S1x (25/10M): Added Call p99 (Honest Reversal)'>
+<text x='6' y='30' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A0</text><rect x='115' y='17' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='17' width='285.0' height='18' rx='4' fill='#f87171'/><text x='408' y='30' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>251.7 ms</text>
+<text x='6' y='64' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A1</text><rect x='115' y='51' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='51' width='21.9' height='18' rx='4' fill='#34d399'/><text x='408' y='64' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>19.4 ms</text>
+<text x='6' y='98' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A1s</text><rect x='115' y='85' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='85' width='88.2' height='18' rx='4' fill='#fb923c'/><text x='408' y='98' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>77.9 ms</text>
+<text x='6' y='132' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A2</text><rect x='115' y='119' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='119' width='89.9' height='18' rx='4' fill='#fbbf24'/><text x='408' y='132' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>79.4 ms</text>
+<text x='6' y='166' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A2s</text><rect x='115' y='153' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='153' width='136.4' height='18' rx='4' fill='#a78bfa'/><text x='408' y='166' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>120.5 ms</text>
+<text x='6' y='200' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>A3</text><rect x='115' y='187' width='285' height='18' rx='4' fill='#1e293b'/><rect x='115' y='187' width='92.3' height='18' rx='4' fill='#60a5fa'/><text x='408' y='200' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>81.5 ms</text>
+</svg></div>
+    </div>
 
-  <section class="card">
-    <h2>Per-Run Summary Table <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h2>
-    <table>
-      <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Jitter p95 (ms)</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
-      <tbody><tr><td>r11_ack_filter_seed1_20261213T192507</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>13.442</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r11_baseline_internet_rtt100_seed1_20261213T192418</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>40.438</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r11_besteffort_rtt20_seed1_20261213T192520</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>13.19</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r11_overhead44_mpu84_seed1_20261213T192454</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>54.452</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r11_rtt20_metro_seed1_20261213T192430</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>26.027</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r11_rtt300_oceanic_seed1_20261213T192443</td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td></td><td>1</td><td>62.961</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r6_classifier_d1_benchmark</td><td><span class='badge SYNTHETIC'>SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims)</span></td><td></td><td></td><td></td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_abl_full_seed1_20261213T191034</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_abl_no_lease_seed1_20261213T191106</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_abl_no_verifier_seed1_20261213T191050</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s3lite_A0_seed1_20261213T190918</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s3lite_A1_seed1_20261213T190937</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s3lite_A1s_seed1_20261213T190956</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s3lite_A3b_seed1_20261213T191015</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s6_A0_seed1_20261213T191219</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s6_A1_seed1_20261213T191231</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>r7_s6_A3b_seed1_20261213T191242</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td></td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s1x_A0_seed101_20261213T040600</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>101</td><td>301.408</td><td>5.955</td><td>0.00472</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed102_20261213T040651</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>102</td><td>247.522</td><td>5.675</td><td>0.00129</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed103_20261213T040821</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>103</td><td>253.864</td><td>5.836</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed104_20261213T040924</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>104</td><td>249.575</td><td>5.692</td><td>0.00687</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed105_20261213T041054</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>105</td><td>265.213</td><td>5.773</td><td>0.00129</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed106_20261213T041211</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>106</td><td>263.858</td><td>6.122</td><td>0.00429</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed107_20261213T060819</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>107</td><td>339.294</td><td>5.289</td><td>0.00515</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed108_20261213T061013</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>108</td><td>248.142</td><td>5.207</td><td>0.00301</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed109_20261213T061026</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>109</td><td>248.143</td><td>5.176</td><td>0.00472</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed110_20261213T061153</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>110</td><td>248.098</td><td>5.213</td><td>0.00301</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A0_seed1_20261213T041401</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>1</td><td>280.093</td><td>6.266</td><td>0.00515</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed101_20261213T040547</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>101</td><td>18.716</td><td>7.512</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed102_20261213T040716</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>102</td><td>12.832</td><td>7.264</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed103_20261213T040834</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>103</td><td>25.945</td><td>8.083</td><td>0.00129</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed104_20261213T040937</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>104</td><td>18.134</td><td>7.313</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed105_20261213T041028</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>105</td><td>31.909</td><td>8.077</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed106_20261213T041133</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>106</td><td>47.476</td><td>7.661</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed107_20261213T060857</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>107</td><td>16.683</td><td>7.18</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed108_20261213T060948</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>108</td><td>27.738</td><td>7.675</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed109_20261213T061038</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>109</td><td>11.865</td><td>7.151</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed110_20261213T061140</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>110</td><td>20.004</td><td>6.742</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed1_20261213T041411</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>1</td><td>31.655</td><td>8.648</td><td>0.00172</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1_seed1_20261213T060550</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>1</td><td>6.96</td><td>6.594</td><td>0.00029</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed101_20261213T040613</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>101</td><td>76.636</td><td>7.844</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed102_20261213T040729</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>102</td><td>76.305</td><td>7.246</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed103_20261213T040808</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>103</td><td>155.855</td><td>13.341</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed104_20261213T041003</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>104</td><td>77.272</td><td>7.501</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed105_20261213T041120</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>105</td><td>76.293</td><td>7.558</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed106_20261213T041223</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>106</td><td>76.276</td><td>7.178</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed107_20261213T060754</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>107</td><td>78.794</td><td>7.481</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed108_20261213T060910</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>108</td><td>174.596</td><td>8.001</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed109_20261213T061103</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>109</td><td>78.632</td><td>6.662</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A1s_seed110_20261213T061205</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>110</td><td>78.583</td><td>6.635</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed101_20261213T040510</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>101</td><td>108.603</td><td>11.468</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed102_20261213T040638</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>102</td><td>78.85</td><td>9.759</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed103_20261213T040755</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>103</td><td>73.807</td><td>13.028</td><td>0.00086</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed104_20261213T040950</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>104</td><td>83.843</td><td>11.454</td><td>0.00129</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed105_20261213T041107</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>105</td><td>78.187</td><td>11.285</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed106_20261213T041236</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>106</td><td>79.752</td><td>10.957</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed107_20261213T060831</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>107</td><td>100.827</td><td>10.897</td><td>0.00129</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed108_20261213T060923</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>108</td><td>79.002</td><td>9.257</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed109_20261213T061127</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>109</td><td>80.581</td><td>9.764</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2_seed110_20261213T061241</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>110</td><td>78.662</td><td>9.581</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed101_20261213T040535</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>101</td><td>130.568</td><td>12.597</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed102_20261213T040625</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>102</td><td>122.386</td><td>11.888</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed103_20261213T040847</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>103</td><td>118.356</td><td>12.928</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed104_20261213T040859</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>104</td><td>110.299</td><td>12.284</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed105_20261213T041041</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>105</td><td>135.768</td><td>13.016</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed106_20261213T041159</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>106</td><td>116.579</td><td>12.297</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed107_20261213T060806</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>107</td><td>127.937</td><td>12.822</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed108_20261213T061001</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>108</td><td>118.127</td><td>11.862</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed109_20261213T061115</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>109</td><td>125.926</td><td>12.835</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A2s_seed110_20261213T061229</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>110</td><td>118.564</td><td>11.093</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed101_20261213T040523</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>101</td><td>73.136</td><td>8.252</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed102_20261213T040704</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>102</td><td>77.986</td><td>7.829</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed103_20261213T040741</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>103</td><td>95.058</td><td>9.907</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed104_20261213T040912</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>104</td><td>76.287</td><td>7.662</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed105_20261213T041015</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>105</td><td>89.505</td><td>8.846</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed106_20261213T041146</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>106</td><td>76.946</td><td>7.454</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed107_20261213T060844</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>107</td><td>93.387</td><td>7.899</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed108_20261213T060936</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>108</td><td>187.317</td><td>6.829</td><td>0.00043</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed109_20261213T061051</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>109</td><td>84.594</td><td>6.729</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed110_20261213T061217</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>110</td><td>78.432</td><td>7.125</td><td>0.0</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3_seed1_20261213T041422</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>1</td><td>82.056</td><td>7.842</td><td>0.00057</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3b_seed1_20261213T054030</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3b</td><td>1</td><td>76.784</td><td>8.457</td><td>0.00057</td><td>1.0</td><td>ACCEPT</td></tr>
-<tr><td>s1x_A3b_seed1_20261213T060533</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3b</td><td>1</td><td>73.643</td><td>7.635</td><td>0.00115</td><td>1.0</td><td>REVERT</td></tr>
-<tr><td>s2_A1_seed1_20261213T132726</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>1</td><td>245.492</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed201_20261213T134113</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>201</td><td>274.389</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed202_20261213T141655</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>202</td><td>246.173</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed203_20261213T143932</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>203</td><td>252.688</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed204_20261213T145956</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>204</td><td>251.857</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed205_20261213T151621</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>205</td><td>252.952</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed206_20261213T153643</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>206</td><td>265.876</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed207_20261213T160213</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>207</td><td>246.292</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed208_20261213T161309</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>208</td><td>251.908</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed209_20261213T162831</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>209</td><td>246.924</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A1_seed210_20261213T170410</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>210</td><td>246.957</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed1_20261213T132831</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>1</td><td>311.614</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed201_20261213T134618</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>201</td><td>232.028</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed202_20261213T140137</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>202</td><td>284.805</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed203_20261213T142920</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>203</td><td>217.767</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed204_20261213T145449</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>204</td><td>237.903</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed205_20261213T150608</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>205</td><td>357.817</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed206_20261213T154148</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>206</td><td>230.52</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed207_20261213T154656</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>207</td><td>238.363</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed208_20261213T160802</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>208</td><td>121.408</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed209_20261213T163841</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>209</td><td>237.361</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A2_seed210_20261213T165358</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>210</td><td>234.776</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed1_20261213T132936</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>1</td><td>112.332</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed1_20261213T133712</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>1</td><td>78.478</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed201_20261213T135631</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>201</td><td>84.957</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed202_20261213T141150</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>202</td><td>245.898</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed203_20261213T142414</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>203</td><td>151.296</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed204_20261213T144943</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>204</td><td>219.524</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed205_20261213T152126</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>205</td><td>171.038</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed206_20261213T152632</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>206</td><td>154.864</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed207_20261213T155203</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>207</td><td>159.751</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed208_20261213T161814</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>208</td><td>84.31</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed209_20261213T163336</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>209</td><td>66.767</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3_seed210_20261213T165905</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>210</td><td>208.703</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed1_20261213T133041</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>1</td><td>92.236</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed1_20261213T133817</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>1</td><td>125.938</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed201_20261213T135125</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>201</td><td>70.215</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed202_20261213T140644</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>202</td><td>241.405</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed203_20261213T143427</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>203</td><td>28.145</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed204_20261213T144438</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>204</td><td>207.16</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed205_20261213T151115</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>205</td><td>29.208</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed206_20261213T153137</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>206</td><td>28.57</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed207_20261213T155708</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>207</td><td>26.74</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed208_20261213T162319</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>208</td><td>490.837</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed209_20261213T164348</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>209</td><td>60.931</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2_A3b_seed210_20261213T164853</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>210</td><td>30.602</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed1_20261213T133306</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>1</td><td>231.158</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed203_20261213T172640</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>203</td><td>250.774</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed204_20261213T174209</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>204</td><td>248.13</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed205_20261213T174820</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>205</td><td>246.904</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed206_20261213T175430</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>206</td><td>247.499</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed207_20261213T180837</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>207</td><td>252.829</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed208_20261213T182101</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>208</td><td>266.604</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed209_20261213T183324</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>209</td><td>249.76</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A1_seed210_20261213T183936</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>210</td><td>245.082</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed1_20261213T133410</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>1</td><td>91.869</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed203_20261213T173250</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>203</td><td>213.847</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed204_20261213T173557</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>204</td><td>120.52</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed205_20261213T174514</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>205</td><td>2616.271</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed206_20261213T180041</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>206</td><td>147.194</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed207_20261213T181143</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>207</td><td>170.127</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed208_20261213T181754</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>208</td><td>157.925</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed209_20261213T183017</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>209</td><td>118.473</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A2_seed210_20261213T183629</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>210</td><td>169.921</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed1_20261213T133517</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>1</td><td>41.595</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed203_20261213T172945</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>203</td><td>80.89</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed204_20261213T173904</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>204</td><td>72.639</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed205_20261213T175125</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>205</td><td>133.521</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed206_20261213T175735</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>206</td><td>150.711</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed207_20261213T181449</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>207</td><td>53.418</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed208_20261213T182406</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>208</td><td>146.043</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed209_20261213T182711</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>209</td><td>234.573</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><td>s2b_A3b_seed210_20261213T184241</td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>210</td><td>178.411</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr></tbody>
-    </table>
-  </section>
+    <section class="card">
+      <h2>
+        <span>Pre-Registered Hypotheses (H1&ndash;H5) &amp; Verification Gates</span>
+        <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span>
+      </h2>
+      <table>
+        <thead><tr><th>ID</th><th>Status</th><th>Measured Outcome / Detail</th></tr></thead>
+        <tbody><tr><td><strong>H1</strong></td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S2 (n=8 seeds 203..210): down=0.83s (&lt;=3), up=8.01s (&lt;=30), upper95=0.297 (&lt;=1.10), gp_ratio=0.973 (&gt;=0.90)</td></tr>
+<tr><td><strong>H2</strong></td><td><span class='badge FAIL'>FAIL</span></td><td>EMULATED S1x (n=10 paired seeds 101-110): holm_p=0.08398 (&lt;0.05), rel_reduction=33.1% (&gt;=25%), ci_lo=28.92ms (&gt;0), bulk_ratio=1.024 (&gt;=0.90); exact Wilcoxon p=0.08398, Holm p=0.08398 (H2 PASS requires Holm p&lt;0.05 AND CI&gt;0 AND effect&gt;=25%)</td></tr>
+<tr><td><strong>H3</strong></td><td><span class='badge PARTIAL'>PARTIAL</span></td><td>EMULATED S3-lite (n=1 exploratory): A3b sat_jain=0.9927 (&gt;=0.95), min_sat=0.802 (&gt;=0.80); S1x n=10 min bulk_share=0.753 (multi-seed S3 n&gt;=8 todo)</td></tr>
+<tr><td><strong>H4</strong></td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S5+F1-F4+S6: restore=1.796s (&lt;=3s), unshaped=0.0s (&lt;=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE, S6 IPv6 NDP gap=0.427s (&lt;=1.0s)</td></tr>
+<tr><td><strong>H5</strong></td><td><span class='badge PENDING'>PENDING</span></td><td>COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule</td></tr></tbody>
+      </table>
+    </section>
 
-  <section class="card">
-    <h2>Emulation Card &amp; Known Limitations</h2>
-    <pre>=== p0_2_smoke ===
+    <h2 style="margin: 8px 0 12px 0;">10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
+    <div class="panel-grid">
+      <div class='panel-card'><h3>Latency <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Baseline/loaded/added RTT p50/p95/p99 per class</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>base_p50_ms</dt><dd>26.414</dd><dt>canary_p50_ms</dt><dd>29.648</dd><dt>canary_p95_ms</dt><dd>84.51</dd><dt>canary_p99_ms</dt><dd>204.824</dd><dt>added_p50_ms</dt><dd>3.235</dd><dt>added_p95_ms</dt><dd>58.096</dd></dl></div>
+<div class='panel-card'><h3>Jitter <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Consecutive-RTT difference p95/p99 per class</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>p95_ms</dt><dd>7.635</dd><dt>p99_ms</dt><dd>14.872</dd></dl></div>
+<div class='panel-card'><h3>Loss <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Probe/canary loss, max burst, CAKE per-tin drops and ECN marks</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>loss_pct</dt><dd>48.9963</dd><dt>max_burst</dt><dd>25578</dd></dl></div>
+<div class='panel-card'><h3>Throughput <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Per-direction/device/class goodput vs shaper rate</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>dl_mbps</dt><dd>6.43</dd><dt>mean_cap_mbps</dt><dd>88.056</dd><dt>utilisation</dt><dd>0.073</dd></dl></div>
+<div class='panel-card'><h3>Queue Depth <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CAKE per-tin backlog bytes and pk/av/sp delay</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>max_tin_pk_delay_ms</dt><dd>478.601</dd><dt>backlog_bytes</dt><dd>0</dd></dl></div>
+<div class='panel-card'><h3>Fairness <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Satisfaction-Jain, min/max host satisfaction, bulk share during lease</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>satisfaction_jain</dt><dd>1.0</dd><dt>min_host</dt><dd>1.0</dd><dt>bulk_share</dt><dd>0.787</dd></dl></div>
+<div class='panel-card'><h3>Control State <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CALIBRATING/STEADY/ADAPT/DEGRADED/RECOVERY, changes/min</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>state</dt><dd>ADAPT</dd></dl></div>
+<div class='panel-card'><h3>Policy / Intent <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Active lease, tin, threshold, classifier confidence, UNKNOWN rate</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>scope</dt><dd>revoked</dd></dl></div>
+<div class='panel-card'><h3>Safety <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Verifier verdict, revert count, watchdog state, B_safe</p><p>Records on disk: <strong>139</strong></p><dl class='kv-list'><dt>marks_revoked</dt><dd>True</dd><dt>revert_time_s</dt><dd>4.218</dd></dl></div>
+<div class='panel-card'><h3>Cost <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Controller/CAKE CPU delta, memory, tc update duration</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>tc_update_ms</dt><dd>5.0</dd></dl></div>
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Per-Run Experimental Explorer</span>
+        <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span>
+      </h2>
+      <div class="filters">
+        <button class="btn active" onclick="filterScen('ALL', this)">All (156)</button>
+        <button class="btn" onclick="filterScen('S2', this)">S2 Step (300s)</button>
+        <button class="btn" onclick="filterScen('S2b', this)">S2b LTE Walk</button>
+        <button class="btn" onclick="filterScen('S1x', this)">S1x Paired</button>
+        <button class="btn" onclick="filterScen('S3-lite', this)">S3-lite Fairness</button>
+        <button class="btn" onclick="filterScen('S6-NDP', this)">S6 IPv6 NDP</button>
+        <button class="btn" onclick="filterScen('R11', this)">R11 CAKE</button>
+        <input class="search" type="text" id="runSearch" placeholder="Filter by run id / arm / seed..." oninput="applyFilters()" />
+      </div>
+      <div class="table-scroll">
+        <table id="runsTable">
+          <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Goodput (Mbps)</th><th>Jitter p95</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
+          <tbody><tr><td><code>s2b_A3b_seed210_20261213T184241</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>210</td><td>178.411</td><td>6.43</td><td>n/a</td><td>48.9963</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed209_20261213T182711</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>209</td><td>234.573</td><td>57.713</td><td>n/a</td><td>0.0096</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed208_20261213T182406</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>208</td><td>146.043</td><td>49.787</td><td>n/a</td><td>0.0134</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed207_20261213T181449</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>207</td><td>53.418</td><td>49.794</td><td>n/a</td><td>0.0192</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed206_20261213T175735</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>206</td><td>150.711</td><td>46.637</td><td>n/a</td><td>0.0249</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed205_20261213T175125</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>205</td><td>133.521</td><td>73.3</td><td>n/a</td><td>0.0115</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed204_20261213T173904</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>204</td><td>72.639</td><td>57.074</td><td>n/a</td><td>0.0115</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed203_20261213T172945</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>203</td><td>80.89</td><td>49.179</td><td>n/a</td><td>0.0326</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A3b_seed1_20261213T133517</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A3b</td><td>1</td><td>41.595</td><td>78.148</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2b_A2_seed210_20261213T183629</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>210</td><td>169.921</td><td>76.6</td><td>n/a</td><td>1.6664</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed209_20261213T183017</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>209</td><td>118.473</td><td>60.012</td><td>n/a</td><td>3.6297</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed208_20261213T181754</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>208</td><td>157.925</td><td>51.869</td><td>n/a</td><td>3.8787</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed207_20261213T181143</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>207</td><td>170.127</td><td>51.567</td><td>n/a</td><td>4.5051</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed206_20261213T180041</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>206</td><td>147.194</td><td>48.462</td><td>n/a</td><td>4.1679</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed205_20261213T174514</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>205</td><td>2616.271</td><td>58.949</td><td>n/a</td><td>22.6172</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed204_20261213T173557</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>204</td><td>120.52</td><td>59.901</td><td>n/a</td><td>4.1488</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed203_20261213T173250</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>203</td><td>213.847</td><td>51.381</td><td>n/a</td><td>4.3327</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A2_seed1_20261213T133410</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A2</td><td>1</td><td>91.869</td><td>80.636</td><td>n/a</td><td>0.0172</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed210_20261213T183936</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>210</td><td>245.082</td><td>75.815</td><td>n/a</td><td>0.1226</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed209_20261213T183324</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>209</td><td>249.76</td><td>60.352</td><td>n/a</td><td>0.1647</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed208_20261213T182101</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>208</td><td>266.604</td><td>52.631</td><td>n/a</td><td>0.3352</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed207_20261213T180837</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>207</td><td>252.829</td><td>52.416</td><td>n/a</td><td>0.2528</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed206_20261213T175430</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>206</td><td>247.499</td><td>48.896</td><td>n/a</td><td>0.2298</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed205_20261213T174820</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>205</td><td>246.904</td><td>75.278</td><td>n/a</td><td>0.0268</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed204_20261213T174209</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>204</td><td>248.13</td><td>60.332</td><td>n/a</td><td>0.2739</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed203_20261213T172640</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>203</td><td>250.774</td><td>51.993</td><td>n/a</td><td>0.3639</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2b_A1_seed1_20261213T133306</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2b</td><td>A1</td><td>1</td><td>231.158</td><td>77.935</td><td>n/a</td><td>0.0287</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3b_seed210_20261213T164853</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>210</td><td>30.602</td><td>59.893</td><td>n/a</td><td>0.0057</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed209_20261213T164348</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>209</td><td>60.931</td><td>59.191</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed208_20261213T162319</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>208</td><td>490.837</td><td>27.201</td><td>n/a</td><td>30.4862</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed207_20261213T155708</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>207</td><td>26.74</td><td>58.426</td><td>n/a</td><td>0.0287</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed206_20261213T153137</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>206</td><td>28.57</td><td>59.233</td><td>n/a</td><td>0.0356</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed205_20261213T151115</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>205</td><td>29.208</td><td>57.739</td><td>n/a</td><td>0.0437</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed204_20261213T144438</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>204</td><td>207.16</td><td>58.891</td><td>n/a</td><td>0.0287</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed203_20261213T143427</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>203</td><td>28.145</td><td>59.138</td><td>n/a</td><td>0.0253</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed202_20261213T140644</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>202</td><td>241.405</td><td>59.427</td><td>n/a</td><td>0.0276</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed201_20261213T135125</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>201</td><td>70.215</td><td>58.004</td><td>n/a</td><td>0.0287</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed1_20261213T133817</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>1</td><td>125.938</td><td>62.617</td><td>n/a</td><td>0.0287</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3b_seed1_20261213T133041</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3b</td><td>1</td><td>92.236</td><td>63.695</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge PENDING'>REVERT</span></td></tr>
+<tr><td><code>s2_A3_seed210_20261213T165905</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>210</td><td>208.703</td><td>59.478</td><td>n/a</td><td>0.0103</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed209_20261213T163336</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>209</td><td>66.767</td><td>60.033</td><td>n/a</td><td>0.0011</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed208_20261213T161814</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>208</td><td>84.31</td><td>59.74</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed207_20261213T155203</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>207</td><td>159.751</td><td>59.43</td><td>n/a</td><td>0.0069</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed206_20261213T152632</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>206</td><td>154.864</td><td>59.513</td><td>n/a</td><td>0.0011</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed205_20261213T152126</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>205</td><td>171.038</td><td>59.178</td><td>n/a</td><td>0.0034</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed204_20261213T144943</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>204</td><td>219.524</td><td>59.274</td><td>n/a</td><td>0.0184</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed203_20261213T142414</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>203</td><td>151.296</td><td>58.72</td><td>n/a</td><td>0.0092</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed202_20261213T141150</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>202</td><td>245.898</td><td>59.407</td><td>n/a</td><td>0.0069</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed201_20261213T135631</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>201</td><td>84.957</td><td>59.483</td><td>n/a</td><td>0.0011</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed1_20261213T133712</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>1</td><td>78.478</td><td>64.257</td><td>n/a</td><td>0.0172</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A3_seed1_20261213T132936</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A3</td><td>1</td><td>112.332</td><td>64.803</td><td>n/a</td><td>0.0057</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed210_20261213T165358</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>210</td><td>234.776</td><td>60.775</td><td>n/a</td><td>3.2494</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed209_20261213T163841</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>209</td><td>237.361</td><td>60.604</td><td>n/a</td><td>3.2138</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed208_20261213T160802</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>208</td><td>121.408</td><td>60.4</td><td>n/a</td><td>2.8632</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed207_20261213T154656</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>207</td><td>238.363</td><td>60.531</td><td>n/a</td><td>2.5402</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed206_20261213T154148</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>206</td><td>230.52</td><td>60.504</td><td>n/a</td><td>2.8966</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed205_20261213T150608</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>205</td><td>357.817</td><td>59.814</td><td>n/a</td><td>2.9828</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed204_20261213T145449</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>204</td><td>237.903</td><td>60.817</td><td>n/a</td><td>2.8345</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed203_20261213T142920</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>203</td><td>217.767</td><td>60.49</td><td>n/a</td><td>2.608</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed202_20261213T140137</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>202</td><td>284.805</td><td>60.312</td><td>n/a</td><td>2.8322</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed201_20261213T134618</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>201</td><td>232.028</td><td>60.239</td><td>n/a</td><td>2.8253</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A2_seed1_20261213T132831</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A2</td><td>1</td><td>311.614</td><td>67.776</td><td>n/a</td><td>3.6535</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed210_20261213T170410</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>210</td><td>246.957</td><td>59.389</td><td>n/a</td><td>0.0264</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed209_20261213T162831</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>209</td><td>246.924</td><td>59.373</td><td>n/a</td><td>0.0448</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed208_20261213T161309</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>208</td><td>251.908</td><td>58.565</td><td>n/a</td><td>0.0379</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed207_20261213T160213</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>207</td><td>246.292</td><td>58.987</td><td>n/a</td><td>0.0218</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed206_20261213T153643</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>206</td><td>265.876</td><td>58.488</td><td>n/a</td><td>0.0391</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed205_20261213T151621</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>205</td><td>252.952</td><td>58.387</td><td>n/a</td><td>0.0356</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed204_20261213T145956</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>204</td><td>251.857</td><td>58.188</td><td>n/a</td><td>0.0517</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed203_20261213T143932</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>203</td><td>252.688</td><td>58.764</td><td>n/a</td><td>0.0402</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed202_20261213T141655</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>202</td><td>246.173</td><td>58.6</td><td>n/a</td><td>0.0345</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed201_20261213T134113</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>201</td><td>274.389</td><td>58.457</td><td>n/a</td><td>0.0379</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s2_A1_seed1_20261213T132726</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S2</td><td>A1</td><td>1</td><td>245.492</td><td>67.939</td><td>n/a</td><td>0.0632</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3b_seed1_20261213T060533</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3b</td><td>1</td><td>73.643</td><td>18.685</td><td>7.635</td><td>0.00115</td><td>1.0</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>s1x_A3b_seed1_20261213T054030</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3b</td><td>1</td><td>76.784</td><td>19.015</td><td>8.457</td><td>0.00057</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed1_20261213T041422</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>1</td><td>82.056</td><td>19.588</td><td>7.842</td><td>0.00057</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed110_20261213T061217</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>110</td><td>78.432</td><td>19.946</td><td>7.125</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed109_20261213T061051</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>109</td><td>84.594</td><td>19.424</td><td>6.729</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed108_20261213T060936</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>108</td><td>187.317</td><td>19.005</td><td>6.829</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed107_20261213T060844</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>107</td><td>93.387</td><td>17.881</td><td>7.899</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed106_20261213T041146</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>106</td><td>76.946</td><td>19.299</td><td>7.454</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed105_20261213T041015</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>105</td><td>89.505</td><td>18.888</td><td>8.846</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed104_20261213T040912</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>104</td><td>76.287</td><td>19.794</td><td>7.662</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed103_20261213T040741</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>103</td><td>95.058</td><td>19.546</td><td>9.907</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed102_20261213T040704</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>102</td><td>77.986</td><td>20.091</td><td>7.829</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A3_seed101_20261213T040523</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A3</td><td>101</td><td>73.136</td><td>19.495</td><td>8.252</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed110_20261213T061229</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>110</td><td>118.564</td><td>18.853</td><td>11.093</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed109_20261213T061115</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>109</td><td>125.926</td><td>19.034</td><td>12.835</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed108_20261213T061001</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>108</td><td>118.127</td><td>19.302</td><td>11.862</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed107_20261213T060806</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>107</td><td>127.937</td><td>18.354</td><td>12.822</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed106_20261213T041159</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>106</td><td>116.579</td><td>19.0</td><td>12.297</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed105_20261213T041041</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>105</td><td>135.768</td><td>18.576</td><td>13.016</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed104_20261213T040859</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>104</td><td>110.299</td><td>19.152</td><td>12.284</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed103_20261213T040847</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>103</td><td>118.356</td><td>19.027</td><td>12.928</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed102_20261213T040625</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>102</td><td>122.386</td><td>19.058</td><td>11.888</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2s_seed101_20261213T040535</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2s</td><td>101</td><td>130.568</td><td>18.818</td><td>12.597</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed110_20261213T061241</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>110</td><td>78.662</td><td>20.3</td><td>9.581</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed109_20261213T061127</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>109</td><td>80.581</td><td>20.394</td><td>9.764</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed108_20261213T060923</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>108</td><td>79.002</td><td>20.225</td><td>9.257</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed107_20261213T060831</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>107</td><td>100.827</td><td>20.121</td><td>10.897</td><td>0.00129</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed106_20261213T041236</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>106</td><td>79.752</td><td>20.542</td><td>10.957</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed105_20261213T041107</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>105</td><td>78.187</td><td>20.504</td><td>11.285</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed104_20261213T040950</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>104</td><td>83.843</td><td>20.315</td><td>11.454</td><td>0.00129</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed103_20261213T040755</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>103</td><td>73.807</td><td>19.953</td><td>13.028</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed102_20261213T040638</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>102</td><td>78.85</td><td>20.408</td><td>9.759</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A2_seed101_20261213T040510</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A2</td><td>101</td><td>108.603</td><td>19.888</td><td>11.468</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed110_20261213T061205</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>110</td><td>78.583</td><td>19.076</td><td>6.635</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed109_20261213T061103</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>109</td><td>78.632</td><td>19.106</td><td>6.662</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed108_20261213T060910</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>108</td><td>174.596</td><td>19.108</td><td>8.001</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed107_20261213T060754</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>107</td><td>78.794</td><td>19.061</td><td>7.481</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed106_20261213T041223</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>106</td><td>76.276</td><td>19.054</td><td>7.178</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed105_20261213T041120</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>105</td><td>76.293</td><td>18.984</td><td>7.558</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed104_20261213T041003</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>104</td><td>77.272</td><td>19.027</td><td>7.501</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed103_20261213T040808</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>103</td><td>155.855</td><td>18.793</td><td>13.341</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed102_20261213T040729</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>102</td><td>76.305</td><td>19.041</td><td>7.246</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1s_seed101_20261213T040613</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1s</td><td>101</td><td>76.636</td><td>19.071</td><td>7.844</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed1_20261213T060550</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>1</td><td>6.96</td><td>18.983</td><td>6.594</td><td>0.00029</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed1_20261213T041411</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>1</td><td>31.655</td><td>18.391</td><td>8.648</td><td>0.00172</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed110_20261213T061140</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>110</td><td>20.004</td><td>18.917</td><td>6.742</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed109_20261213T061038</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>109</td><td>11.865</td><td>18.932</td><td>7.151</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed108_20261213T060948</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>108</td><td>27.738</td><td>18.818</td><td>7.675</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed107_20261213T060857</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>107</td><td>16.683</td><td>18.963</td><td>7.18</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed106_20261213T041133</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>106</td><td>47.476</td><td>18.553</td><td>7.661</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed105_20261213T041028</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>105</td><td>31.909</td><td>18.592</td><td>8.077</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed104_20261213T040937</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>104</td><td>18.134</td><td>18.817</td><td>7.313</td><td>0.00043</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed103_20261213T040834</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>103</td><td>25.945</td><td>18.681</td><td>8.083</td><td>0.00129</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed102_20261213T040716</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>102</td><td>12.832</td><td>18.842</td><td>7.264</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A1_seed101_20261213T040547</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A1</td><td>101</td><td>18.716</td><td>18.698</td><td>7.512</td><td>0.00086</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed1_20261213T041401</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>1</td><td>280.093</td><td>20.78</td><td>6.266</td><td>0.00515</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed110_20261213T061153</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>110</td><td>248.098</td><td>21.158</td><td>5.213</td><td>0.00301</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed109_20261213T061026</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>109</td><td>248.143</td><td>21.015</td><td>5.176</td><td>0.00472</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed108_20261213T061013</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>108</td><td>248.142</td><td>20.964</td><td>5.207</td><td>0.00301</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed107_20261213T060819</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>107</td><td>339.294</td><td>20.567</td><td>5.289</td><td>0.00515</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed106_20261213T041211</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>106</td><td>263.858</td><td>20.934</td><td>6.122</td><td>0.00429</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed105_20261213T041054</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>105</td><td>265.213</td><td>20.944</td><td>5.773</td><td>0.00129</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed104_20261213T040924</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>104</td><td>249.575</td><td>20.991</td><td>5.692</td><td>0.00687</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed103_20261213T040821</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>103</td><td>253.864</td><td>20.893</td><td>5.836</td><td>0.0</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed102_20261213T040651</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>102</td><td>247.522</td><td>21.093</td><td>5.675</td><td>0.00129</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>s1x_A0_seed101_20261213T040600</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x</td><td>A0</td><td>101</td><td>301.408</td><td>20.684</td><td>5.955</td><td>0.00472</td><td>1.0</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s6_A3b_seed1_20261213T191242</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A3b</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s6_A1_seed1_20261213T191231</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A1</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s6_A0_seed1_20261213T191219</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A0</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed1_20261213T191015</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9927</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed1_20261213T190956</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8602</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed1_20261213T190937</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.992</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed1_20261213T190918</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9285</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_abl_no_verifier_seed1_20261213T191050</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td>no_verifier</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_abl_no_lease_seed1_20261213T191106</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td>no_lease</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_abl_full_seed1_20261213T191034</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td>full</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r6_classifier_d1_benchmark</code></td><td><span class='badge SYNTHETIC'>SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims)</span></td><td></td><td></td><td></td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_rtt300_oceanic_seed1_20261213T192443</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>rtt300_oceanic</td><td>1</td><td>62.961</td><td>19.834</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_rtt20_metro_seed1_20261213T192430</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>rtt20_metro</td><td>1</td><td>26.027</td><td>18.243</td><td>n/a</td><td>0.2147</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_overhead44_mpu84_seed1_20261213T192454</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>overhead44_mpu84</td><td>1</td><td>54.452</td><td>18.343</td><td>n/a</td><td>0.2147</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_besteffort_rtt20_seed1_20261213T192520</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>besteffort_rtt20</td><td>1</td><td>13.19</td><td>18.792</td><td>n/a</td><td>0.0859</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_baseline_internet_rtt100_seed1_20261213T192418</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>baseline_internet_rtt100</td><td>1</td><td>40.438</td><td>18.84</td><td>n/a</td><td>0.0429</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r11_ack_filter_seed1_20261213T192507</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>ack_filter</td><td>1</td><td>13.442</td><td>19.47</td><td>n/a</td><td>0.0429</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Scope Boundaries, Root-Cause Disclosures &amp; Emulation Cards</h2>
+      <ul>
+        <li><strong>Ingress IFB shaping:</strong> runs post-ISP queue and relies on responsive congestion control (TCP); non-responsive floods remain subject to upstream FIFO queuing (demonstrated in R1 <code>T0 Bulk</code> vs <code>i-rtr</code> TBF findings).</li>
+        <li><strong>Emulation boundary:</strong> Wired Linux network namespaces + TBF/netem (<code>EMULATED</code>); no Wi-Fi airtime claims and physical router CPU validation (<code>S7</code>) remains blocked/untested without sudo/hardware.</li>
+        <li><strong>Classifier boundary:</strong> Rules-based <code>B1</code> + user-space 8-bin extractor is unit-tested only; no empirical D2/D3 accuracy claim until human D2 captures reach target flow counts; <code>tc-eBPF</code> map attach is <code>PLANNED</code> (<code>EPERM</code> when <code>unprivileged_bpf_disabled=2</code>).</li>
+        <li><strong>Pre-registration integrity:</strong> <code>prereg-v1</code> S1x <code>n=10</code> reports honest <code>H2 FAIL (Holm p=0.08398)</code>; <code>prereg-v3</code> S2 <code>n=8</code> reports <code>H1 PASS</code> retaining Seed 208 (97.3 s VM suspend flagged).</li>
+      </ul>
+      <details style="margin-top: 12px;">
+        <summary>Inspect Captured Emulation Cards (156 runs)</summary>
+        <pre>=== p0_2_smoke ===
 date: 2026-12-08T19:12:13+05:30
 label: EMULATED
 exec_mode: unshare-userns
@@ -3539,12 +3692,27 @@ qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 157893142063
 qdisc tbf 2: dev i-rtr parent 1: rate 100Mbit burst 100000b lat 242ms 
 qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 16101657087985768361
 qdisc tbf 2: dev i-srv parent 1: rate 20Mbit burst 20000b lat 242ms</pre>
-    <ul>
-      <li>Ingress IFB shaping runs post-ISP queue and encourages responsive TCP senders to back off; non-responsive UDP must be evaluated separately.</li>
-      <li>Wired namespace/emulated-ISP paths only; no Wi-Fi airtime contention claims.</li>
-      <li>CAKE DiffServ thresholds (Voice 25%, Video 50%, Bulk 6.25%) are priority-sharing boundaries, not HTB hard minimum-rate reservations.</li>
-      <li>Metadata classification is probabilistic (ECH/QUIC-safe); UNKNOWN abstains safely to Best-Effort.</li>
-    </ul>
-  </section>
+      </details>
+    </section>
+  </div>
+  <script>
+    var currentScen = 'ALL';
+    function filterScen(scen, btn) {
+      currentScen = scen;
+      document.querySelectorAll('.filters .btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      var q = (document.getElementById('runSearch').value || '').toLowerCase();
+      document.querySelectorAll('#runsTable tbody tr').forEach(function(tr) {
+        var txt = tr.innerText.toLowerCase();
+        var scenCell = (tr.cells[2] ? tr.cells[2].innerText : '').toUpperCase();
+        var matchScen = (currentScen === 'ALL') || scenCell.indexOf(currentScen.toUpperCase()) !== -1;
+        var matchText = !q || txt.indexOf(q) !== -1;
+        tr.style.display = (matchScen && matchText) ? '' : 'none';
+      });
+    }
+  </script>
 </body>
 </html>
