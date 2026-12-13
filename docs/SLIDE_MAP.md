@@ -11,14 +11,14 @@ Status words: IMPLEMENTED (code+test+evidence) | PARTIAL | PLANNED. Slide must s
 | T3 Policy & lease engine | lease.py, api.py | tests/test_core.py, p5_2_s4_lease_live_* | IMPLEMENTED (EMULATED) |
 | T3 Transactional enforcer | enforcer.py, tcplan.py | tests/test_enforcer.py, p6_1_s5_f1_f4_* (malformed rollback) | IMPLEMENTED (EMULATED) |
 | T3 SLO guardrail verifier | verifier.py (`Verifier` + `DoNoHarmGuard`), canary.py (`in-class` + `BE shadow`) | tests/test_core.py (46 passed), p6_1_s5_f1_f4_*, s1x_A3b_seed1_20261213T060533 (auto-revert 4.105s -> 23.7ms p95) | IMPLEMENTED (EMULATED) |
-| T3 eBPF classifier (abstains) | classifier.py, features.py (user-space 8-bin) | tests/test_core.py, tests/test_classifier.py | PARTIAL (tc-eBPF attach SHOULD P9-4) |
+| T3 eBPF classifier (abstains) | classifier.py (`B1`), features.py (user-space 8-bin) | tests/test_core.py, tests/test_classifier.py, docs/CLASSIFIER_EVIDENCE.md | PARTIAL (rules-based, unit-tested, NO D2/D3 accuracy claim; tc-eBPF PLANNED) |
 | T4 Watchdog (10 s commit-confirm, B_safe, FREEZE) | verifier.WatchdogLogic, watchdog_proc.py | tests/test_watchdog_proc.py, p6_1_s5_f1_f4_* (1.796s restore) | IMPLEMENTED (EMULATED) |
 | T4 Experiment runner | scripts/run_matrix.sh, run_s1..s5.sh, run_s1x_paired.sh, judge_demo.sh | results/summary/p7_statistical_report.md, judge_demo.sh | IMPLEMENTED (EMULATED) |
-| T5 nft+conntrack mark / tc-eBPF histograms | scripts/arm_apply.sh (`A1s`), features.py (user-space 8-bin) | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_* | PARTIAL (nft+ct mark IMPLEMENTED; tc-eBPF C P9-4) |
+| T5 nft+conntrack mark / tc-eBPF histograms | scripts/arm_apply.sh (`A1s`), enforcer.py (`revoke_marks`), features.py (user-space 8-bin) | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_*, docs/KNOWN_ISSUES.md | PARTIAL (nft+ct mark IMPLEMENTED; tc-eBPF PLANNED) |
 | T5 Egress CAKE / Ingress ctinfo->IFB CAKE | tcplan.py, scripts/arm_apply.sh (`A0/A1/A1s`) | tests/test_kernel_dataplane.py (`pytest -m kernel` PASSED v4+v6), docs/04_DATAPLANE.md | IMPLEMENTED (EMULATED) |
 | T6 Mixed hosts + emulated ISP (TBF+netem) | scripts/testbed_up.sh, scripts/userns_run.sh | results/raw/p0_2_smoke, p1_1 A0 calibration | IMPLEMENTED (EMULATED) |
 | C1 capacity v2 | capacity.py, controller.py | results/summary/r4_r5_s2_s2b_report.md (H1 PASS: n=8 300s S2, -82.1% excess delay Holm p=0.031, 97.3% A2 gp) | IMPLEMENTED (EMULATED) |
 | C2 pre-NAT ingress + leases | tcplan.py, arm_apply.sh, api.py | tests/test_kernel_dataplane.py, p5_2_s4_lease_live_* | IMPLEMENTED (EMULATED) |
-| C3 classifier + ML gate | classifier.py, stats.evaluate_h5 | tests/test_classifier.py (B1 + abstention); ML gate pending D2/D3 | PARTIAL (B1 deterministic ships; ML optional) |
+| C3 classifier + ML gate | classifier.py (`B1`), stats.evaluate_h5 | tests/test_classifier.py, docs/CLASSIFIER_EVIDENCE.md | PARTIAL (rules-based B1, unit-tested, no D2/D3 accuracy claim; ML gate PLANNED) |
 | C4 verifier + F1-F4 | verifier.py (`DoNoHarmGuard` p95<=30ms + BE shadow), watchdog_proc.py | p6_1_s5_f1_f4_* (F1-F4 10/10, 1.796s S5 restore), s1x_A3b_seed1_20261213T060533 | IMPLEMENTED (EMULATED) |
 | Eval matrix S1x..S7, H1-H4 | analysis.py, stats.py, configs/scenarios.yaml, run_s1x_paired.sh, run_prereg_v2.sh, compute_s1x_stats.py, compute_s2_stats.py | results/summary/p7_statistical_report.md (S1x n=10 H2 FAIL), results/summary/r4_r5_s2_s2b_report.md (S2 n=8 H1 PASS; S2b n=8) | PARTIAL (S1x/S2/S2b/S4/S5 DONE; R7 S3/S6 pending) |
