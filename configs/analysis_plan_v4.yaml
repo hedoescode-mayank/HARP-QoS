@@ -1,0 +1,34 @@
+# Pre-Registered Statistical Analysis Plan v4 (H3 Multi-Seed S3-Lite Fairness Sweep)
+# Freeze parameters, compute SHA-256, and tag git `prereg-v4` BEFORE running unseen seeds 301..308 (n=8).
+version: 4
+preregistration_tag: prereg-v4
+
+seeds:
+  exploratory_done: [1]
+  test_v4: [301, 302, 303, 304, 305, 306, 307, 308]
+
+inference:
+  paired_runs_per_cell: 8
+  resampling_unit: whole_run
+  bootstrap_resamples: 10000
+  alpha: 0.05
+  paired_test: wilcoxon_signed_rank
+  multiple_comparison_correction: holm_bonferroni
+
+scenarios:
+  S3lite:
+    duration_s: 15
+    dl_mbit: 25
+    ul_mbit: 10
+    workloads: "3 ABR clients (3, 6, 12 Mbps) + 25 Mbps TCP updater + 60 pps UDP gamer"
+    arms: [A0, A1, A1s, A3b]
+    randomized_arm_order_per_seed: true
+    criteria:
+      satisfaction_jain_median_min: 0.95
+      min_satisfaction_median_min: 0.80
+      holm_alpha_max: 0.05
+      comparisons_holm_m3:
+        - "A3b vs A1s (satisfaction_jain higher)"
+        - "A3b vs A1s (gamer_added_p99_ms lower)"
+        - "A1s vs A1 (static bulk-mark starvation check)"
+      pass_rule: "H3 PASS if A3b median satisfaction_jain >= 0.95 AND min_satisfaction >= 0.80 AND A3b vs A1s satisfaction_jain improvement Holm p < 0.05"
