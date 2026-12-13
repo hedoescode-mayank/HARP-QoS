@@ -29,10 +29,10 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [x] P8-2 One-command judge demo (`scripts/judge_demo.sh` executed end-to-end in 32s smoke mode -> `results/summary/dashboard.html`)
 
 ## SHOULD
-- [~] P9-1 IPv6 dual-stack (ULA `fd00::/64` + `ctinfo -> IFB` v6 verified in `P2-1`/`P2-2`; S6 temp-addr + NDP saturation sweep todo)
-- [ ] P9-2 S3 ABR TVs  - [ ] P9-3 physical device S7
-- [~] P9-4 eBPF 8-bin size/IAT histograms (user-space `features.py` 8-bin size/log-IAT schema implemented & tested; tc-attached eBPF C program todo)
-- [ ] P9-5 four ablations
+- [x] P9-1 IPv6 dual-stack (ULA `fd00::/64` + `ctinfo -> IFB` v6 verified in `P2-1`/`P2-2`; S6 NDP recovery under 25 DL / 10 UL IPv6 saturation: 25/25 replies, max gap `0.204–0.427s <= 1.0s` in `results/summary/r7_s3_ablations_s6.md`)
+- [~] P9-2 S3 ABR TVs (`S3-lite` exploratory n=1 verified in `r7_s3_ablations_s6.md`: `A3b sat_jain=0.9927`, `min_sat=0.802`; full multi-seed sweep todo)  - [!] P9-3 physical device S7 (no host sudo / external router)
+- [~] P9-4 eBPF 8-bin size/IAT histograms (user-space `features.py` 8-bin size/log-IAT schema implemented & tested; tc-attached eBPF C program `PLANNED` per `docs/KNOWN_ISSUES.md`)
+- [~] P9-5 ablations (R1 marks-only/bulk-only/diffserv3/diffserv4/besteffort + R7 `no_verifier`/`no_lease` completed in `r7_s3_ablations_s6.md`)
 
 ## COULD
 - [ ] A4 ML + H5 gate (H5 evaluator implemented in `stats.py`)  - [ ] A3-H HTB bulk floor  - [ ] A5 autorate-ingress  - [ ] E-model MOS
@@ -47,13 +47,14 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [x] R4 S2 rigour (`prereg-v3`, unseen seeds 203–210 `n=8`, same day, 300s with 120s recovery after t=180, goodput >=90% A2) (`results/summary/r4_r5_s2_s2b_report.md`: **H1 PASS** — `A3b` down_stay2s `0.83s`, up `8.01s`, `ex_int 2035 ms*s` `-82.1%` vs `A2` `11196` [`Holm p=0.03125`, upper95 `0.297<=1.10`], `added_p99 29.91ms` vs `236.07ms`, goodput `0.973x A2`, loss `0.03%` vs `2.88%`; pilot `201..202` halt + `seed 208` 97.3s VM gap disclosed)
 - [x] R5 Variable-link S2b (LTE/5G random walk 20–100 Mbps, `A1/A2/A3b`, `prereg-v3` seeds `203..210` `n=8`) (`results/summary/r4_r5_s2_s2b_report.md`: `A3b` added_p50 `3.54ms` vs `A1` `136.66ms` & `A2` `33.26ms`; `A3b vs A1` p99 `-47.0%`, `Holm p=0.03125`; `ex_int 1676` vs `A1 21941` & `A2 7156`; goodput `0.961x A2`; loss `0.02%` vs `4.16%`; `seed 210` VM gap flagged & retained)
 - [x] R6 Classifier evidence (D2 or honest downgrade; tc-eBPF load attempted & logged) (`docs/CLASSIFIER_EVIDENCE.md`: real D2 desktop capture infeasible in headless VM & `tc-eBPF` blocked by `unprivileged_bpf_disabled=2`/missing `clang`/`bpftool`; slide/doc claim explicitly downgraded to **"rules-based B1, unit-tested, no D2/D3 accuracy claim; tc-eBPF PLANNED"**; `D1` `N=20/50/100` timing/port-ablation benchmark saved in `results/raw/r6_classifier_d1_benchmark/`)
-- [ ] R7 Minimum S3-lite + 2 ablations (`no-verifier`, `no-lease`) + S6 NDP/RA check
+- [x] R7 Minimum S3-lite + 2 ablations (`no-verifier`, `no-lease`) + S6 NDP/RA check (`scripts/run_r7_cell.sh`, `scripts/compute_r7_report.py`, `results/summary/r7_s3_ablations_s6.md`: S3-lite `A3b sat_jain=0.9927` vs `A1s 0.8602` [rescuing updater `1.81 -> 5.92M`]; S1x `full` reverts `@4.09s` `116.6 -> 43.4ms` vs `no_verifier 69.4ms` & `no_lease 29.6ms`; S6 IPv6 NDP under saturation `25/25`, max gap `0.204–0.427s <= 1.0s`, **H4 PASS**)
 - [ ] R8 Honesty pass (`SLIDE_MAP.md` downgrades + `docs/CLAIMS_VS_EVIDENCE.md`)
 - [ ] R9 Hygiene (`results/INDEX.md`, `README` 10-min verify, fresh-clone `judge_demo.sh` timing)
 - [ ] R10 Judge demo (`docs/JUDGE_DEMO_SCRIPT.md` + `docs/JUDGE_QA.md`)
 - [ ] R11 (SHOULD) CAKE `rtt`/overhead ablations
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-13 | R7 (EMULATED, exploratory n=1): Add `--max-mbps` ABR pacing (`loadgen.py`); run `S3-lite` (`A3b sat_jain=0.9927` rescues starved `A1s` updater `1.81->5.92M`), S1x `full/no_verifier/no_lease` ablations, and `S6` IPv6 NDP check under saturation (`25/25`, max gap `0.204–0.427s <= 1s`, **H4 PASS**) | results/summary/r7_s3_ablations_s6.md, results/summary/hypotheses.json, scripts/run_r7_cell.sh | R8 honesty pass + CLAIMS_VS_EVIDENCE.md
 - 2026-12-13 | R6: Honest classifier downgrade ("rules-based B1, unit-tested, no D2/D3 accuracy claim; tc-eBPF PLANNED") + `D1` `N=20/50/100` timing/ablation verification (`27.8-81.3 us/flow`) | docs/CLASSIFIER_EVIDENCE.md, scripts/eval_classifier_d1.py, results/raw/r6_classifier_d1_benchmark/summary.json, docs/SLIDE_MAP.md | R7 minimum S3-lite + 2 S1x ablations + S6 NDP/RA check
 - 2026-12-13 | R5 (EMULATED, prereg-v3 S2b n=8): Run 24 paired 180s LTE/5G 20–100 Mbps random-walk runs (`seeds 203..210` x `A1/A2/A3b`): `A3b` slashes `added_p50` 38.6× vs static `A1` (`3.54` vs `136.66ms`), `added_p99 -47.0%` (`Holm p=0.03125`), `ex_int 1676` vs `A2 7156` (`-76.4%`), loss `0.02%` vs `4.16%`, goodput `0.961x A2` | results/summary/r4_r5_s2_s2b_report.md | R6 Classifier evidence & tc-eBPF gate
 - 2026-12-13 | R4 (EMULATED, prereg-v3 n=8): Run 32 same-day 300s S2 runs (`seeds 203..210` x `A1/A2/A3/A3b`): **H1 PASS** (`A3b` down_stay2s 0.83s vs A2 4.85s, up 8.01s, excess delay -82.1% [`Holm p=0.03125`, upper95=0.297], added_p99 29.91ms vs A2 236.07ms, goodput 97.3% A2, loss 0.03% vs 2.88%; all 8/8 `DoNoHarmGuard` revocations) | results/summary/r4_r5_s2_s2b_report.md, results/summary/preregistration_v3.txt, results/summary/hypotheses.json | R5 S2b variable LTE/5G random walk (prereg-v3)

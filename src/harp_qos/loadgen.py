@@ -95,12 +95,16 @@ def run_tcp_load(
     duration_s: float = 10.0,
     reverse: bool = True,
     fwmark: int | None = None,
+    max_mbps: float | None = None,
 ) -> LoadResult:
     """Run `streams` parallel real TCP flows for `duration_s` and measure kernel goodput."""
     family = socket.AF_INET6 if ":" in host else socket.AF_INET
     counts = [0] * streams
     t0 = time.monotonic()
     deadline = t0 + duration_s
+    per_bps = (max_mbps * 1_000_000.0 / (8.0 * max(1, streams))) if max_mbps else None
+    recv_sz = 4096 if per_bps is not None else 65536
+    send_blk = _CHUNK[:4096] if per_bps is not None else _CHUNK
 
     def worker(idx: int) -> None:
         s = socket.socket(family, socket.SOCK_STREAM)
@@ -113,13 +117,18 @@ def run_tcp_load(
             while time.monotonic() < deadline:
                 try:
                     if reverse:
-                        data = s.recv(65536)
+                        data = s.recv(recv_sz)
                         if not data:
                             break
                         counts[idx] += len(data)
                     else:
-                        s.sendall(_CHUNK)
-                        counts[idx] += len(_CHUNK)
+                        s.sendall(send_blk)
+                        counts[idx] += len(send_blk)
+                    if per_bps is not None:
+                        target_t = t0 + counts[idx] / per_bps
+                        rem = min(deadline, target_t) - time.monotonic()
+                        if rem > 0:
+                            time.sleep(rem)
                 except TimeoutError:
                     continue
                 except OSError:
@@ -160,6 +169,7 @@ def main(argv=None) -> int:
     cli.add_argument("--duration", type=float, default=10.0)
     cli.add_argument("--reverse", action="store_true")
     cli.add_argument("--fwmark", type=int)
+    cli.add_argument("--max-mbps", type=float)
 
     args = ap.parse_args(argv)
     if args.cmd == "server":
@@ -176,6 +186,7 @@ def main(argv=None) -> int:
         duration_s=args.duration,
         reverse=args.reverse,
         fwmark=args.fwmark,
+        max_mbps=args.max_mbps,
     )
     print(json.dumps(asdict(res)))
     return 0

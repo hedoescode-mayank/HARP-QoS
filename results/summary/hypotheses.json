@@ -12,12 +12,12 @@
   {
     "id": "H3",
     "status": "PARTIAL",
-    "detail": "EMULATED S1x (n=10): min bulk_share=0.753 (>=0.05 PASS, 0 violations); S3 multi-TV ABR scenario pending R7"
+    "detail": "EMULATED S3-lite (n=1 exploratory): A3b sat_jain=0.9927 (>=0.95), min_sat=0.802 (>=0.80); S1x n=10 min bulk_share=0.753 (multi-seed S3 n>=8 todo)"
   },
   {
     "id": "H4",
     "status": "PASS",
-    "detail": "EMULATED S5 + F1-F4: restore=1.796s (<=3s), unshaped=0.0s (<=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE; S6 full NDP saturation pending"
+    "detail": "EMULATED S5+F1-F4+S6: restore=1.796s (<=3s), unshaped=0.0s (<=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE, S6 IPv6 NDP gap=0.427s (<=1.0s)"
   },
   {
     "id": "H5",
