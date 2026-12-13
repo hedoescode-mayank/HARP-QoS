@@ -67,7 +67,7 @@ case "$ARM" in
   *) echo "Unsupported ARM=$ARM (expected A1|A2|A3|A3b)" >&2; exit 2 ;;
 esac
 
-ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
+ns "$NS_SRV" env PYTHONPATH=src "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer

@@ -1,10 +1,7 @@
 # Shared settings. Override by exporting before running a script. All namespace-scoped.
 export PATH="/usr/sbin:/sbin:$PATH"
-if [ -x "$(pwd)/.venv/bin/python" ]; then
-  export HARP_PY="${HARP_PY:-$(pwd)/.venv/bin/python}"
-else
-  export HARP_PY="${HARP_PY:-$(command -v python3 || command -v python)}"
-fi
+export HARP_PY="${HARP_PY:-$([ -x "$(pwd)/.venv/bin/python" ] && echo "$(pwd)/.venv/bin/python" || command -v python3 || command -v python)}"
+export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 export DL_MBIT=${DL_MBIT:-100} UL_MBIT=${UL_MBIT:-20} RTT_MS=${RTT_MS:-20} BUF_MS=${BUF_MS:-250}
 export NS_HOSTS="h1 h2 h3"            # h1=call, h2=gamer, h3=bulk/backup
 export NS_RTR=harp_rtr NS_ISP=harp_isp NS_SRV=harp_srv

@@ -72,7 +72,7 @@ if [ "$KIND" = "S3lite" ]; then
       ;;
   esac
 
-  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" env PYTHONPATH=src "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -164,7 +164,7 @@ elif [ "$KIND" = "ABL" ]; then
     ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.13 ct mark set 1 meta mark set 1
   fi
 
-  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" env PYTHONPATH=src "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
@@ -240,7 +240,7 @@ elif [ "$KIND" = "S6" ]; then
     A0) scripts/arm_apply.sh A0 >/dev/null ;;
     A1|A3b) scripts/arm_apply.sh A1 >/dev/null ;;
   esac
-  ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
+  ns "$NS_SRV" env PYTHONPATH=src "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.loadgen import TcpLoadServer
 with TcpLoadServer("::", 5201):

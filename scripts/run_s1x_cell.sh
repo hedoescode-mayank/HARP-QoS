@@ -49,7 +49,7 @@ case "$ARM" in
     ;;
 esac
 
-ns "$NS_SRV" "$HARP_PY" - <<PY >/dev/null 2>&1 &
+ns "$NS_SRV" env PYTHONPATH=src "$HARP_PY" - <<PY >/dev/null 2>&1 &
 import time
 from harp_qos.probes import UdpReflectorServer
 from harp_qos.canary import CanaryEchoServer
