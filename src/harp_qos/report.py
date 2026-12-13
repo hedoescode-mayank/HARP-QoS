@@ -232,10 +232,12 @@ def render_html(
         if not items:
             body = "<p><em>NO MEASURED DATA ON DISK</em></p>"
         else:
-            latest = items[-1]
+            merged: dict[str, Any] = {}
+            for it in items:
+                merged.update(it)
             rows_kv = "".join(
                 f"<dt>{html.escape(str(k))}</dt><dd>{html.escape(str(v))}</dd>"
-                for k, v in list(latest.items())[:6]
+                for k, v in list(merged.items())[:6]
             )
             body = f"<p>Records on disk: <strong>{len(items)}</strong></p><dl class='kv-list'>{rows_kv}</dl>"
         panel_blocks.append(

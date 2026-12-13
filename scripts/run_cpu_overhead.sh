@@ -11,7 +11,7 @@ DUR=12
 
 run_one_cpu_cell() {
   local arm="$1" seed="$2"
-  unshare -r -m -n bash - "$arm" "$seed" "$DUR" <<'INNER'
+  unshare -r -m -n bash -s -- "$arm" "$seed" "$DUR" <<'INNER'
 set -euo pipefail
 export PATH="/usr/sbin:/sbin:$PATH"
 mount --make-rprivate /

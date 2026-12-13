@@ -31,7 +31,7 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | **R4 S2 `prereg-v3` (300 s step, seeds 203..210, H1 PASS)** | `EMULATED`, `n=32` | `results/raw/s2_A1_seed203_20261213T143932` .. `results/raw/s2_A3b_seed210_20261213T164853` (**32 dirs**) |
 | **R5 S2b `prereg-v3` (180 s LTE walk, seeds 203..210)** | `EMULATED`, `n=24` | `results/raw/s2b_A1_seed203_20261213T172640` .. `results/raw/s2b_A3b_seed210_20261213T184241` (**24 dirs**) |
 | **R6 B1 `D1` Overhead/Ablation Check** (`27.8–81.3 us/flow`) | `SYNTHETIC D1 (not accuracy)`, `n=1` | `results/raw/r6_classifier_d1_benchmark` |
-| **R7 `S3-lite` ABR+Gamer+Updater** (`A3b sat_jain=0.9927`) | `EMULATED EXPLORATORY`, `n=4` | `results/raw/r7_s3lite_A0_seed1_20261213T190918`, `results/raw/r7_s3lite_A1_seed1_20261213T190937`, `results/raw/r7_s3lite_A1s_seed1_20261213T190956`, `results/raw/r7_s3lite_A3b_seed1_20261213T191015` |
+| **R7 `S3-lite` ABR+Gamer+Updater** (`A3b sat_jain=0.9927`) | `EMULATED EXPLORATORY`, `n=4` | `results/raw/r7_s3lite_A0_seed1_20261213T190918` .. `results/raw/r7_s3lite_A3b_seed308_20261213T210304` (**36 dirs**) |
 | **R7 S1x Ablations (`full` / `no_verifier` / `no_lease`)** | `EMULATED EXPLORATORY`, `n=3` | `results/raw/r7_abl_full_seed1_20261213T191034`, `results/raw/r7_abl_no_lease_seed1_20261213T191106`, `results/raw/r7_abl_no_verifier_seed1_20261213T191050` |
 | **R7 `S6` IPv6 NDP Recovery Under Load** (`0.204–0.427 s <= 1 s`) | `EMULATED EXPLORATORY`, `n=3` | `results/raw/r7_s6_A0_seed1_20261213T191219`, `results/raw/r7_s6_A1_seed1_20261213T191231`, `results/raw/r7_s6_A3b_seed1_20261213T191242` |
 | **R11 CAKE Param Ablations (`rtt`/`overhead`/`ack-filter`)** | `EMULATED EXPLORATORY`, `n=6` | `results/raw/r11_ack_filter_seed1_20261213T192507` .. `results/raw/r11_rtt300_oceanic_seed1_20261213T192443` (**6 dirs**) |
@@ -39,6 +39,21 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 ## 3. Complete Raw Directory Manifest
 | Directory | Scenario | Arm / Variant | Seed | Provenance Label | Key Summary |
 |---|---|---|---:|---|---|
+| `results/raw/cpu_A1_seed1_20261213T204844` | CPU-cost | A1 | 1 | `EMULATED` | added_p99=35.62ms, bulk=18.46M |
+| `results/raw/cpu_A1_seed2_20261213T205006` | CPU-cost | A1 | 2 | `EMULATED` | added_p99=22.4ms, bulk=18.68M |
+| `results/raw/cpu_A1_seed3_20261213T205022` | CPU-cost | A1 | 3 | `EMULATED` | added_p99=16.59ms, bulk=18.74M |
+| `results/raw/cpu_A1_seed4_20261213T205111` | CPU-cost | A1 | 4 | `EMULATED` | added_p99=22.24ms, bulk=18.74M |
+| `results/raw/cpu_A1_seed5_20261213T205200` | CPU-cost | A1 | 5 | `EMULATED` | added_p99=23.08ms, bulk=18.76M |
+| `results/raw/cpu_A3_seed1_20261213T204917` | CPU-cost | A3 | 1 | `EMULATED` | added_p99=103.63ms, bulk=19.7M |
+| `results/raw/cpu_A3_seed2_20261213T204950` | CPU-cost | A3 | 2 | `EMULATED` | added_p99=142.66ms, bulk=20.48M |
+| `results/raw/cpu_A3_seed3_20261213T205039` | CPU-cost | A3 | 3 | `EMULATED` | added_p99=131.83ms, bulk=19.96M |
+| `results/raw/cpu_A3_seed4_20261213T205128` | CPU-cost | A3 | 4 | `EMULATED` | added_p99=82.44ms, bulk=20.11M |
+| `results/raw/cpu_A3_seed5_20261213T205216` | CPU-cost | A3 | 5 | `EMULATED` | added_p99=76.39ms, bulk=19.73M |
+| `results/raw/cpu_A3b_seed1_20261213T204901` | CPU-cost | A3b | 1 | `EMULATED` | added_p99=123.73ms, bulk=19.22M |
+| `results/raw/cpu_A3b_seed2_20261213T204933` | CPU-cost | A3b | 2 | `EMULATED` | added_p99=76.97ms, bulk=19.3M |
+| `results/raw/cpu_A3b_seed3_20261213T205055` | CPU-cost | A3b | 3 | `EMULATED` | added_p99=119.21ms, bulk=19.44M |
+| `results/raw/cpu_A3b_seed4_20261213T205143` | CPU-cost | A3b | 4 | `EMULATED` | added_p99=75.91ms, bulk=18.88M |
+| `results/raw/cpu_A3b_seed5_20261213T205232` | CPU-cost | A3b | 5 | `EMULATED` | added_p99=90.39ms, bulk=19.7M |
 | `results/raw/p0_2_smoke` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/p3_3_s2_A2_cake_autorate_seed2_20261213T035444` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/p3_3_s2_A3_seed1_20261208T193006` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
@@ -65,9 +80,41 @@ Maps every headline figure, report, and hypothesis gate directly to immutable ra
 | `results/raw/r7_abl_no_lease_seed1_20261213T191106` | S1x-ablation | no_lease | 1 | `EMULATED` | see summary.json |
 | `results/raw/r7_abl_no_verifier_seed1_20261213T191050` | S1x-ablation | no_verifier | 1 | `EMULATED` | see summary.json |
 | `results/raw/r7_s3lite_A0_seed1_20261213T190918` | S3-lite | A0 | 1 | `EMULATED` | sat_jain=0.9285, gamer_p99=398.28ms |
+| `results/raw/r7_s3lite_A0_seed301_20261213T205414` | S3-lite | A0 | 301 | `EMULATED` | sat_jain=0.976, gamer_p99=292.33ms |
+| `results/raw/r7_s3lite_A0_seed302_20261213T205510` | S3-lite | A0 | 302 | `EMULATED` | sat_jain=0.9541, gamer_p99=259.35ms |
+| `results/raw/r7_s3lite_A0_seed303_20261213T205607` | S3-lite | A0 | 303 | `EMULATED` | sat_jain=0.9499, gamer_p99=249.84ms |
+| `results/raw/r7_s3lite_A0_seed304_20261213T205704` | S3-lite | A0 | 304 | `EMULATED` | sat_jain=0.9365, gamer_p99=275.15ms |
+| `results/raw/r7_s3lite_A0_seed305_20261213T205820` | S3-lite | A0 | 305 | `EMULATED` | sat_jain=0.9521, gamer_p99=250.44ms |
+| `results/raw/r7_s3lite_A0_seed306_20261213T210032` | S3-lite | A0 | 306 | `EMULATED` | sat_jain=0.9422, gamer_p99=267.88ms |
+| `results/raw/r7_s3lite_A0_seed307_20261213T210129` | S3-lite | A0 | 307 | `EMULATED` | sat_jain=0.8979, gamer_p99=270.42ms |
+| `results/raw/r7_s3lite_A0_seed308_20261213T210207` | S3-lite | A0 | 308 | `EMULATED` | sat_jain=0.9558, gamer_p99=255.21ms |
 | `results/raw/r7_s3lite_A1_seed1_20261213T190937` | S3-lite | A1 | 1 | `EMULATED` | sat_jain=0.992, gamer_p99=15.59ms |
+| `results/raw/r7_s3lite_A1_seed301_20261213T205355` | S3-lite | A1 | 301 | `EMULATED` | sat_jain=0.9931, gamer_p99=17.58ms |
+| `results/raw/r7_s3lite_A1_seed302_20261213T205433` | S3-lite | A1 | 302 | `EMULATED` | sat_jain=0.9921, gamer_p99=15.17ms |
+| `results/raw/r7_s3lite_A1_seed303_20261213T205645` | S3-lite | A1 | 303 | `EMULATED` | sat_jain=0.9912, gamer_p99=30.56ms |
+| `results/raw/r7_s3lite_A1_seed304_20261213T205723` | S3-lite | A1 | 304 | `EMULATED` | sat_jain=0.9923, gamer_p99=21.06ms |
+| `results/raw/r7_s3lite_A1_seed305_20261213T205917` | S3-lite | A1 | 305 | `EMULATED` | sat_jain=0.9918, gamer_p99=17.28ms |
+| `results/raw/r7_s3lite_A1_seed306_20261213T210014` | S3-lite | A1 | 306 | `EMULATED` | sat_jain=0.9921, gamer_p99=23.4ms |
+| `results/raw/r7_s3lite_A1_seed307_20261213T210110` | S3-lite | A1 | 307 | `EMULATED` | sat_jain=0.9921, gamer_p99=9.62ms |
+| `results/raw/r7_s3lite_A1_seed308_20261213T210226` | S3-lite | A1 | 308 | `EMULATED` | sat_jain=0.992, gamer_p99=9.98ms |
 | `results/raw/r7_s3lite_A1s_seed1_20261213T190956` | S3-lite | A1s | 1 | `EMULATED` | sat_jain=0.8602, gamer_p99=48.88ms |
+| `results/raw/r7_s3lite_A1s_seed301_20261213T205317` | S3-lite | A1s | 301 | `EMULATED` | sat_jain=0.8934, gamer_p99=103.63ms |
+| `results/raw/r7_s3lite_A1s_seed302_20261213T205529` | S3-lite | A1s | 302 | `EMULATED` | sat_jain=0.8843, gamer_p99=42.58ms |
+| `results/raw/r7_s3lite_A1s_seed303_20261213T205626` | S3-lite | A1s | 303 | `EMULATED` | sat_jain=0.8802, gamer_p99=64.65ms |
+| `results/raw/r7_s3lite_A1s_seed304_20261213T205742` | S3-lite | A1s | 304 | `EMULATED` | sat_jain=0.8876, gamer_p99=32.48ms |
+| `results/raw/r7_s3lite_A1s_seed305_20261213T205839` | S3-lite | A1s | 305 | `EMULATED` | sat_jain=0.8944, gamer_p99=66.1ms |
+| `results/raw/r7_s3lite_A1s_seed306_20261213T205936` | S3-lite | A1s | 306 | `EMULATED` | sat_jain=0.8763, gamer_p99=42.25ms |
+| `results/raw/r7_s3lite_A1s_seed307_20261213T210051` | S3-lite | A1s | 307 | `EMULATED` | sat_jain=0.8909, gamer_p99=44.14ms |
+| `results/raw/r7_s3lite_A1s_seed308_20261213T210245` | S3-lite | A1s | 308 | `EMULATED` | sat_jain=0.8861, gamer_p99=59.92ms |
 | `results/raw/r7_s3lite_A3b_seed1_20261213T191015` | S3-lite | A3b | 1 | `EMULATED` | sat_jain=0.9927, gamer_p99=47.65ms |
+| `results/raw/r7_s3lite_A3b_seed301_20261213T205336` | S3-lite | A3b | 301 | `EMULATED` | sat_jain=0.9908, gamer_p99=82.81ms |
+| `results/raw/r7_s3lite_A3b_seed302_20261213T205451` | S3-lite | A3b | 302 | `EMULATED` | sat_jain=0.9965, gamer_p99=101.37ms |
+| `results/raw/r7_s3lite_A3b_seed303_20261213T205548` | S3-lite | A3b | 303 | `EMULATED` | sat_jain=0.9959, gamer_p99=172.01ms |
+| `results/raw/r7_s3lite_A3b_seed304_20261213T205801` | S3-lite | A3b | 304 | `EMULATED` | sat_jain=0.999, gamer_p99=159.11ms |
+| `results/raw/r7_s3lite_A3b_seed305_20261213T205858` | S3-lite | A3b | 305 | `EMULATED` | sat_jain=0.9979, gamer_p99=113.13ms |
+| `results/raw/r7_s3lite_A3b_seed306_20261213T205955` | S3-lite | A3b | 306 | `EMULATED` | sat_jain=0.9889, gamer_p99=45.9ms |
+| `results/raw/r7_s3lite_A3b_seed307_20261213T210148` | S3-lite | A3b | 307 | `EMULATED` | sat_jain=0.9773, gamer_p99=50.41ms |
+| `results/raw/r7_s3lite_A3b_seed308_20261213T210304` | S3-lite | A3b | 308 | `EMULATED` | sat_jain=0.9992, gamer_p99=196.77ms |
 | `results/raw/r7_s6_A0_seed1_20261213T191123` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |
 | `results/raw/r7_s6_A0_seed1_20261213T191219` | S6-NDP | A0 | 1 | `EMULATED` | rx=25/25, gap=0.23s |
 | `results/raw/r7_s6_A1_seed1_20261213T191126` | (setup / probe) | — | — | `EMULATED` | Support / probe / aborted folder |

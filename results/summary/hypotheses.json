@@ -11,8 +11,8 @@
   },
   {
     "id": "H3",
-    "status": "PARTIAL",
-    "detail": "EMULATED S3-lite (n=1 exploratory): A3b sat_jain=0.9927 (>=0.95), min_sat=0.802 (>=0.80); S1x n=10 min bulk_share=0.753 (multi-seed S3 n>=8 todo)"
+    "status": "PASS",
+    "detail": "EMULATED S3-lite (n=8 prereg-v4 seeds 301..308): A3b sat_jain=0.9962 (>=0.95), min_sat=0.866 (>=0.80), A3b vs A1s updater 2.33->6.41M (Holm p=0.02344); S1x min bulk_share=0.753"
   },
   {
     "id": "H4",

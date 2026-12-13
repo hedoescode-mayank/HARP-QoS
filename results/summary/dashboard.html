@@ -114,7 +114,7 @@
     <header class="hero">
       <div>
         <h1>HARP-QoS &mdash; Policy, Intent &amp; Assurance Console</h1>
-        <p>Verified control layer around Linux CAKE &bull; Generated <code>2026-12-13T15:10:27.687409+00:00</code> &bull; Artifacts on disk: <strong>156</strong></p>
+        <p>Verified control layer around Linux CAKE &bull; Generated <code>2026-12-13T15:34:23.031635+00:00</code> &bull; Artifacts on disk: <strong>203</strong></p>
       </div>
       <div><span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></div>
     </header>
@@ -123,7 +123,7 @@
       <div class='kpi'><div class='k-label'>S2 Step-Down (stay 2 s)</div><div class='k-val'>0.83 s</div><div class='k-sub'>Target &le; 3.0 s (n=8 prereg-v3 A3b)</div></div>
 <div class='kpi'><div class='k-label'>S2 Excess Delay Integral</div><div class='k-val'>-81.8% vs A2</div><div class='k-sub'>vs cake-autorate v3.2.1 (Holm p=0.031)</div></div>
 <div class='kpi'><div class='k-label'>S2 Goodput Non-Inferiority</div><div class='k-val'>97.5% of A2</div><div class='k-sub'>Floor &ge; 90.0% of A2</div></div>
-<div class='kpi'><div class='k-label'>Do-No-Harm Guard Reverts</div><div class='k-val'>22</div><div class='k-sub'>Live dual-canary automatic ct mark revocations</div></div>
+<div class='kpi'><div class='k-label'>Do-No-Harm Guard Reverts</div><div class='k-val'>27</div><div class='k-sub'>Live dual-canary automatic ct mark revocations</div></div>
     </div>
 
     <div class="charts-grid">
@@ -163,7 +163,7 @@
         <thead><tr><th>ID</th><th>Status</th><th>Measured Outcome / Detail</th></tr></thead>
         <tbody><tr><td><strong>H1</strong></td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S2 (n=8 seeds 203..210): down=0.83s (&lt;=3), up=8.01s (&lt;=30), upper95=0.297 (&lt;=1.10), gp_ratio=0.973 (&gt;=0.90)</td></tr>
 <tr><td><strong>H2</strong></td><td><span class='badge FAIL'>FAIL</span></td><td>EMULATED S1x (n=10 paired seeds 101-110): holm_p=0.08398 (&lt;0.05), rel_reduction=33.1% (&gt;=25%), ci_lo=28.92ms (&gt;0), bulk_ratio=1.024 (&gt;=0.90); exact Wilcoxon p=0.08398, Holm p=0.08398 (H2 PASS requires Holm p&lt;0.05 AND CI&gt;0 AND effect&gt;=25%)</td></tr>
-<tr><td><strong>H3</strong></td><td><span class='badge PARTIAL'>PARTIAL</span></td><td>EMULATED S3-lite (n=1 exploratory): A3b sat_jain=0.9927 (&gt;=0.95), min_sat=0.802 (&gt;=0.80); S1x n=10 min bulk_share=0.753 (multi-seed S3 n&gt;=8 todo)</td></tr>
+<tr><td><strong>H3</strong></td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S3-lite (n=8 prereg-v4 seeds 301..308): A3b sat_jain=0.9962 (&gt;=0.95), min_sat=0.866 (&gt;=0.80), A3b vs A1s updater 2.33-&gt;6.41M (Holm p=0.02344); S1x min bulk_share=0.753</td></tr>
 <tr><td><strong>H4</strong></td><td><span class='badge PASS'>PASS</span></td><td>EMULATED S5+F1-F4+S6: restore=1.796s (&lt;=3s), unshaped=0.0s (&lt;=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE, S6 IPv6 NDP gap=0.427s (&lt;=1.0s)</td></tr>
 <tr><td><strong>H5</strong></td><td><span class='badge PENDING'>PENDING</span></td><td>COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule</td></tr></tbody>
       </table>
@@ -171,16 +171,16 @@
 
     <h2 style="margin: 8px 0 12px 0;">10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
     <div class="panel-grid">
-      <div class='panel-card'><h3>Latency <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Baseline/loaded/added RTT p50/p95/p99 per class</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>base_p50_ms</dt><dd>26.414</dd><dt>canary_p50_ms</dt><dd>29.648</dd><dt>canary_p95_ms</dt><dd>84.51</dd><dt>canary_p99_ms</dt><dd>204.824</dd><dt>added_p50_ms</dt><dd>3.235</dd><dt>added_p95_ms</dt><dd>58.096</dd></dl></div>
+      <div class='panel-card'><h3>Latency <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Baseline/loaded/added RTT p50/p95/p99 per class</p><p>Records on disk: <strong>160</strong></p><dl class='kv-list'><dt>added_p50_ms</dt><dd>3.235</dd><dt>added_p95_ms</dt><dd>58.096</dd><dt>added_p99_ms</dt><dd>178.411</dd><dt>base_p50_ms</dt><dd>26.414</dd><dt>pre_revert_added_p95_ms</dt><dd>73.039</dd><dt>pre_revert_added_p99_ms</dt><dd>78.872</dd></dl></div>
 <div class='panel-card'><h3>Jitter <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Consecutive-RTT difference p95/p99 per class</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>p95_ms</dt><dd>7.635</dd><dt>p99_ms</dt><dd>14.872</dd></dl></div>
-<div class='panel-card'><h3>Loss <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Probe/canary loss, max burst, CAKE per-tin drops and ECN marks</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>loss_pct</dt><dd>48.9963</dd><dt>max_burst</dt><dd>25578</dd></dl></div>
-<div class='panel-card'><h3>Throughput <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Per-direction/device/class goodput vs shaper rate</p><p>Records on disk: <strong>145</strong></p><dl class='kv-list'><dt>dl_mbps</dt><dd>6.43</dd><dt>mean_cap_mbps</dt><dd>88.056</dd><dt>utilisation</dt><dd>0.073</dd></dl></div>
+<div class='panel-card'><h3>Loss <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Probe/canary loss, max burst, CAKE per-tin drops and ECN marks</p><p>Records on disk: <strong>160</strong></p><dl class='kv-list'><dt>probe_loss_frac</dt><dd>0.00115</dd><dt>loss_pct</dt><dd>48.9963</dd><dt>tin_drops</dt><dd>582</dd><dt>max_burst</dt><dd>25578</dd><dt>ecn_marks</dt><dd>0</dd></dl></div>
+<div class='panel-card'><h3>Throughput <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Per-direction/device/class goodput vs shaper rate</p><p>Records on disk: <strong>160</strong></p><dl class='kv-list'><dt>dl_mbps</dt><dd>6.43</dd><dt>shaper_dl_mbps</dt><dd>23.75</dd><dt>mean_cap_mbps</dt><dd>88.056</dd><dt>utilisation</dt><dd>0.073</dd></dl></div>
 <div class='panel-card'><h3>Queue Depth <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CAKE per-tin backlog bytes and pk/av/sp delay</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>max_tin_pk_delay_ms</dt><dd>478.601</dd><dt>backlog_bytes</dt><dd>0</dd></dl></div>
 <div class='panel-card'><h3>Fairness <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Satisfaction-Jain, min/max host satisfaction, bulk share during lease</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>satisfaction_jain</dt><dd>1.0</dd><dt>min_host</dt><dd>1.0</dd><dt>bulk_share</dt><dd>0.787</dd></dl></div>
 <div class='panel-card'><h3>Control State <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>CALIBRATING/STEADY/ADAPT/DEGRADED/RECOVERY, changes/min</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>state</dt><dd>ADAPT</dd></dl></div>
 <div class='panel-card'><h3>Policy / Intent <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Active lease, tin, threshold, classifier confidence, UNKNOWN rate</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>scope</dt><dd>revoked</dd></dl></div>
-<div class='panel-card'><h3>Safety <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Verifier verdict, revert count, watchdog state, B_safe</p><p>Records on disk: <strong>139</strong></p><dl class='kv-list'><dt>marks_revoked</dt><dd>True</dd><dt>revert_time_s</dt><dd>4.218</dd></dl></div>
-<div class='panel-card'><h3>Cost <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Controller/CAKE CPU delta, memory, tc update duration</p><p>Records on disk: <strong>66</strong></p><dl class='kv-list'><dt>tc_update_ms</dt><dd>5.0</dd></dl></div>
+<div class='panel-card'><h3>Safety <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Verifier verdict, revert count, watchdog state, B_safe</p><p>Records on disk: <strong>154</strong></p><dl class='kv-list'><dt>marks_revoked</dt><dd>True</dd><dt>verdict</dt><dd>REVERT</dd><dt>watchdog</dt><dd>NORMAL</dd><dt>revert_time_s</dt><dd>4.218</dd><dt>guard_reason</dt><dd>added_p95 73.0ms &gt; 30.0ms ceiling &gt;= 3.0s</dd></dl></div>
+<div class='panel-card'><h3>Cost <span class='badge SYNTHETIC'>MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span></h3><p>Controller/CAKE CPU delta, memory, tc update duration</p><p>Records on disk: <strong>81</strong></p><dl class='kv-list'><dt>cpu_pct</dt><dd>13.42</dd><dt>cpu_s</dt><dd>1.6341</dd><dt>peak_rss_mib</dt><dd>18.41</dd><dt>elapsed_s</dt><dd>12.174</dd><dt>tc_update_ms</dt><dd>5.0</dd></dl></div>
     </div>
 
     <section class="card">
@@ -189,7 +189,7 @@
         <span class="badge SYNTHETIC">MIXED (EMULATED, SYNTHETIC (D1 unit/overhead verification ONLY; never used for D2/D3 accuracy claims))</span>
       </h2>
       <div class="filters">
-        <button class="btn active" onclick="filterScen('ALL', this)">All (156)</button>
+        <button class="btn active" onclick="filterScen('ALL', this)">All (203)</button>
         <button class="btn" onclick="filterScen('S2', this)">S2 Step (300s)</button>
         <button class="btn" onclick="filterScen('S2b', this)">S2b LTE Walk</button>
         <button class="btn" onclick="filterScen('S1x', this)">S1x Paired</button>
@@ -343,9 +343,41 @@
 <tr><td><code>r7_s6_A3b_seed1_20261213T191242</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A3b</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s6_A1_seed1_20261213T191231</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A1</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s6_A0_seed1_20261213T191219</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S6-NDP</td><td>A0</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed308_20261213T210304</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>308</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9992</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed307_20261213T210148</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>307</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9773</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed306_20261213T205955</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>306</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9889</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed305_20261213T205858</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>305</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9979</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed304_20261213T205801</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>304</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.999</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed303_20261213T205548</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>303</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9959</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed302_20261213T205451</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>302</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9965</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A3b_seed301_20261213T205336</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>301</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9908</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s3lite_A3b_seed1_20261213T191015</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A3b</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9927</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed308_20261213T210245</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>308</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8861</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed307_20261213T210051</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>307</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8909</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed306_20261213T205936</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>306</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8763</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed305_20261213T205839</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>305</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8944</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed304_20261213T205742</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>304</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8876</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed303_20261213T205626</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>303</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8802</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed302_20261213T205529</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>302</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8843</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1s_seed301_20261213T205317</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>301</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8934</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s3lite_A1s_seed1_20261213T190956</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1s</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8602</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed308_20261213T210226</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>308</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.992</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed307_20261213T210110</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>307</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9921</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed306_20261213T210014</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>306</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9921</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed305_20261213T205917</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>305</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9918</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed304_20261213T205723</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>304</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9923</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed303_20261213T205645</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>303</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9912</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed302_20261213T205433</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>302</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9921</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A1_seed301_20261213T205355</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>301</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9931</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s3lite_A1_seed1_20261213T190937</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A1</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.992</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed308_20261213T210207</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>308</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9558</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed307_20261213T210129</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>307</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.8979</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed306_20261213T210032</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>306</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9422</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed305_20261213T205820</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>305</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9521</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed304_20261213T205704</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>304</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9365</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed303_20261213T205607</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>303</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9499</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed302_20261213T205510</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>302</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9541</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>r7_s3lite_A0_seed301_20261213T205414</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>301</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.976</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_s3lite_A0_seed1_20261213T190918</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S3-lite</td><td>A0</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0.9285</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_abl_no_verifier_seed1_20261213T191050</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td>no_verifier</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r7_abl_no_lease_seed1_20261213T191106</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>S1x-ablation</td><td>no_lease</td><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
@@ -356,7 +388,22 @@
 <tr><td><code>r11_overhead44_mpu84_seed1_20261213T192454</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>overhead44_mpu84</td><td>1</td><td>54.452</td><td>18.343</td><td>n/a</td><td>0.2147</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r11_besteffort_rtt20_seed1_20261213T192520</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>besteffort_rtt20</td><td>1</td><td>13.19</td><td>18.792</td><td>n/a</td><td>0.0859</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
 <tr><td><code>r11_baseline_internet_rtt100_seed1_20261213T192418</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>baseline_internet_rtt100</td><td>1</td><td>40.438</td><td>18.84</td><td>n/a</td><td>0.0429</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
-<tr><td><code>r11_ack_filter_seed1_20261213T192507</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>ack_filter</td><td>1</td><td>13.442</td><td>19.47</td><td>n/a</td><td>0.0429</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr></tbody>
+<tr><td><code>r11_ack_filter_seed1_20261213T192507</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>R11-CAKE-Ablation</td><td>ack_filter</td><td>1</td><td>13.442</td><td>19.47</td><td>n/a</td><td>0.0429</td><td>n/a</td><td><span class='badge PENDING'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A3b_seed5_20261213T205232</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3b</td><td>5</td><td>90.39</td><td>19.7</td><td>n/a</td><td>0.0005732301519060234</td><td>n/a</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>cpu_A3b_seed4_20261213T205143</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3b</td><td>4</td><td>75.91</td><td>18.88</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>cpu_A3b_seed3_20261213T205055</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3b</td><td>3</td><td>119.21</td><td>19.44</td><td>n/a</td><td>0.0005732301519060234</td><td>n/a</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>cpu_A3b_seed2_20261213T204933</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3b</td><td>2</td><td>76.97</td><td>19.3</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>cpu_A3b_seed1_20261213T204901</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3b</td><td>1</td><td>123.73</td><td>19.22</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge REVERT'>REVERT</span></td></tr>
+<tr><td><code>cpu_A3_seed5_20261213T205216</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3</td><td>5</td><td>76.39</td><td>19.73</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A3_seed4_20261213T205128</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3</td><td>4</td><td>82.44</td><td>20.11</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A3_seed3_20261213T205039</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3</td><td>3</td><td>131.83</td><td>19.96</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A3_seed2_20261213T204950</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3</td><td>2</td><td>142.66</td><td>20.48</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A3_seed1_20261213T204917</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A3</td><td>1</td><td>103.63</td><td>19.7</td><td>n/a</td><td>0.0</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A1_seed5_20261213T205200</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A1</td><td>5</td><td>23.08</td><td>18.76</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A1_seed4_20261213T205111</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A1</td><td>4</td><td>22.24</td><td>18.74</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A1_seed3_20261213T205022</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A1</td><td>3</td><td>16.59</td><td>18.74</td><td>n/a</td><td>0.0005732301519060234</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A1_seed2_20261213T205006</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A1</td><td>2</td><td>22.4</td><td>18.68</td><td>n/a</td><td>0.0002866150759529562</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr>
+<tr><td><code>cpu_A1_seed1_20261213T204844</code></td><td><span class='badge EMULATED'>EMULATED</span></td><td>CPU-cost</td><td>A1</td><td>1</td><td>35.62</td><td>18.46</td><td>n/a</td><td>0.0011464603038119359</td><td>n/a</td><td><span class='badge ACCEPT'>ACCEPT</span></td></tr></tbody>
         </table>
       </div>
     </section>
@@ -370,8 +417,308 @@
         <li><strong>Pre-registration integrity:</strong> <code>prereg-v1</code> S1x <code>n=10</code> reports honest <code>H2 FAIL (Holm p=0.08398)</code>; <code>prereg-v3</code> S2 <code>n=8</code> reports <code>H1 PASS</code> retaining Seed 208 (97.3 s VM suspend flagged).</li>
       </ul>
       <details style="margin-top: 12px;">
-        <summary>Inspect Captured Emulation Cards (156 runs)</summary>
-        <pre>=== p0_2_smoke ===
+        <summary>Inspect Captured Emulation Cards (203 runs)</summary>
+        <pre>=== cpu_A1_seed1_20261213T204844 ===
+date: 2026-12-13T20:48:44+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 796487277822267607
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 2154887082218727167
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A1_seed2_20261213T205006 ===
+date: 2026-12-13T20:50:06+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 4540400978616919337
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 13158447737229194392
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A1_seed3_20261213T205022 ===
+date: 2026-12-13T20:50:22+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 6962371484691625149
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 10141743626872495170
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A1_seed4_20261213T205111 ===
+date: 2026-12-13T20:51:11+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 3396924470383660485
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1574018797418299057
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A1_seed5_20261213T205200 ===
+date: 2026-12-13T20:52:00+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 9297160098768136524
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 4926612092475360199
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3_seed1_20261213T204917 ===
+date: 2026-12-13T20:49:17+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 15738745714590837292
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 9650695056509659102
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3_seed2_20261213T204950 ===
+date: 2026-12-13T20:49:50+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 16546038680488748068
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 9955343519528646207
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3_seed3_20261213T205039 ===
+date: 2026-12-13T20:50:39+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 6050804879935517796
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 3335999769387983116
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3_seed4_20261213T205128 ===
+date: 2026-12-13T20:51:28+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 11105589579183952270
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 18307058680818227546
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3_seed5_20261213T205216 ===
+date: 2026-12-13T20:52:16+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 5342002500330849047
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 13435335960836889094
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3b_seed1_20261213T204901 ===
+date: 2026-12-13T20:49:01+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 8353426383979689214
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 8151913290606245061
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3b_seed2_20261213T204933 ===
+date: 2026-12-13T20:49:33+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 4844088299382432557
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 11012846945352340179
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3b_seed3_20261213T205055 ===
+date: 2026-12-13T20:50:55+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 650443943732371069
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 10717479394811804313
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3b_seed4_20261213T205143 ===
+date: 2026-12-13T20:51:43+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 3531491294153719018
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 13967823085215625926
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== cpu_A3b_seed5_20261213T205232 ===
+date: 2026-12-13T20:52:32+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 17661114969375572706
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 5144518857103565005
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== p0_2_smoke ===
 date: 2026-12-08T19:12:13+05:30
 label: EMULATED
 exec_mode: unshare-userns
@@ -693,6 +1040,166 @@ qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms
 qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 9860754271281803053
 qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
 
+=== r7_s3lite_A0_seed301_20261213T205414 ===
+date: 2026-12-13T20:54:14+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 5869038187564160442
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 4353095594704344594
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed302_20261213T205510 ===
+date: 2026-12-13T20:55:10+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 969470484807599696
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 11969067097937691426
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed303_20261213T205607 ===
+date: 2026-12-13T20:56:07+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 14137584887496757652
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1985975453592173031
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed304_20261213T205704 ===
+date: 2026-12-13T20:57:04+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 1254009940450634010
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 7450651062144252693
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed305_20261213T205820 ===
+date: 2026-12-13T20:58:20+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 5816822737142892638
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 14946221713040769478
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed306_20261213T210032 ===
+date: 2026-12-13T21:00:32+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 9269658767448670349
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 7634247594081682049
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed307_20261213T210129 ===
+date: 2026-12-13T21:01:29+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 10762691546236731954
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 11464081153636670980
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A0_seed308_20261213T210207 ===
+date: 2026-12-13T21:02:07+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 6131022456974531400
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 2604407333472887878
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
 === r7_s3lite_A1_seed1_20261213T190937 ===
 date: 2026-12-13T19:09:37+05:30
 label: EMULATED
@@ -711,6 +1218,166 @@ qdisc noqueue 0: dev lo root refcnt 2
 qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 6681331951903559796
 qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
 qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 820684531661721420
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed301_20261213T205355 ===
+date: 2026-12-13T20:53:55+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 16729336018212042559
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 3468573376525831192
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed302_20261213T205433 ===
+date: 2026-12-13T20:54:33+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 17467068614801289687
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 17523363309115134091
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed303_20261213T205645 ===
+date: 2026-12-13T20:56:45+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 9021991976021903496
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 5267063835635929814
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed304_20261213T205723 ===
+date: 2026-12-13T20:57:23+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 5364686543805597624
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 7458308658736540768
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed305_20261213T205917 ===
+date: 2026-12-13T20:59:17+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 6037576731620580695
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 16645905284966301792
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed306_20261213T210014 ===
+date: 2026-12-13T21:00:14+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 13471275027958031633
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 2760042943488312725
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed307_20261213T210110 ===
+date: 2026-12-13T21:01:10+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 12066210238132473132
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 16941172827634175010
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1_seed308_20261213T210226 ===
+date: 2026-12-13T21:02:26+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 12063996792979145812
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 2079189667697077267
 qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
 
 === r7_s3lite_A1s_seed1_20261213T190956 ===
@@ -733,6 +1400,166 @@ qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms
 qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1665879212230657855
 qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
 
+=== r7_s3lite_A1s_seed301_20261213T205317 ===
+date: 2026-12-13T20:53:17+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 12834120477439664233
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 2395245392400456369
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed302_20261213T205529 ===
+date: 2026-12-13T20:55:29+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 12545878534409226651
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 15809293788225964600
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed303_20261213T205626 ===
+date: 2026-12-13T20:56:26+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 16318796653155925252
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 6399208751587842770
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed304_20261213T205742 ===
+date: 2026-12-13T20:57:42+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 2138474244065257768
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 5997675645212137256
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed305_20261213T205839 ===
+date: 2026-12-13T20:58:39+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 15204511295191515137
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 8126314162995861583
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed306_20261213T205936 ===
+date: 2026-12-13T20:59:36+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 2626802400430120576
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 9724427065667266132
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed307_20261213T210051 ===
+date: 2026-12-13T21:00:51+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 678039490302892909
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 10459911966900875610
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A1s_seed308_20261213T210245 ===
+date: 2026-12-13T21:02:45+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 13718530144084771465
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 13326633321819902794
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
 === r7_s3lite_A3b_seed1_20261213T191015 ===
 date: 2026-12-13T19:10:15+05:30
 label: EMULATED
@@ -751,6 +1578,166 @@ qdisc noqueue 0: dev lo root refcnt 2
 qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 15112106942423050775
 qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
 qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 611624646068212140
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed301_20261213T205336 ===
+date: 2026-12-13T20:53:36+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 16256234812309738649
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 8335819655722226936
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed302_20261213T205451 ===
+date: 2026-12-13T20:54:51+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 3174276380035213274
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1218241323358913636
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed303_20261213T205548 ===
+date: 2026-12-13T20:55:48+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 11519489149272046530
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 7265702348577630290
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed304_20261213T205801 ===
+date: 2026-12-13T20:58:01+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 5368754178985706830
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 7042976496013963167
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed305_20261213T205858 ===
+date: 2026-12-13T20:58:58+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 7224374188897473867
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1256057183205187836
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed306_20261213T205955 ===
+date: 2026-12-13T20:59:55+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 1503518618152253634
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 5305679420127051491
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed307_20261213T210148 ===
+date: 2026-12-13T21:01:48+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 10887704370582046205
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 1601676635069101693
+qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
+
+=== r7_s3lite_A3b_seed308_20261213T210304 ===
+date: 2026-12-13T21:03:04+05:30
+label: EMULATED
+exec_mode: unshare-userns
+kernel: 6.12.101+deb13-amd64
+iproute2: ip utility, iproute2-6.15.0, libbpf 1.5.0
+loadgen: harp_qos.loadgen (Python kernel TCP sockets; iperf3 absent)
+cpu:  AMD Ryzen 7 6800H with Radeon Graphics
+governor: n/a
+virt: oracle
+git: d6fcd44ff66fedf063f52d0637550bc214c6852c
+DL_MBIT=25 UL_MBIT=10 RTT_MS=20 BUF_MS=250 OFFLOADS=off
+buffer_bytes_dl: 781250 buffer_bytes_ul: 312500
+--- isp bottleneck qdiscs ---
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc netem 1: dev i-rtr root refcnt 3 limit 100000 delay 10ms seed 14226305483554309430
+qdisc tbf 2: dev i-rtr parent 1: rate 25Mbit burst 25000b lat 242ms 
+qdisc netem 1: dev i-srv root refcnt 3 limit 100000 delay 10ms seed 511493487654924679
 qdisc tbf 2: dev i-srv parent 1: rate 10Mbit burst 10000b lat 242ms
 
 === r7_s6_A0_seed1_20261213T191123 ===
