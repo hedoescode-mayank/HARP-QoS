@@ -38,6 +38,15 @@ case "$ARM" in
   A0) scripts/arm_apply.sh A0 >/dev/null ;;
   A1|A2|A3) scripts/arm_apply.sh A1 >/dev/null ;;
   A1s|A2s) scripts/arm_apply.sh A1s >/dev/null ;;
+  A3b)
+    scripts/arm_apply.sh A1 >/dev/null
+    ns "$NS_RTR" nft add table inet harp_marks
+    ns "$NS_RTR" nft 'add chain inet harp_marks forward { type filter hook forward priority -10; }'
+    ns "$NS_RTR" nft add rule inet harp_marks forward udp dport 5501 return
+    ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.11 ct mark set 4 meta mark set 4
+    ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.12 ct mark set 3 meta mark set 3
+    ns "$NS_RTR" nft add rule inet harp_marks forward ip saddr 192.168.10.13 ct mark set 1 meta mark set 1
+    ;;
 esac
 
 ns "$NS_SRV" .venv/bin/python - <<PY >/dev/null 2>&1 &
@@ -50,6 +59,7 @@ with (
     UdpReflectorServer(("10.0.2.3", 5602)),
     UdpReflectorServer(("10.0.2.4", 5603)),
     CanaryEchoServer(("10.0.2.2", 5500)),
+    CanaryEchoServer(("10.0.2.3", 5501)),
     TcpLoadServer("0.0.0.0", 5201),
 ):
     time.sleep($((DUR + 8)))
@@ -93,13 +103,29 @@ elif [ "$ARM" = "A3" ]; then
 fi
 
 ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration 2 --out "$OUT/canary_idle.jsonl" > "$OUT/canary_idle_summary.json"
-ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
+SHADOW_PID=""
+CAN_EXTRA=""
+if [ "$ARM" = "A3b" ]; then
+  IDLE_P50=$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["rtt_p50_ms"] or 20.0)' "$OUT/canary_idle_summary.json")
+  : > "$OUT/in_class.live.jsonl"
+  : > "$OUT/be_shadow.live.jsonl"
+  ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.3 --port 5501 --mode shadow --duration "$DUR" --live-jsonl "$OUT/be_shadow.live.jsonl" --out "$OUT/canary_be_shadow.jsonl" > "$OUT/canary_be_shadow_summary.json" &
+  SHADOW_PID=$!
+  ns "$NS_RTR" env HARP_NETNS_DIR="$HARP_NETNS_DIR" PYTHONPATH=src .venv/bin/python -m harp_qos.controller \
+    --duration "$((DUR + 2))" --out "$OUT/controller_trace.jsonl" --state-dir "$OUT/wd" \
+    --dl-init 23.75 --ul-init 9.5 --reflectors 10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603 \
+    --do-no-harm --in-class-live "$OUT/in_class.live.jsonl" --be-shadow-live "$OUT/be_shadow.live.jsonl" --idle-p50 "$IDLE_P50" &
+  AUX_PID=$!
+  CAN_EXTRA="--live-jsonl $OUT/in_class.live.jsonl"
+fi
+ns harp_h1 env PYTHONPATH=src .venv/bin/python -m harp_qos.canary client --host 10.0.2.2 --port 5500 --duration "$DUR" $CAN_EXTRA --out "$OUT/canary_h1.jsonl" > "$OUT/canary_summary.json" &
 CAN_PID=$!
 ns harp_h3 env PYTHONPATH=src .venv/bin/python -m harp_qos.loadgen client --host 10.0.2.2 --port 5201 --streams 8 --duration "$DUR" --reverse > "$OUT/load_h3.json" &
 LD_PID=$!
 
 wait "$LD_PID" || true
 wait "$CAN_PID" || true
+[ -n "$SHADOW_PID" ] && wait "$SHADOW_PID" || true
 [ -n "$AUX_PID" ] && kill "$AUX_PID" 2>/dev/null || true
 sleep 0.4
 ns "$NS_RTR" tc -s -j qdisc show > "$OUT/tc_stats_end.json"
@@ -109,6 +135,7 @@ cp "$HARP_NETNS_DIR/log"/cake-autorate* "$OUT/" 2>/dev/null || true
 PYTHONPATH=src .venv/bin/python - "$OUT" "$ARM" "$SEED" <<'PY'
 import json, sys
 from pathlib import Path
+from harp_qos.analysis import percentile
 from harp_qos.telemetry import parse_cake_json
 
 out_dir, arm, seed = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
@@ -131,21 +158,47 @@ if arm != "A0":
     backlog = sum(t.backlog_bytes for t in tins)
     pk_delay = max(t.peak_delay_ms for t in tins)
 
+verdict = "ACCEPT"
+revert_s = None
+marks_revoked = False
+guard_reason = ""
+pre_post = {}
+trace_path = out_dir / "controller_trace.jsonl"
+if arm == "A3b" and trace_path.is_file():
+    ticks = [json.loads(ln) for ln in trace_path.read_text().splitlines() if ln.strip()]
+    rev_ticks = [t for t in ticks if t.get("marks_revoked")]
+    if rev_ticks:
+        marks_revoked = True
+        verdict = "REVERT"
+        revert_s = rev_ticks[0]["t"]
+        guard_reason = rev_ticks[0].get("guard_reason", "")
+        can_rows = [json.loads(ln) for ln in (out_dir / "canary_h1.jsonl").read_text().splitlines() if ln.strip()]
+        if can_rows:
+            t0 = can_rows[0]["tx_s"]
+            pre = [r["rtt_ms"] for r in can_rows if r.get("rtt_ms") is not None and (r["tx_s"] - t0) < revert_s]
+            post = [r["rtt_ms"] for r in can_rows if r.get("rtt_ms") is not None and (r["tx_s"] - t0) >= (revert_s + 1.0)]
+            if pre:
+                pre_post["pre_revert_added_p95_ms"] = round(percentile(pre, 0.95) - base, 3)
+                pre_post["pre_revert_added_p99_ms"] = round(percentile(pre, 0.99) - base, 3)
+            if post:
+                pre_post["post_revert_added_p95_ms"] = round(percentile(post, 0.95) - base, 3)
+                pre_post["post_revert_added_p99_ms"] = round(percentile(post, 0.99) - base, 3)
+
 summary = {
     "label": "EMULATED",
     "scenario": "S1x",
     "arm": arm,
     "seed": seed,
-    "latency": {"base_p50_ms": round(base, 3), "added_p50_ms": round(added_p50, 3), "added_p95_ms": round(added_p95, 3), "added_p99_ms": round(added_p99, 3)},
+    "latency": {"base_p50_ms": round(base, 3), "added_p50_ms": round(added_p50, 3), "added_p95_ms": round(added_p95, 3), "added_p99_ms": round(added_p99, 3), **pre_post},
     "jitter": {"p95_ms": round(can["jitter_p95_ms"], 3), "p99_ms": round(can["jitter_p99_ms"], 3)},
     "loss": {"probe_loss_frac": round(can["loss_fraction"], 5), "max_burst": can["max_loss_burst"], "tin_drops": drops, "ecn_marks": ecn},
     "throughput": {"dl_mbps": tcp["mbps"], "shaper_dl_mbps": 23.75 if arm != "A0" else 25.0},
     "queue_depth": {"max_tin_pk_delay_ms": round(pk_delay, 3), "backlog_bytes": backlog},
     "fairness": {"satisfaction_jain": 1.0, "min_host": 1.0, "bulk_share": round(tcp["mbps"] / 23.75, 3)},
     "control_state": {"state": "STEADY" if arm in ("A0", "A1", "A1s") else "ADAPT"},
-    "policy_intent": {"scope": "class" if arm == "A3" else ("static" if arm in ("A1s", "A2s") else "none")},
-    "safety": {"verdict": "ACCEPT", "watchdog": "NORMAL"},
-    "cost": {"tc_update_ms": 5.0 if arm in ("A2", "A2s", "A3") else 0.0},
+    "policy_intent": {"scope": "revoked" if marks_revoked else ("class" if arm in ("A3", "A3b") else ("static" if arm in ("A1s", "A2s") else "none"))},
+    "safety": {"verdict": verdict, "watchdog": "NORMAL", "marks_revoked": marks_revoked, "revert_time_s": revert_s, "guard_reason": guard_reason},
+    "cost": {"tc_update_ms": 5.0 if arm in ("A2", "A2s", "A3", "A3b") else 0.0},
 }
 (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
 print(f"DONE S1x {arm} seed={seed}: added_p99={added_p99:.2f}ms bulk={tcp['mbps']:.2f}Mbps loss={can['loss_fraction']:.4f}")

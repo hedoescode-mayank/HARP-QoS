@@ -42,7 +42,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 
 ## Round 3 (JUDGE_VERDICT_R3) tasks (strict order)
 - [x] R1 Root-cause "marks hurt" (`docs/ROOT_CAUSE_MARKS.md`, exploratory seeds 1–10: confirmed `h3` Bulk `T0` reduces `ifb-wan` drops 3–4× and shifts 76–120 ms FIFO queue into upstream `i-rtr` TBF; `marks-voice-only` does not hurt)
-- [ ] R2 Do-no-harm policy (dual-canary in-class + BE shadow, verifier ceiling `p95<=30ms`, arm `A3b`)
+- [x] R2 Do-no-harm policy (dual-canary in-class + BE shadow, verifier ceiling `p95<=30ms`, arm `A3b`) (`verifier.DoNoHarmGuard`, `canary.py --mode shadow --live-jsonl`, `enforcer.revoke_marks`, `controller.py`; 46 unit tests + live `s1x_A3b_seed1_20261213T060533`: reverts at `t=4.105s`, post-revert `added_p95=23.70ms <= 30ms`)
 - [ ] R3 Finish `prereg-v1` (seeds 107–110 -> `n=10`, Holm `p<0.05` rule, exploratory `A3 vs A1`/`A2`)
 - [ ] R4 S2 rigour (`prereg-v2`, seeds 201–210, same day, 300s with >=90s recovery, goodput >=90% A2)
 - [ ] R5 Variable-link S2b (LTE/5G random walk 20–100 Mbps, `A1/A2/A3b`, `prereg-v2`)
@@ -54,6 +54,7 @@ Legend: [x] done+evidenced  [~] partial  [ ] todo  [!] blocked. Detailed steps/a
 - [ ] R11 (SHOULD) CAKE `rtt`/overhead ablations
 
 ## Session log (newest first; one line each: date | task | evidence path | next)
+- 2026-12-13 | R2 (EMULATED): Implement `DoNoHarmGuard` (`p95_ceiling=30ms`, `BE shadow margin=15ms`, `>=3s`), live dual-canary streaming & `enforcer.revoke_marks` (flushes `nft` + clears sticky `ct mark`), arm `A3b`; live seed 1 reverts known-bad `A1s` marks at `t=4.105s` (`pre_revert p95=73.0ms -> post_revert p95=23.7ms`, bulk `18.68M` uninterrupted) | src/harp_qos/verifier.py, src/harp_qos/controller.py, results/raw/s1x_A3b_seed1_20261213T060533 | R3 finish prereg-v1 seeds 107..110 (n=10)
 - 2026-12-13 | R1 (EMULATED, EXPLORATORY): Isolate why `A1s`/`A3` marks hurt — 8 ablations + 4 live ISP/CAKE backlog probes prove `T0 Bulk` reduces `ifb-wan` TCP drops 3–4× and induces 76–120 ms FIFO queue on upstream `i-rtr` TBF; Voice mark alone stays 15–32 ms | docs/ROOT_CAUSE_MARKS.md, results/raw/r1_backlog_probe_20261213T053443 | R2 do-no-harm dual-canary + A3b
 - 2026-12-13 | R3-Init: Save `docs/JUDGE_VERDICT_R3.md`; re-verify P0-1 sudo (`hunter not in sudoers`) & tc-eBPF once (`unprivileged_bpf_disabled=2`, no clang/bpftool); add `.ruff_cache/` to `.gitignore` | docs/JUDGE_VERDICT_R3.md, docs/KNOWN_ISSUES.md | R1 root-cause "marks hurt"
 - 2026-12-12 | P7-1 / P7-2 / P8-1 / P8-2 (EMULATED): Pre-register `prereg-v1`, run 36 paired S1x test runs (`101..106` x 6 arms), compute Wilcoxon/Holm/bootstrap CIs (`H2 PASS -34.9% p=0.03125`, `H4 PASS`), render HTML dashboard (39 runs), verify `judge_demo.sh` | results/summary/p7_statistical_report.md, results/summary/dashboard.html, results/summary/preregistration.txt | Final report to user (SHOULD items P9-1..P9-5 optional next)

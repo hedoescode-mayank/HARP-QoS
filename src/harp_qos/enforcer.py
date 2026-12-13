@@ -201,6 +201,23 @@ class TransactionalEnforcer:
             return ApplyResult(False, False, False, dur, out.stderr.strip())
         return ApplyResult(True, False, False, dur)
 
+    def revoke_marks(self, table: str = "harp_marks", chain: str = "forward") -> ApplyResult:
+        """Flush nft policy marks and reset conntrack/meta marks to 0 (Best Effort)."""
+        if not re.fullmatch(r"[A-Za-z0-9_]{1,32}", table) or not re.fullmatch(r"[A-Za-z0-9_]{1,32}", chain):
+            raise ValueError(f"invalid nft table/chain identifier: {table!r}/{chain!r}")
+        t0 = time.monotonic()
+        cmds = (
+            f"ip netns exec {self.netns} nft flush chain inet {table} {chain}",
+            f"ip netns exec {self.netns} nft add rule inet {table} {chain} ct mark set 0 meta mark set 0",
+        )
+        for cmd in cmds:
+            out = self._exec(cmd)
+            if out.returncode != 0:
+                dur = (time.monotonic() - t0) * 1000.0
+                LOG.error("revoke_marks failed (%s): %s", cmd, out.stderr.strip())
+                return ApplyResult(False, False, False, dur, out.stderr.strip() or f"exit {out.returncode}")
+        return ApplyResult(True, False, False, (time.monotonic() - t0) * 1000.0)
+
 
 def apply_plan(
     netns: str,

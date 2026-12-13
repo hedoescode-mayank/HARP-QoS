@@ -8,6 +8,8 @@ import enum
 from collections import deque
 from dataclasses import dataclass
 
+from .analysis import percentile
+
 
 class Verdict(str, enum.Enum):
     PENDING = "PENDING"
@@ -25,6 +27,34 @@ class Obs:
     flow_delta: int = 0
     bulk_share: float = 1.0      # fraction of R* going to backlogged bulk
     rate_bound_ok: bool = True
+    in_class_added_p95_ms: float | None = None
+    in_class_p99_ms: float | None = None
+    be_shadow_p99_ms: float | None = None
+
+
+def check_slo_guardrails(
+    o: Obs,
+    p95_ceiling_ms: float = 30.0,
+    shadow_margin_ms: float = 15.0,
+) -> tuple[bool, str]:
+    """Evaluate boolean SLO, spec added-p95 ceiling, and relative BE shadow rule."""
+    if not o.slo_ok:
+        return False, "SLO breached"
+    if o.in_class_added_p95_ms is not None and o.in_class_added_p95_ms > p95_ceiling_ms:
+        return (
+            False,
+            f"added_p95 {o.in_class_added_p95_ms:.1f}ms > {p95_ceiling_ms:.1f}ms ceiling",
+        )
+    if (
+        o.in_class_p99_ms is not None
+        and o.be_shadow_p99_ms is not None
+        and (o.in_class_p99_ms - o.be_shadow_p99_ms) > shadow_margin_ms
+    ):
+        return (
+            False,
+            f"in_class_p99 {o.in_class_p99_ms:.1f}ms > BE_shadow_p99 {o.be_shadow_p99_ms:.1f}ms + {shadow_margin_ms:.1f}ms",
+        )
+    return True, "ok"
 
 
 @dataclass(frozen=True)
@@ -37,11 +67,12 @@ class Decision:
 class Verifier:
     def __init__(self, window_s=5.0, ignore_s=1.0, breach_s=3.0, bulk_floor=0.05,
                  bulk_floor_s=1.0, load_frac=0.30, flow_delta=2, max_reverts=2,
-                 revert_window_s=600.0, hold_s=30.0):
+                 revert_window_s=600.0, hold_s=30.0, p95_ceiling_ms=30.0, shadow_margin_ms=15.0):
         self.window_s, self.ignore_s, self.breach_s = window_s, ignore_s, breach_s
         self.bulk_floor, self.bulk_floor_s = bulk_floor, bulk_floor_s
         self.load_frac, self.flow_delta = load_frac, flow_delta
         self.max_reverts, self.revert_window_s, self.hold_s = max_reverts, revert_window_s, hold_s
+        self.p95_ceiling_ms, self.shadow_margin_ms = p95_ceiling_ms, shadow_margin_ms
         self.reverts: deque = deque()
         self.held_until: dict[str, float] = {}
         self.frozen = False
@@ -75,12 +106,15 @@ class Verifier:
         if o.t - self.t0 < self.ignore_s:
             return Decision(Verdict.PENDING, "settling (first second ignored)")
         # SLO breach must be sustained for breach_s
-        if o.slo_ok:
+        slo_ok, breach_reason = check_slo_guardrails(
+            o, p95_ceiling_ms=self.p95_ceiling_ms, shadow_margin_ms=self.shadow_margin_ms
+        )
+        if slo_ok:
             self.breach_since = None
         else:
             self.breach_since = self.breach_since if self.breach_since is not None else o.t
             if o.t - self.breach_since >= self.breach_s:
-                return self._revert(o.t, f"SLO breached >= {self.breach_s}s")
+                return self._revert(o.t, f"{breach_reason} >= {self.breach_s}s")
         # bulk floor: sustained below floor
         if o.bulk_share < self.bulk_floor:
             self.bulk_since = self.bulk_since if self.bulk_since is not None else o.t
@@ -156,3 +190,96 @@ class WatchdogLogic:
             self.confirm_deadline = None
             actions.append("restore_snapshot")
         return actions
+
+
+class DoNoHarmGuard:
+    """Continuous dual-canary guard (in-class vs BE shadow + <=30 ms added p95 ceiling).
+
+    Revokes active marks if either in-class added p95 exceeds `p95_ceiling_ms` OR
+    in-class p99 exceeds BE shadow p99 by more than `shadow_margin_ms` continuously
+    for at least `breach_s` seconds after an initial `ignore_s` settle period.
+    """
+
+    def __init__(
+        self,
+        idle_p50_ms: float = 20.0,
+        window_s: float = 5.0,
+        ignore_s: float = 1.0,
+        breach_s: float = 3.0,
+        p95_ceiling_ms: float = 30.0,
+        shadow_margin_ms: float = 15.0,
+        min_samples: int = 8,
+    ):
+        self.idle_p50_ms = idle_p50_ms
+        self.window_s = window_s
+        self.ignore_s = ignore_s
+        self.breach_s = breach_s
+        self.p95_ceiling_ms = p95_ceiling_ms
+        self.shadow_margin_ms = shadow_margin_ms
+        self.min_samples = min_samples
+        self._t0: float | None = None
+        self._in_samples: deque[tuple[float, float]] = deque()
+        self._be_samples: deque[tuple[float, float]] = deque()
+        self._breach_since: float | None = None
+        self.revoked: bool = False
+        self.revoke_reason: str = ""
+        self.revoked_at: float | None = None
+
+    def add_in_class_sample(self, t: float, rtt_ms: float | None) -> None:
+        """Record an in-class canary RTT observation at time `t`."""
+        if rtt_ms is not None:
+            self._in_samples.append((t, rtt_ms))
+
+    def add_be_shadow_sample(self, t: float, rtt_ms: float | None) -> None:
+        """Record a Best-Effort shadow canary RTT observation at time `t`."""
+        if rtt_ms is not None:
+            self._be_samples.append((t, rtt_ms))
+
+    def _prune(self, buf: deque[tuple[float, float]], cutoff: float) -> list[float]:
+        while buf and buf[0][0] < cutoff:
+            buf.popleft()
+        return [r for _, r in buf]
+
+    def evaluate(self, t: float) -> Decision:
+        """Evaluate current dual-canary windows at time `t` and decide whether to revoke marks."""
+        if self._t0 is None:
+            self._t0 = t
+        if self.revoked:
+            return Decision(Verdict.REVERT, self.revoke_reason or "marks already revoked")
+        cutoff = t - self.window_s
+        in_rtts = self._prune(self._in_samples, cutoff)
+        be_rtts = self._prune(self._be_samples, cutoff)
+        if t - self._t0 < self.ignore_s:
+            return Decision(Verdict.PENDING, "settling (first second ignored)")
+        if len(in_rtts) < self.min_samples:
+            return Decision(Verdict.PENDING, f"warming in-class canary ({len(in_rtts)}/{self.min_samples})")
+
+        in_p95 = percentile(in_rtts, 0.95)
+        in_p99 = percentile(in_rtts, 0.99)
+        added_p95 = in_p95 - self.idle_p50_ms
+        be_p99 = percentile(be_rtts, 0.99) if len(be_rtts) >= self.min_samples else None
+
+        ok, reason = check_slo_guardrails(
+            Obs(
+                t=t,
+                slo_ok=True,
+                in_class_added_p95_ms=added_p95,
+                in_class_p99_ms=in_p99,
+                be_shadow_p99_ms=be_p99,
+            ),
+            p95_ceiling_ms=self.p95_ceiling_ms,
+            shadow_margin_ms=self.shadow_margin_ms,
+        )
+        if ok:
+            self._breach_since = None
+            return Decision(Verdict.ACCEPT, "dual canary within SLO ceiling & BE margin")
+
+        if self._breach_since is None:
+            self._breach_since = t
+        if t - self._breach_since >= self.breach_s:
+            self.revoked = True
+            self.revoke_reason = f"{reason} >= {self.breach_s:.1f}s"
+            self.revoked_at = t
+            return Decision(Verdict.REVERT, self.revoke_reason)
+        held_s = t - self._breach_since
+        return Decision(Verdict.PENDING, f"breach holding ({held_s:.1f}s/{self.breach_s:.1f}s): {reason}")

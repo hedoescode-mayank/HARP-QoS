@@ -17,6 +17,7 @@ from .enforcer import CommandRunner, SubprocessRunner, TransactionalEnforcer
 from .lease import LeaseManager
 from .probes import MultiReflectorProber, ReflectorTarget
 from .telemetry import TelemetryCollector, parse_cake_json
+from .verifier import DoNoHarmGuard, Verdict
 from .watchdog_proc import WatchdogFiles, write_heartbeat
 
 LOG = logging.getLogger(__name__)
@@ -35,6 +36,13 @@ class ControllerConfig:
     dl_max_mbps: float = 200.0
     tick_s: float = 0.1
     state_dir: Path = Path("/tmp/harp_ctrl")
+    do_no_harm: bool = False
+    in_class_live: Path | None = None
+    be_shadow_live: Path | None = None
+    idle_p50_ms: float = 20.0
+    p95_ceiling_ms: float = 30.0
+    shadow_margin_ms: float = 15.0
+    mark_table: str = "harp_marks"
 
 
 @dataclass(frozen=True)
@@ -45,6 +53,7 @@ class ClosedLoopStep:
     dl_tx_bytes: int
     ul_tx_bytes: int
     dt_s: float
+    mono_t: float | None = None
 
 
 @dataclass(frozen=True)
@@ -61,6 +70,34 @@ class TickRecord:
     validity: str
     tc_update_ms: float
     active_leases: int
+    marks_revoked: bool = False
+    guard_verdict: str = "NONE"
+    guard_reason: str = ""
+
+
+class _JsonlTail:
+    """Incrementally read appended JSON objects from a live JSONL file."""
+
+    def __init__(self, path: Path | None):
+        self.path = path
+        self.offset = 0
+
+    def read_new(self) -> list[dict[str, Any]]:
+        if self.path is None or not self.path.is_file():
+            return []
+        rows: list[dict[str, Any]] = []
+        with self.path.open("r", encoding="utf-8") as f:
+            f.seek(self.offset)
+            for line in f:
+                s = line.strip()
+                if not s:
+                    continue
+                try:
+                    rows.append(json.loads(s))
+                except json.JSONDecodeError:
+                    break
+            self.offset = f.tell()
+        return rows
 
 
 class HarpController:
@@ -107,6 +144,20 @@ class HarpController:
         self._last_applied_ul = cfg.ul_init_mbps
         self._last_hb = -1e9
         self._applied_lease_marks: dict[str, int] = {}
+        self.guard: DoNoHarmGuard | None = (
+            DoNoHarmGuard(
+                idle_p50_ms=cfg.idle_p50_ms,
+                p95_ceiling_ms=cfg.p95_ceiling_ms,
+                shadow_margin_ms=cfg.shadow_margin_ms,
+            )
+            if cfg.do_no_harm
+            else None
+        )
+        self._in_tail = _JsonlTail(cfg.in_class_live)
+        self._be_tail = _JsonlTail(cfg.be_shadow_live)
+        self.marks_revoked = False
+        self.guard_verdict = "NONE"
+        self.guard_reason = ""
 
     def step(self, obs: ClosedLoopStep) -> TickRecord:
         if self._prev_dl_rx is None:
@@ -158,6 +209,25 @@ class HarpController:
             write_heartbeat(self.wd_files.heartbeat, pid=os.getpid())
             self._last_hb = obs.t
 
+        if self.guard is not None:
+            for row in self._in_tail.read_new():
+                if "tx_s" in row:
+                    self.guard.add_in_class_sample(float(row["tx_s"]), row.get("rtt_ms"))
+            for row in self._be_tail.read_new():
+                if "tx_s" in row:
+                    self.guard.add_be_shadow_sample(float(row["tx_s"]), row.get("rtt_ms"))
+            eval_t = obs.mono_t if obs.mono_t is not None else obs.t
+            dec = self.guard.evaluate(eval_t)
+            self.guard_verdict = dec.verdict.value
+            self.guard_reason = dec.reason
+            if dec.verdict == Verdict.REVERT and not self.marks_revoked:
+                rev = self.enforcer.revoke_marks(table=self.cfg.mark_table)
+                if rev.ok:
+                    self.marks_revoked = True
+                    LOG.warning("Do-no-harm REVERT executed at t=%.2fs: %s", obs.t, dec.reason)
+                else:
+                    LOG.error("Do-no-harm REVERT failed at t=%.2fs: %s", obs.t, rev.error)
+
         active = self.lease_manager.active()
         return TickRecord(
             t=round(obs.t, 3),
@@ -172,6 +242,9 @@ class HarpController:
             validity=valid_str,
             tc_update_ms=round(tc_ms, 3),
             active_leases=len(active),
+            marks_revoked=self.marks_revoked,
+            guard_verdict=self.guard_verdict,
+            guard_reason=self.guard_reason,
         )
 
 
@@ -255,6 +328,7 @@ def run_live(
                     dl_tx_bytes=ifb_sent,
                     ul_tx_bytes=wan_tx,
                     dt_s=dt,
+                    mono_t=time.monotonic(),
                 )
             )
             f.write(json.dumps(asdict(rec)) + "\n")
@@ -269,6 +343,12 @@ def main(argv=None) -> int:
     ap.add_argument("--dl-init", type=float, default=95.0)
     ap.add_argument("--ul-init", type=float, default=19.0)
     ap.add_argument("--reflectors", default="10.0.2.2:5601,10.0.2.3:5602,10.0.2.4:5603")
+    ap.add_argument("--do-no-harm", action="store_true")
+    ap.add_argument("--in-class-live")
+    ap.add_argument("--be-shadow-live")
+    ap.add_argument("--idle-p50", type=float, default=20.0)
+    ap.add_argument("--p95-ceiling", type=float, default=30.0)
+    ap.add_argument("--shadow-margin", type=float, default=15.0)
     args = ap.parse_args(argv)
     targets = []
     for i, item in enumerate(args.reflectors.split(",")):
@@ -278,6 +358,12 @@ def main(argv=None) -> int:
         dl_init_mbps=args.dl_init,
         ul_init_mbps=args.ul_init,
         state_dir=Path(args.state_dir),
+        do_no_harm=args.do_no_harm,
+        in_class_live=Path(args.in_class_live) if args.in_class_live else None,
+        be_shadow_live=Path(args.be_shadow_live) if args.be_shadow_live else None,
+        idle_p50_ms=args.idle_p50,
+        p95_ceiling_ms=args.p95_ceiling,
+        shadow_margin_ms=args.shadow_margin,
     )
     run_live(args.duration, Path(args.out), targets, cfg)
     return 0

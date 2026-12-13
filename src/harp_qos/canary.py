@@ -168,6 +168,7 @@ def summarize_samples(samples: Sequence[tuple[int, str, float | None]]) -> Canar
 def run_canary(
     cfg: CanaryConfig,
     output_jsonl: str | Path | None = None,
+    live_jsonl: str | Path | None = None,
 ) -> CanarySummary:
     """Run the scheduled UDP canary against target_host:target_port and return summary."""
     events = _build_schedule(cfg)
@@ -178,8 +179,15 @@ def run_canary(
     sock.setblocking(False)
 
     sent_meta: list[tuple[int, str, float]] = []
+    sent_tx: dict[int, float] = {}
     rtts: dict[int, float] = {}
     t0 = time.monotonic()
+
+    live_f = None
+    if live_jsonl:
+        lp = Path(live_jsonl)
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        live_f = lp.open("w", encoding="utf-8")
 
     try:
         for seq, (offset_s, kind, pkt_bytes) in enumerate(events):
@@ -188,20 +196,23 @@ def run_canary(
                 now = time.monotonic()
                 if now >= target_t:
                     break
-                _drain_replies(sock, rtts)
+                _drain_replies(sock, rtts, sent_tx=sent_tx, live_f=live_f)
                 time.sleep(min(0.005, max(0.0, target_t - now)))
             tx_t = time.monotonic()
             hdr = _HDR.pack(_KIND_CODE[kind], seq, tx_t)
             payload = hdr + b"\x00" * max(0, pkt_bytes - _HDR.size)
             sock.sendto(payload, (cfg.target_host, cfg.target_port))
             sent_meta.append((seq, kind, tx_t))
-            _drain_replies(sock, rtts)
+            sent_tx[seq] = tx_t
+            _drain_replies(sock, rtts, sent_tx=sent_tx, live_f=live_f)
 
         deadline = time.monotonic() + cfg.timeout_s
         while time.monotonic() < deadline and len(rtts) < len(sent_meta):
-            _drain_replies(sock, rtts)
+            _drain_replies(sock, rtts, sent_tx=sent_tx, live_f=live_f)
             time.sleep(0.002)
     finally:
+        if live_f is not None:
+            live_f.close()
         sock.close()
 
     rows = [(seq, kind, rtts.get(seq)) for seq, kind, _ in sent_meta]
@@ -214,7 +225,12 @@ def run_canary(
     return summarize_samples(rows)
 
 
-def _drain_replies(sock: socket.socket, rtts: dict[int, float]) -> None:
+def _drain_replies(
+    sock: socket.socket,
+    rtts: dict[int, float],
+    sent_tx: dict[int, float] | None = None,
+    live_f=None,
+) -> None:
     while True:
         try:
             data, _ = sock.recvfrom(4096)
@@ -223,8 +239,20 @@ def _drain_replies(sock: socket.socket, rtts: dict[int, float]) -> None:
         except OSError:
             break
         if len(data) >= _HDR.size:
-            _kind, seq, tx_t = _HDR.unpack_from(data)
-            rtts.setdefault(seq, (time.monotonic() - tx_t) * 1000.0)
+            kind_code, seq, tx_t = _HDR.unpack_from(data)
+            if seq not in rtts:
+                rtt = (time.monotonic() - tx_t) * 1000.0
+                rtts[seq] = rtt
+                if live_f is not None:
+                    live_f.write(
+                        json.dumps({
+                            "seq": seq,
+                            "kind": _CODE_KIND.get(kind_code, "audio"),
+                            "tx_s": sent_tx.get(seq, tx_t) if sent_tx else tx_t,
+                            "rtt_ms": rtt,
+                        }) + "\n"
+                    )
+                    live_f.flush()
 
 
 def main(argv=None) -> int:
@@ -238,9 +266,10 @@ def main(argv=None) -> int:
     cli.add_argument("--host", required=True)
     cli.add_argument("--port", type=int, default=5500)
     cli.add_argument("--duration", type=float, default=10.0)
-    cli.add_argument("--mode", choices=("call", "gamer"), default="call")
+    cli.add_argument("--mode", choices=("call", "gamer", "shadow"), default="call")
     cli.add_argument("--fwmark", type=int)
     cli.add_argument("--out", help="Output JSONL path")
+    cli.add_argument("--live-jsonl", help="Incremental flushed JSONL stream for closed-loop guardrails")
 
     args = ap.parse_args(argv)
     if args.cmd == "server":
@@ -261,6 +290,17 @@ def main(argv=None) -> int:
             gamer_bytes=120,
             fwmark=args.fwmark,
         )
+    elif args.mode == "shadow":
+        cfg = CanaryConfig(
+            target_host=args.host,
+            target_port=args.port,
+            duration_s=args.duration,
+            audio_pps=20.0,
+            audio_bytes=160,
+            video_fps=0.0,
+            video_frame_bytes=0,
+            fwmark=args.fwmark,
+        )
     else:
         cfg = CanaryConfig(
             target_host=args.host,
@@ -268,7 +308,7 @@ def main(argv=None) -> int:
             duration_s=args.duration,
             fwmark=args.fwmark,
         )
-    summary = run_canary(cfg, output_jsonl=args.out)
+    summary = run_canary(cfg, output_jsonl=args.out, live_jsonl=args.live_jsonl)
     print(json.dumps(asdict(summary)))
     return 0
 

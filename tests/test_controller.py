@@ -1,6 +1,7 @@
 """Unit tests for closed-loop HARP controller wiring (P3-3, P5-2, P6-1)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from harp_qos.capacity import CapacityController, Params
@@ -83,3 +84,45 @@ def test_controller_step_updates_shaper_on_bloat_and_writes_heartbeat(tmp_path: 
     assert ul_ctl.rate == 19.0  # UL must NOT cut rate due to DL bloat when UL load is only 2.5/19!
     assert any("tc qdisc change dev ifb-wan" in c for c in runner.cmds)
     assert (tmp_path / "heartbeat.json").exists()
+
+
+def test_controller_do_no_harm_revokes_marks_from_live_jsonl(tmp_path: Path):
+    runner = _DummyRunner()
+    in_live = tmp_path / "in.live.jsonl"
+    be_live = tmp_path / "be.live.jsonl"
+    in_live.write_text("", encoding="utf-8")
+    be_live.write_text("", encoding="utf-8")
+    cfg = ControllerConfig(
+        netns="harp_rtr",
+        ul_init_mbps=9.5,
+        dl_init_mbps=23.75,
+        state_dir=tmp_path,
+        do_no_harm=True,
+        in_class_live=in_live,
+        be_shadow_live=be_live,
+        idle_p50_ms=25.0,
+        p95_ceiling_ms=30.0,
+        shadow_margin_ms=15.0,
+    )
+    ctrl = HarpController(
+        cfg=cfg,
+        lease_manager=LeaseManager(FakeClock(), devices={"h1": "alice"}),
+        prober=_StaticProber(20.0),
+        runner=runner,
+    )
+    recs = []
+    with in_live.open("a", encoding="utf-8") as fin, be_live.open("a", encoding="utf-8") as fbe:
+        for i in range(60):
+            t = i * 0.1
+            for k in range(3):
+                fin.write(json.dumps({"seq": i * 3 + k, "tx_s": t, "rtt_ms": 95.0}) + "\n")
+                fbe.write(json.dumps({"seq": i * 3 + k, "tx_s": t, "rtt_ms": 90.0}) + "\n")
+            fin.flush()
+            fbe.flush()
+            recs.append(
+                ctrl.step(ClosedLoopStep(t=t, rtt_ms=20.0, dl_rx_bytes=i * 1000, dl_tx_bytes=i * 1000, ul_tx_bytes=i * 500, dt_s=0.1))
+            )
+    assert ctrl.marks_revoked is True
+    assert any(r.guard_verdict == "REVERT" and r.marks_revoked for r in recs)
+    assert any("nft flush chain inet harp_marks forward" in c for c in runner.cmds)
+    assert any("nft add rule inet harp_marks forward ct mark set 0 meta mark set 0" in c for c in runner.cmds)

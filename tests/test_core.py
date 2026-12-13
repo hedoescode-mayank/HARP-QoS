@@ -4,7 +4,7 @@ from harp_qos import analysis, synthetic, tcplan
 from harp_qos.capacity import CapacityController, Params, Sample, State
 from harp_qos.classifier import Flow, classify
 from harp_qos.lease import AuthError, ConflictError, FakeClock, LeaseManager
-from harp_qos.verifier import Obs, Verdict, Verifier, WatchdogLogic
+from harp_qos.verifier import DoNoHarmGuard, Obs, Verdict, Verifier, WatchdogLogic
 
 
 # ---------------- capacity (SYNTHETIC model: logic checks only, not network evidence) -------------
@@ -129,6 +129,51 @@ def test_freeze_after_repeated_reverts_f4():
 def test_bulk_floor_breach_reverts():
     v = Verifier(); v.begin(0.0)
     assert run(v, 0.0, 6, slo_ok=True, bulk_share=0.01).verdict == Verdict.REVERT
+
+
+def test_verifier_spec_p95_ceiling_and_shadow_rule():
+    v = Verifier()  # spec defaults: p95_ceiling_ms=30.0, shadow_margin_ms=15.0
+    v.begin(0.0)
+    assert run(v, 0.0, 6, slo_ok=True, in_class_added_p95_ms=45.0).verdict == Verdict.REVERT
+
+    v2 = Verifier()
+    v2.begin(0.0)
+    # Within 30ms added p95, but in-class p99 exceeds BE shadow p99 by 20ms (> 15ms margin)
+    d = run(v2, 0.0, 6, slo_ok=True, in_class_added_p95_ms=20.0, in_class_p99_ms=55.0, be_shadow_p99_ms=35.0)
+    assert d.verdict == Verdict.REVERT
+
+
+def test_do_no_harm_guard_dual_canary_blip_vs_sustained():
+    g = DoNoHarmGuard(idle_p50_ms=20.0, window_s=5.0, breach_s=3.0, p95_ceiling_ms=30.0, shadow_margin_ms=15.0)
+    # Settle first second + build clean 5s baseline window
+    for i in range(50):
+        t = i * 0.1
+        g.add_in_class_sample(t, 25.0)
+        g.add_be_shadow_sample(t, 28.0)
+        assert g.evaluate(t).verdict in (Verdict.PENDING, Verdict.ACCEPT)
+
+    # Brief 0.2 s spike (> 30ms ceiling) < 5% of 5s window must NOT revoke
+    for i in range(50, 52):
+        t = i * 0.1
+        g.add_in_class_sample(t, 75.0)
+        g.add_be_shadow_sample(t, 75.0)
+        assert g.evaluate(t).verdict != Verdict.REVERT
+    for i in range(52, 90):
+        t = i * 0.1
+        g.add_in_class_sample(t, 24.0)
+        g.add_be_shadow_sample(t, 26.0)
+        assert g.evaluate(t).verdict != Verdict.REVERT
+
+    # Sustained >=3.0 s degradation relative to BE shadow triggers REVERT
+    rev = None
+    for i in range(90, 150):
+        t = i * 0.1
+        g.add_in_class_sample(t, 48.0)
+        g.add_be_shadow_sample(t, 25.0)
+        rev = g.evaluate(t)
+        if rev.verdict == Verdict.REVERT:
+            break
+    assert rev is not None and rev.verdict == Verdict.REVERT and g.revoked
 
 
 def test_watchdog_failsafe_and_commit_confirm():
