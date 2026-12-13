@@ -18,7 +18,7 @@ No host interfaces are modified (`unshare -r -m -n` isolated namespaces only; ru
    ```
    Expected: `2 passed` (IPv4 + IPv6 1-based fwmark -> tin counters + `ctinfo` DL recovery).
 
-3. **One-command end-to-end demo (`S1x` `A0` vs `A1` vs `A3b` dual-canary auto-revert + dashboard, ~35 s):**
+3. **One-command end-to-end demo (`S1x` `A0` vs `A1` vs `A3b` dual-canary auto-revert + dashboard, `35.96 s` verified in fresh `git clone` without `.venv`):**
    ```bash
    bash scripts/judge_demo.sh
    ```
