@@ -10,4 +10,4 @@ Operating point: INTERACTIVE_REALTIME precision >=95% on validation (wrong boost
 Report coverage, risk-coverage, macro-F1, per-class P/R, confusion matrix, ECE, accuracy vs N (20/50/100 packets),
 time-to-decision, QoE while UNKNOWN. Harm test: inject 10% bulk->interactive into S1x.
 ML gate (H5): macro-F1 >= +5 pts over best deterministic, CI excludes 0, ECE <=0.05, extra CPU <=+1 pt, else deterministic ships.
-eBPF learning path for the human: docs/HUMAN_GUIDE.md section "eBPF in plain words". bpf/ holds the program later.
+eBPF plan and blocker status: see docs/CLASSIFIER_EBPF.md (tc-eBPF map attach stays PLANNED).

@@ -3,34 +3,26 @@
 Contracts:
 - Reads ONLY files present under `results_dir` (`raw/` and `summary/`).
 - Never fabricates, extrapolates, or displays data not read from disk.
-- Every table and panel displays its provenance label (EMULATED / PHYSICAL DEVICE, EMULATED ISP / SYNTHETIC / PENDING).
+- Every table and panel displays its provenance label
+  (EMULATED / PHYSICAL DEVICE, EMULATED ISP / SYNTHETIC / PENDING).
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from string import Template
 from typing import Any
 
-_DEFAULT_TEMPLATE = Path(__file__).resolve().parents[2] / "templates" / "dashboard.html"
+from .report_extractors import aggregate_ten_panels, build_extras
 
-_PANELS = (
-    ("Latency", "latency", "Baseline/loaded/added RTT p50/p95/p99 per class"),
-    ("Jitter", "jitter", "Consecutive-RTT difference p95/p99 per class"),
-    ("Loss", "loss", "Probe/canary loss, max burst, CAKE per-tin drops and ECN marks"),
-    ("Throughput", "throughput", "Per-direction/device/class goodput vs shaper rate"),
-    ("Queue Depth", "queue_depth", "CAKE per-tin backlog bytes and pk/av/sp delay"),
-    ("Fairness", "fairness", "Satisfaction-Jain, min/max host satisfaction, bulk share during lease"),
-    ("Control State", "control_state", "CALIBRATING/STEADY/ADAPT/DEGRADED/RECOVERY, changes/min"),
-    ("Policy / Intent", "policy_intent", "Active lease, tin, threshold, classifier confidence, UNKNOWN rate"),
-    ("Safety", "safety", "Verifier verdict, revert count, watchdog state, B_safe"),
-    ("Cost", "cost", "Controller/CAKE CPU delta, memory, tc update duration"),
-)
+_DEFAULT_TEMPLATE = Path(__file__).resolve().parents[2] / "templates" / "dashboard.html"
+_ASSETS_DIR = _DEFAULT_TEMPLATE.parent / "assets"
 
 _DEFAULT_HYPOTHESES = (
     ("H1", "PENDING", "Awaiting measured S2 runs vs cake-autorate v3.2.1"),
@@ -49,6 +41,7 @@ class ReportData:
     runs: list[dict[str, Any]]
     hypotheses: list[dict[str, str]]
     emulation_cards: list[str]
+    extras: dict[str, Any] = field(default_factory=dict)
 
 
 def _badge_class(label: str) -> str:
@@ -60,7 +53,7 @@ def _badge_class(label: str) -> str:
 
 
 def build_report_data(results_dir: str | Path) -> ReportData:
-    """Load run summaries, hypothesis summaries, and emulation cards strictly from `results_dir`."""
+    """Load run summaries, hypotheses, cards, and raw traces strictly from `results_dir`."""
     root = Path(results_dir)
     raw_dir = root / "raw"
     summary_dir = root / "summary"
@@ -71,7 +64,9 @@ def build_report_data(results_dir: str | Path) -> ReportData:
         for run_path in sorted(p for p in raw_dir.iterdir() if p.is_dir()):
             card_file = run_path / "emulation_card.txt"
             if card_file.is_file():
-                cards.append(f"=== {run_path.name} ===\n{card_file.read_text(encoding='utf-8').strip()}")
+                cards.append(
+                    f"=== {run_path.name} ===\n{card_file.read_text(encoding='utf-8').strip()}"
+                )
             sum_file = run_path / "summary.json"
             if sum_file.is_file():
                 rec = json.loads(sum_file.read_text(encoding="utf-8"))
@@ -85,7 +80,12 @@ def build_report_data(results_dir: str | Path) -> ReportData:
     else:
         hyps = [{"id": hid, "status": st, "detail": det} for hid, st, det in _DEFAULT_HYPOTHESES]
 
-    labels = {str(r.get("label", "EMULATED")) for r in runs}
+    labels = {
+        "SYNTHETIC D1"
+        if str(r.get("label", "")).startswith("SYNTHETIC (")
+        else str(r.get("label", "EMULATED"))
+        for r in runs
+    }
     if not runs:
         primary_label = "PENDING (NO MEASURED DATA ON DISK)"
     elif len(labels) == 1:
@@ -93,52 +93,163 @@ def build_report_data(results_dir: str | Path) -> ReportData:
     else:
         primary_label = "MIXED (" + ", ".join(sorted(labels)) + ")"
 
+    extras = build_extras(root, runs)
     return ReportData(
-        generated_at=datetime.now(tz=timezone.utc).isoformat(),
+        generated_at=datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         run_count=len(runs),
         primary_label=primary_label,
         runs=runs,
         hypotheses=hyps,
         emulation_cards=cards,
+        extras=extras,
     )
 
 
-def _svg_bar_chart(title: str, subtitle: str, bars: list[tuple[str, float, str, str]], empty_msg: str) -> str:
-    """Render a clean pure-SVG horizontal bar chart purely from on-disk values."""
-    if not bars:
+def _build_kpis_html(data: ReportData, extras: dict[str, Any]) -> str:
+    """Render dynamic executive KPI cards strictly from on-disk data."""
+    if not data.runs:
         return (
-            f"<div class='card'><h3>{html.escape(title)}</h3>"
-            f"<p style='color:#94a3b8;font-size:12px'>{html.escape(subtitle)}</p>"
-            f"<p><em>{html.escape(empty_msg)}</em></p></div>"
+            "<div class='kpi'><div class='k-label'>Dataset Status</div>"
+            "<div class='k-val k-muted'>PENDING</div>"
+            "<div class='k-sub'>NO MEASURED DATA ON DISK</div></div>"
         )
-    max_v = max(v for _, v, _, _ in bars) or 1.0
-    row_h = 34
-    top_pad = 12
-    svg_h = top_pad + len(bars) * row_h + 12
-    parts = [
-        f"<div class='card'><h3>{html.escape(title)}</h3>",
-        f"<p style='color:#94a3b8;font-size:12px;margin:2px 0 10px 0'>{html.escape(subtitle)}</p>",
-        f"<svg viewBox='0 0 520 {svg_h}' role='img' aria-label='{html.escape(title)}'>",
-    ]
-    for idx, (label, val, val_str, color) in enumerate(bars):
-        y = top_pad + idx * row_h
-        bar_w = max(4.0, (val / max_v) * 285.0)
-        parts.append(
-            f"<text x='6' y='{y + 18}' fill='#cbd5e1' font-size='12' font-family='system-ui,sans-serif'>{html.escape(label)}</text>"
-            f"<rect x='115' y='{y + 5}' width='285' height='18' rx='4' fill='#1e293b'/>"
-            f"<rect x='115' y='{y + 5}' width='{bar_w:.1f}' height='18' rx='4' fill='{color}'/>"
-            f"<text x='408' y='{y + 18}' fill='#f8fafc' font-size='12' font-family='ui-monospace,monospace'>{html.escape(val_str)}</text>"
+
+    def _kpi_card(label: str, val: str, sub: str, tone: str = "accent", tag: str = "") -> str:
+        tag_html = f"<span class='kpi-tag {tone}'>{html.escape(tag)}</span>" if tag else ""
+        return (
+            f"<div class='kpi'>"
+            f"<div class='kpi-head'><span class='k-label'>{html.escape(label)}</span>"
+            f"{tag_html}</div>"
+            f"<div class='k-val tone-{tone}'>{html.escape(val)}</div>"
+            f"<div class='k-sub'>{html.escape(sub)}</div>"
+            f"</div>"
         )
-    parts.append("</svg></div>")
-    return "\n".join(parts)
+
+    s2 = extras.get("s2") or {}
+    sc_map = {row["arm"]: row for row in s2.get("scorecard", [])}
+    forest = (extras.get("s1x_stats") or {}).get("forest") or []
+
+    # 1. S2 step-down convergence
+    a3b_sc = sc_map.get("A3b", {})
+    a2_sc = sc_map.get("A2", {})
+    if a3b_sc.get("down_stay2s_s") is not None:
+        a2_dn = (
+            f" vs A2 {a2_sc['down_stay2s_s']:.2f}s"
+            if a2_sc.get("down_stay2s_s") is not None
+            else ""
+        )
+        k1 = _kpi_card(
+            "S2 Step-Down (stay 2s)",
+            f"{a3b_sc['down_stay2s_s']:.2f} s",
+            f"Target <= 3.0 s{a2_dn} (n={a3b_sc.get('n', 0)})",
+            tone="good" if a3b_sc["down_stay2s_s"] <= 3.0 else "warn",
+            tag=f"{s2.get('label', 'EMULATED')}",
+        )
+    else:
+        k1 = _kpi_card("S2 Step-Down", "n/a", "NO MEASURED DATA ON DISK", tone="muted")
+
+    # 2. S2 excess delay + goodput
+    a3b_ex = a3b_sc.get("ex_int_ms_s")
+    a2_ex = a2_sc.get("ex_int_ms_s")
+    a3b_gp = a3b_sc.get("dl_mbps")
+    a2_gp = a2_sc.get("dl_mbps")
+    s2_f = next(
+        (f for f in forest if "S2" in f["group"] and "A3b vs A2 (Excess" in f["contrast"]),
+        None,
+    )
+    if a3b_ex and a2_ex:
+        pct = float(s2_f["pct_change"]) if s2_f else (a3b_ex / a2_ex - 1.0) * 100.0
+        gp_txt = f"{(a3b_gp / a2_gp * 100):.1f}% A2 goodput" if (a3b_gp and a2_gp) else ""
+        hp_txt = f"Holm p={s2_f['holm_p']:.4f}" if s2_f else ""
+        sub = " · ".join(x for x in (gp_txt, hp_txt) if x) or "vs cake-autorate v3.2.1"
+        k2 = _kpi_card("S2 Excess Delay", f"{pct:+.1f}% vs A2", sub, tone="orange", tag="H1")
+    else:
+        k2 = _kpi_card("S2 Excess Delay", "n/a", "NO MEASURED DATA ON DISK", tone="muted")
+
+    # 3. Do-No-Harm Guard & R2
+    revs = sum(1 for r in data.runs if r.get("safety", {}).get("marks_revoked") is True)
+    r2 = extras.get("r2_guard") or {}
+    if r2.get("revert_time_s") is not None:
+        sub = (
+            f"R2 trace: {r2.get('pre_p95_ms', 'n/a')} -> {r2.get('post_p95_ms', 'n/a')} ms "
+            f"@{r2['revert_time_s']:.2f}s"
+        )
+        k3 = _kpi_card("Do-No-Harm Revokes", f"{revs} runs", sub, tone="good", tag="A3b Guard")
+    elif revs > 0:
+        k3 = _kpi_card("Do-No-Harm Revokes", f"{revs} runs", "ct mark revocations", tone="good")
+    else:
+        k3 = _kpi_card("Do-No-Harm Revokes", "0", "No live revocation runs on disk", tone="muted")
+
+    # 4. S3-lite Fairness
+    s3 = extras.get("s3_fairness") or {}
+    s3_arms = {r["arm"]: r for r in s3.get("per_arm", [])}
+    s3_a3b = s3_arms.get("A3b")
+    s3_a1s = s3_arms.get("A1s")
+    if s3_a3b and s3_a3b.get("sat_jain_med") is not None:
+        rescue = (
+            f"vs A1s {s3_a1s['sat_jain_med']:.4f} | min_sat={s3_a3b.get('min_sat_med', 'n/a')}"
+            if s3_a1s and s3_a1s.get("sat_jain_med") is not None
+            else f"min_sat={s3_a3b.get('min_sat_med', 'n/a')}"
+        )
+        k4 = _kpi_card(
+            "S3-Lite Sat-Jain (A3b)",
+            f"{s3_a3b['sat_jain_med']:.4f}",
+            f"{rescue} (n={s3_a3b.get('n', 0)})",
+            tone="good" if s3_a3b["sat_jain_med"] >= 0.95 else "warn",
+            tag="H3",
+        )
+    else:
+        k4 = _kpi_card("S3-Lite Fairness", "n/a", "NO MEASURED DATA ON DISK", tone="muted")
+
+    # 5. Watchdog & Fault / S6 / D2 gate
+    fr = (extras.get("safety_s6") or {}).get("fault_results") or {}
+    d2 = extras.get("d2") or {}
+    if fr.get("s5_kill9_restore_s") is not None:
+        d2_flows = d2.get("total_sanitized_flows", 0)
+        d2_note = f"D2 flows={d2_flows}" if d2 else "D2 pending"
+        k5 = _kpi_card(
+            "S5 kill-9 Restore",
+            f"{fr['s5_kill9_restore_s']:.3f} s",
+            f"Limit <= 3.0s · F1-F4 {fr.get('f1_detected', 0)}/10 · {d2_note}",
+            tone="good" if fr["s5_kill9_restore_s"] <= 3.0 else "bad",
+            tag="H4",
+        )
+    else:
+        k5 = _kpi_card(
+            "Artifacts on Disk",
+            f"{data.run_count}",
+            f"Primary label: {data.primary_label}",
+            tone="accent",
+        )
+
+    return "\n".join([k1, k2, k3, k4, k5])
 
 
-def _median(nums: list[float]) -> float | None:
-    if not nums:
-        return None
-    s = sorted(nums)
-    mid = len(s) // 2
-    return s[mid] if len(s) % 2 else (s[mid - 1] + s[mid]) / 2.0
+def _load_asset_data_uris(assets_dir: Path = _ASSETS_DIR) -> dict[str, str]:
+    """Load local WebP assets as data URIs so rendered HTML remains standalone."""
+    names = {
+        "asset_arch_hero": "arch_pipeline_hero.webp",
+        "asset_icon_dataplane": "icon_dataplane_cake.webp",
+        "asset_icon_capacity": "icon_capacity_probe.webp",
+        "asset_icon_guard": "icon_guard_revert.webp",
+        "asset_icon_intent": "icon_intent_classifier.webp",
+        "asset_icon_watchdog": "icon_watchdog_safety.webp",
+    }
+    out: dict[str, str] = {}
+    for key, fname in names.items():
+        p = assets_dir / fname
+        if p.is_file():
+            b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+            out[key] = f"data:image/webp;base64,{b64}"
+        else:
+            out[key] = ""
+    return out
+
+
+def _fmt_num(val: Any, nd: int = 2) -> tuple[str, str]:
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return f"{float(val):.{nd}f}", str(float(val))
+    return "n/a", ""
 
 
 def render_html(
@@ -149,135 +260,138 @@ def render_html(
     """Render static HTML dashboard to `out_path` from `ReportData`."""
     tpl = Template(Path(template_path).read_text(encoding="utf-8"))
     badge = _badge_class(data.primary_label)
+    extras = data.extras or {}
 
     hyp_rows = "\n".join(
         f"<tr><td><strong>{html.escape(str(h['id']))}</strong></td>"
-        f"<td><span class='badge {html.escape(str(h['status']))}'>{html.escape(str(h['status']))}</span></td>"
+        f"<td><span class='badge {_badge_class(str(h['status']))}'>"
+        f"{html.escape(str(h['status']))}</span></td>"
         f"<td>{html.escape(str(h['detail']))}</td></tr>"
         for h in data.hypotheses
     )
 
-    # Compute KPI strip & SVG charts purely from loaded runs on disk
-    s2_runs = [r for r in data.runs if r.get("scenario") == "S2" and int(r.get("seed", 0)) >= 203]
-    s2b_runs = [r for r in data.runs if r.get("scenario") == "S2b" and int(r.get("seed", 0)) >= 203]
-    s1x_runs = [r for r in data.runs if r.get("scenario") == "S1x"]
+    kpis_html = _build_kpis_html(data, extras)
 
-    def _med_metric(rows: list[dict[str, Any]], arm: str, *keys: str) -> float | None:
-        vals: list[float] = []
-        for r in rows:
-            if r.get("arm", r.get("variant")) != arm:
-                continue
-            cur: Any = r
-            for k in keys:
-                if isinstance(cur, dict) and k in cur:
-                    cur = cur[k]
-                else:
-                    cur = None
-                    break
-            if isinstance(cur, (int, float)):
-                vals.append(float(cur))
-        return _median(vals)
-
-    s2_a3b_down = _med_metric(s2_runs, "A3b", "control", "down_stay2s_s")
-    s2_a3b_ex = _med_metric(s2_runs, "A3b", "latency", "integrated_excess_delay_ms_s")
-    s2_a2_ex = _med_metric(s2_runs, "A2", "latency", "integrated_excess_delay_ms_s")
-    s2_a3b_gp = _med_metric(s2_runs, "A3b", "throughput", "dl_mbps")
-    s2_a2_gp = _med_metric(s2_runs, "A2", "throughput", "dl_mbps")
-    revs = sum(1 for r in data.runs if r.get("safety", {}).get("marks_revoked") is True)
-
-    if not data.runs:
-        kpis_html = (
-            "<div class='kpi'><div class='k-label'>Dataset Status</div><div class='k-val'>PENDING</div>"
-            "<div class='k-sub'>NO MEASURED DATA ON DISK</div></div>"
-        )
-    else:
-        down_s = f"{s2_a3b_down:.2f} s" if s2_a3b_down is not None else "n/a"
-        ex_s = f"{((s2_a3b_ex / s2_a2_ex - 1) * 100):+.1f}% vs A2" if (s2_a3b_ex and s2_a2_ex) else "n/a"
-        gp_s = f"{(s2_a3b_gp / s2_a2_gp * 100):.1f}% of A2" if (s2_a3b_gp and s2_a2_gp) else "n/a"
-        kpis_html = "\n".join([
-            f"<div class='kpi'><div class='k-label'>S2 Step-Down (stay 2 s)</div><div class='k-val'>{html.escape(down_s)}</div><div class='k-sub'>Target &le; 3.0 s (n=8 prereg-v3 A3b)</div></div>",
-            f"<div class='kpi'><div class='k-label'>S2 Excess Delay Integral</div><div class='k-val'>{html.escape(ex_s)}</div><div class='k-sub'>vs cake-autorate v3.2.1 (Holm p=0.031)</div></div>",
-            f"<div class='kpi'><div class='k-label'>S2 Goodput Non-Inferiority</div><div class='k-val'>{html.escape(gp_s)}</div><div class='k-sub'>Floor &ge; 90.0% of A2</div></div>",
-            f"<div class='kpi'><div class='k-label'>Do-No-Harm Guard Reverts</div><div class='k-val'>{revs}</div><div class='k-sub'>Live dual-canary automatic ct mark revocations</div></div>",
-        ])
-
-    s2_bars: list[tuple[str, float, str, str]] = []
-    for arm, clr in (("A1", "#64748b"), ("A2", "#fbbf24"), ("A3", "#60a5fa"), ("A3b", "#2dd4bf")):
-        v = _med_metric(s2_runs, arm, "latency", "integrated_excess_delay_ms_s")
-        if v is not None:
-            s2_bars.append((arm, v, f"{v:.0f} ms*s", clr))
-
-    s2b_bars: list[tuple[str, float, str, str]] = []
-    for arm, clr in (("A1", "#f87171"), ("A2", "#fbbf24"), ("A3b", "#2dd4bf")):
-        v = _med_metric(s2b_runs, arm, "latency", "integrated_excess_delay_ms_s")
-        if v is not None:
-            s2b_bars.append((arm, v, f"{v:.0f} ms*s", clr))
-
-    s1x_bars: list[tuple[str, float, str, str]] = []
-    for arm, clr in (("A0", "#f87171"), ("A1", "#34d399"), ("A1s", "#fb923c"), ("A2", "#fbbf24"), ("A2s", "#a78bfa"), ("A3", "#60a5fa")):
-        sub = [r for r in s1x_runs if 101 <= int(r.get("seed", 0)) <= 110]
-        v = _med_metric(sub, arm, "latency", "added_p99_ms")
-        if v is not None:
-            s1x_bars.append((arm, v, f"{v:.1f} ms", clr))
-
-    charts_html = "\n".join([
-        _svg_bar_chart("S2 (300 s Step): Excess Delay Integral", "Lower is better • n=8 prereg-v3 seeds 203..210 (EMULATED)", s2_bars, "NO MEASURED DATA ON DISK"),
-        _svg_bar_chart("S2b (LTE/5G Walk): Excess Delay Integral", "Lower is better • n=8 prereg-v3 seeds 203..210 (EMULATED)", s2b_bars, "NO MEASURED DATA ON DISK"),
-        _svg_bar_chart("S1x (25/10M): Added Call p99 (Honest Reversal)", "Shows why A1s/A3 static Bulk marks hurt A1 (EMULATED prereg-v1 n=10)", s1x_bars, "NO MEASURED DATA ON DISK"),
-    ])
-
+    panels = extras.get("ten_panels") or aggregate_ten_panels(data.runs, extras)
+    panel_badge = (
+        "MIXED (EMUL+D1)"
+        if data.primary_label.startswith("MIXED (")
+        else data.primary_label
+    )
     panel_blocks: list[str] = []
-    for title, key, desc in _PANELS:
-        items = [r[key] for r in data.runs if key in r and isinstance(r[key], dict)]
-        if not items:
-            body = "<p><em>NO MEASURED DATA ON DISK</em></p>"
+    for p in panels:
+        metrics = p.get("metrics") or []
+        if not metrics:
+            body = "<p class='empty-state'><em>NO MEASURED DATA ON DISK</em></p>"
         else:
-            merged: dict[str, Any] = {}
-            for it in items:
-                merged.update(it)
             rows_kv = "".join(
-                f"<dt>{html.escape(str(k))}</dt><dd>{html.escape(str(v))}</dd>"
-                for k, v in list(merged.items())[:6]
+                f"<dt>{html.escape(str(m['k']))}</dt><dd>{html.escape(str(m['v']))}</dd>"
+                for m in metrics
             )
-            body = f"<p>Records on disk: <strong>{len(items)}</strong></p><dl class='kv-list'>{rows_kv}</dl>"
+            n_val = int(p.get("n", 0))
+            body = (
+                f"<div class='panel-meta'>Records on disk: <strong>{n_val}</strong></div>"
+                f"<dl class='kv-list'>{rows_kv}</dl>"
+            )
         panel_blocks.append(
-            f"<div class='panel-card'><h3>{html.escape(title)} "
-            f"<span class='badge {badge}'>{html.escape(data.primary_label)}</span></h3>"
-            f"<p>{html.escape(desc)}</p>{body}</div>"
+            f"<div class='panel-card' data-panel='{html.escape(str(p['key']))}'>"
+            f"<div class='panel-top'><h3>{html.escape(str(p['title']))}</h3>"
+            f"<span class='badge {badge}' title='{html.escape(data.primary_label)}'>"
+            f"{html.escape(panel_badge)}</span></div>"
+            f"<p>{html.escape(str(p['desc']))}</p>{body}</div>"
         )
 
     if data.runs:
-        runs_rows = "\n".join(
-            "<tr>"
-            f"<td><code>{html.escape(str(r.get('run_id', '')))}</code></td>"
-            f"<td><span class='badge {_badge_class(str(r.get('label', '')))}'>{html.escape(str(r.get('label', '')))}</span></td>"
-            f"<td>{html.escape(str(r.get('scenario', '')))}</td>"
-            f"<td>{html.escape(str(r.get('arm', r.get('variant', ''))))}</td>"
-            f"<td>{html.escape(str(r.get('seed', '')))}</td>"
-            f"<td>{html.escape(str(r.get('latency', {}).get('added_p99_ms', 'n/a')))}</td>"
-            f"<td>{html.escape(str(r.get('throughput', {}).get('dl_mbps', 'n/a')))}</td>"
-            f"<td>{html.escape(str(r.get('jitter', {}).get('p95_ms', 'n/a')))}</td>"
-            f"<td>{html.escape(str(r.get('loss', {}).get('probe_loss_frac', r.get('loss', {}).get('loss_pct', 'n/a'))))}</td>"
-            f"<td>{html.escape(str(r.get('fairness', {}).get('satisfaction_jain', r.get('satisfaction_jain', 'n/a'))))}</td>"
-            f"<td><span class='badge {_badge_class(str(r.get('safety', {}).get('verdict', 'NORMAL')))}'>{html.escape(str(r.get('safety', {}).get('verdict', 'REVERT' if r.get('safety', {}).get('marks_revoked') else 'ACCEPT')))}</span></td>"
-            "</tr>"
-            for r in reversed(data.runs)
-        )
+        rows_list: list[str] = []
+        for r in reversed(data.runs):
+            arm = str(r.get("arm", r.get("variant", "")))
+            scen = str(r.get("scenario", ""))
+            lbl = str(r.get("label", "EMULATED"))
+            p99_s, p99_k = _fmt_num(
+                r.get("latency", {}).get("added_p99_ms")
+                or r.get("added_p99_ms")
+                or r.get("gamer", {}).get("added_p99_ms")
+                or r.get("p95_ms"),
+                2,
+            )
+            dl_s, dl_k = _fmt_num(
+                r.get("throughput", {}).get("dl_mbps")
+                or r.get("bulk_dl_mbps")
+                or r.get("v6_dl_mbps"),
+                2,
+            )
+            jit_s, jit_k = _fmt_num(r.get("jitter", {}).get("p95_ms"), 2)
+            loss_raw = r.get("loss", {}).get("probe_loss_frac")
+            if isinstance(loss_raw, (int, float)):
+                pct_val = float(loss_raw) * 100.0
+                loss_s, loss_k = f"{pct_val:.3f}%", str(pct_val)
+            else:
+                lp = r.get("loss", {}).get("loss_pct", r.get("loss_pct"))
+                if isinstance(lp, (int, float)):
+                    loss_s, loss_k = f"{float(lp):.3f}%", str(float(lp))
+                else:
+                    loss_s, loss_k = "n/a", ""
+            jain_raw = r.get("fairness", {}).get("satisfaction_jain", r.get("satisfaction_jain"))
+            jain_s, jain_k = _fmt_num(jain_raw, 4)
+            rev_flag = r.get("safety", {}).get("marks_revoked") or r.get("marks_revoked")
+            verdict = str(r.get("safety", {}).get("verdict", "REVERT" if rev_flag else "ACCEPT"))
+            seed_val = str(r.get("seed", ""))
+            run_id_esc = html.escape(str(r.get("run_id", "")))
+            v_badge = _badge_class(verdict)
+            rows_list.append(
+                "<tr>"
+                f"<td title='{run_id_esc}'><code>{run_id_esc}</code></td>"
+                f"<td><span class='badge {_badge_class(lbl)}'>{html.escape(lbl)}</span></td>"
+                f"<td>{html.escape(scen)}</td>"
+                f"<td><span class='arm-pill arm-{html.escape(arm)}'>{html.escape(arm)}</span></td>"
+                f"<td data-sort='{html.escape(seed_val)}'>{html.escape(seed_val)}</td>"
+                f"<td class='num' data-sort='{html.escape(p99_k)}'>{html.escape(p99_s)}</td>"
+                f"<td class='num' data-sort='{html.escape(dl_k)}'>{html.escape(dl_s)}</td>"
+                f"<td class='num' data-sort='{html.escape(jit_k)}'>{html.escape(jit_s)}</td>"
+                f"<td class='num' data-sort='{html.escape(loss_k)}'>{html.escape(loss_s)}</td>"
+                f"<td class='num' data-sort='{html.escape(jain_k)}'>{html.escape(jain_s)}</td>"
+                f"<td><span class='badge {v_badge}'>{html.escape(verdict)}</span></td>"
+                "</tr>"
+            )
+        runs_rows = "\n".join(rows_list)
     else:
         runs_rows = "<tr><td colspan='11'><em>NO MEASURED DATA ON DISK</em></td></tr>"
 
-    cards_text = "\n\n".join(data.emulation_cards) if data.emulation_cards else "NO MEASURED DATA ON DISK"
+    payload = {
+        "run_count": data.run_count,
+        "primary_label": data.primary_label,
+        "primary_badge": badge,
+        "s2": extras.get("s2") or {},
+        "s2b": extras.get("s2b") or {},
+        "r1_backlog": extras.get("r1_backlog") or {},
+        "r2_guard": extras.get("r2_guard") or {},
+        "s1x_stats": extras.get("s1x_stats") or {},
+        "s3_fairness": extras.get("s3_fairness") or {},
+        "s4_lease": extras.get("s4_lease") or {},
+        "safety_s6": extras.get("safety_s6") or {},
+        "r11": extras.get("r11") or [],
+        "cpu_cost": extras.get("cpu_cost") or [],
+        "d1": extras.get("d1"),
+        "d2": extras.get("d2"),
+    }
+    payload_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
+
+    cards_text = (
+        "\n\n".join(data.emulation_cards) if data.emulation_cards else "NO MEASURED DATA ON DISK"
+    )
+    assets = _load_asset_data_uris()
     rendered = tpl.safe_substitute(
         generated_at=html.escape(data.generated_at),
         run_count=str(data.run_count),
         primary_badge=badge,
         primary_label=html.escape(data.primary_label),
         kpis_html=kpis_html,
-        charts_html=charts_html,
         hypotheses_rows=hyp_rows,
         panels_html="\n".join(panel_blocks),
         runs_rows=runs_rows,
         emulation_cards=html.escape(cards_text),
+        payload_json=payload_json,
+        **assets,
     )
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -285,7 +399,7 @@ def render_html(
     return out
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="harp_qos.report")
     ap.add_argument("--results-dir", default="results")
     ap.add_argument("--out", default="results/summary/dashboard.html")

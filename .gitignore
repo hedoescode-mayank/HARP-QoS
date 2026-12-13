@@ -11,3 +11,6 @@ results/raw/*
 *.token
 .env
 secrets/
+*.mp4
+*.zip
+HARP_QoS_Package/

@@ -1,203 +1,2451 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <title>HARP-QoS Evidence Dashboard &amp; Assurance Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HARP-QoS · Network Assurance &amp; Telemetry Console</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --grid: #e2e8f0;
+      --orange: #f38020;
+      --orange-soft: rgba(243, 128, 32, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.10);
+      --slate: #475569;
+      --cap-line: #1e293b;
+      --code-bg: #f1f5f9;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b0f17;
       --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #283548;
-      --text: #f8fafc;
+      --surface-alt: #161f30;
+      --surface-hover: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --ink: #f8fafc;
+      --ink-2: #cbd5e1;
       --muted: #94a3b8;
-      --teal: #2dd4bf;
+      --grid: #1f2937;
+      --orange: #f6821f;
+      --orange-soft: rgba(246, 130, 31, 0.16);
       --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
       --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
       --red: #f87171;
-      --green: #34d399;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --slate: #94a3b8;
+      --cap-line: #e2e8f0;
+      --code-bg: #0f172a;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       margin: 0;
-      padding: 24px;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1380px; margin: 0 auto; }
-    header.hero {
-      background: linear-gradient(135deg, #0f172a 0%, #172554 60%, #134e4a 100%);
+    code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 26px;
-      margin-bottom: 20px;
+    }
+
+    /* Sticky Top Navigation (Cloudflare Radar Console style) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 24px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+    .nav-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .nav-pills a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .nav-pills a:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border); }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .theme-btn {
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .theme-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px 24px; }
+
+    /* Provenance & Verdict Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .EMULATED { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(37, 99, 235, 0.28); }
+    .SYNTHETIC { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217, 119, 6, 0.30); }
+    .PHYSICAL { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(5, 150, 105, 0.30); }
+    .PENDING { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border-strong); }
+    .PASS { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(5, 150, 105, 0.35); }
+    .FAIL { background: var(--red-soft); color: var(--red); border: 1px solid rgba(220, 38, 38, 0.35); }
+    .PARTIAL { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217, 119, 6, 0.35); }
+    .REVERT { background: var(--orange-soft); color: var(--orange); border: 1px solid rgba(243, 128, 32, 0.35); }
+    .ACCEPT { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(5, 150, 105, 0.30); }
+
+    .arm-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+    }
+    .arm-A3b { background: var(--orange-soft); color: var(--orange); border-color: rgba(243, 128, 32, 0.4); }
+    .arm-A3 { background: var(--blue-soft); color: var(--blue); border-color: rgba(37, 99, 235, 0.35); }
+    .arm-A2 { background: var(--amber-soft); color: var(--amber); border-color: rgba(217, 119, 6, 0.35); }
+    .arm-A1 { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(5, 150, 105, 0.35); }
+    .arm-A1s, .arm-A2s { background: var(--violet-soft); color: var(--violet); border-color: rgba(124, 58, 237, 0.35); }
+    .arm-A0 { background: var(--red-soft); color: var(--red); border-color: rgba(220, 38, 38, 0.35); }
+
+    /* Section Header & Cards */
+    .sec-head {
+      margin: 28px 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .sec-head .sec-sub { font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .card-title { margin: 0 0 3px 0; font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .card-sub { margin: 0; font-size: 12px; color: var(--muted); }
+    .card-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    /* Hero Banner (Clean Editorial, no neon gradient slop) */
+    .hero-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      flex-wrap: wrap;
     }
-    .hero h1 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -0.02em; }
-    .hero p { margin: 0; color: #cbd5e1; font-size: 13px; }
+    .hero-banner h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero-banner p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+
+    /* KPI Strip */
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 10px;
+      padding: 14px 16px;
     }
-    .kpi .k-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .kpi .k-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px 0; color: var(--teal); }
-    .kpi .k-sub { font-size: 12px; color: var(--muted); }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.03em; vertical-align: middle;
-    }
-    .EMULATED { background: rgba(96, 165, 250, 0.18); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
-    .SYNTHETIC { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
-    .PHYSICAL { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
-    .PENDING { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
-    .PASS { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
-    .FAIL { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
-    .PARTIAL { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
-    .REVERT { background: rgba(45, 212, 191, 0.18); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.4); }
-    .ACCEPT { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
-    section.card, .card {
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kpi .k-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-tag { font-size: 10px; font-weight: 700; font-family: var(--font-mono); padding: 1px 6px; border-radius: 4px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); }
+    .kpi .k-val { font-size: 24px; font-weight: 700; margin: 6px 0 3px 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .tone-orange { color: var(--orange); }
+    .tone-good { color: var(--emerald); }
+    .tone-warn { color: var(--amber); }
+    .tone-bad { color: var(--red); }
+    .tone-accent { color: var(--blue); }
+    .tone-muted, .k-muted { color: var(--muted); }
+    .kpi .k-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Grid Layouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1040px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .panel-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
+      border-radius: 10px;
+      padding: 13px 14px;
+      min-width: 0;
+      transition: border-color 0.15s ease;
     }
-    h2 { margin: 0 0 12px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h3 { margin: 0 0 6px 0; font-size: 14px; color: var(--text); }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .panel-card p { margin: 4px 0 10px 0; color: var(--muted); font-size: 12px; }
-    .kv-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+    .panel-card.hl { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange-soft); }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .panel-top .badge { font-size: 9.5px; padding: 1px 6px; }
+    .panel-card h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .panel-card p { margin: 0 0 8px 0; color: var(--muted); font-size: 11px; }
+    .panel-meta { font-size: 11px; color: var(--ink-2); margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+    .kv-list { display: grid; grid-template-columns: minmax(92px, auto) minmax(0, 1fr); gap: 5px 8px; font-size: 11px; margin: 0; align-items: baseline; }
     .kv-list dt { color: var(--muted); }
-    .kv-list dd { margin: 0; font-family: ui-monospace, SFMono-Regular, monospace; color: #e2e8f0; text-align: right; word-break: break-word; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; font-size: 12.5px; }
-    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; position: sticky; top: 0; }
-    tr:hover td { background: rgba(30, 41, 59, 0.55); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .kv-list dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; white-space: normal; overflow-wrap: anywhere; }
+    #runsTable th, #runsTable td { padding: 5px 6px; font-size: 11px; }
+    #runsTable td:first-child code { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    #runsTable td:nth-child(2) .badge { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+    .table-wrap { overflow-x: auto; }
+
+    /* Interactive Chart Controls & Legend */
+    .chart-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctrl-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    select.ctrl-select {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+    }
+    .series-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      user-select: none;
+    }
+    .series-chip.off { opacity: 0.42; text-decoration: line-through; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+    .swatch-dash { width: 12px; height: 0; border-top: 2px dashed var(--cap-line); display: inline-block; }
+
+    .chart-box { position: relative; width: 100%; }
+    .chart-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .empty-chart {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+    }
+    .empty-state { color: var(--muted); font-size: 12px; margin: 6px 0 0 0; }
+
+    /* Callout Insight Strip inside Chart Cards */
+    .insight-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--blue);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .insight-bar.warn { border-left-color: var(--amber); }
+    .insight-bar.orange { border-left-color: var(--orange); }
+    .insight-bar.red { border-left-color: var(--red); }
+
+    /* Floating Crosshair Tooltip */
+    #chartTip {
+      position: fixed;
+      z-index: 99;
+      pointer-events: none;
+      display: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      min-width: 190px;
+      max-width: 310px;
+    }
+    .tip-title { font-family: var(--font-mono); font-weight: 700; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border); color: var(--ink); }
+    .tip-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; margin: 2px 0; }
+    .tip-lbl { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-family: var(--font-sans); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 9px; text-align: left; font-size: 12px; }
+    th {
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--orange); }
+    td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    tbody tr:hover td { background: var(--surface-hover); }
+    .table-scroll { max-height: 430px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .table-scroll th { position: sticky; top: 0; z-index: 2; }
+
+    /* Explorer Filter Controls */
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
     .btn {
-      background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .btn.active, .btn:hover { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+    .btn:hover { background: var(--surface-hover); color: var(--ink); }
+    .btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
     input.search {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-left: auto; min-width: 220px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      min-width: 220px;
+      margin-left: auto;
     }
-    .table-scroll { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+
     pre {
-      background: #020617; color: #cbd5e1; border: 1px solid var(--border);
-      padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 11.5px; max-height: 360px;
+      background: var(--code-bg);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      max-height: 360px;
     }
-    details summary { cursor: pointer; font-weight: 600; color: var(--blue); font-size: 13px; }
-    ul { margin: 8px 0 0 18px; color: #cbd5e1; font-size: 13px; }
-    svg { width: 100%; height: auto; display: block; }
+    details summary { cursor: pointer; font-weight: 600; color: var(--blue); font-size: 12.5px; }
+    ul.clean-list { margin: 8px 0 0 18px; padding: 0; color: var(--ink-2); font-size: 12.5px; }
+    ul.clean-list li { margin-bottom: 6px; }
+
+    /* Safety & Classifier Metric Bars */
+    .gate-row { display: grid; grid-template-columns: 185px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .gate-row:last-child { border-bottom: 0; }
+    .gate-track { height: 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; position: relative; }
+    .gate-fill { height: 100%; border-radius: 999px; }
+
+    /* Schematic interactive highlight */
+    .pipe-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .pipe-node:hover { opacity: 0.85; }
+
+    /* Complete Architecture & Stages Section */
+    .arch-hero-wrap {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1020px) { .arch-hero-wrap { grid-template-columns: 1fr; } }
+    .arch-img-frame {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .arch-img-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .arch-steps { display: flex; flex-direction: column; gap: 8px; }
+    .arch-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      align-items: start;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .arch-step > div > strong:first-child { display: block; font-size: 12.5px; color: var(--ink); margin-bottom: 2px; }
+    .arch-step span strong { display: inline; font-weight: 700; color: var(--ink); }
+    .arch-step span { font-size: 11.5px; color: var(--ink-2); }
+
+    .subsys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .subsys-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .subsys-head { display: flex; align-items: center; gap: 11px; }
+    .icon-mount {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-mount img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .subsys-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .subsys-mod { font-size: 10.5px; color: var(--muted); font-family: var(--font-mono); }
+    .subsys-body { font-size: 11.8px; color: var(--ink-2); margin: 0; }
+    .subsys-foot {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .stage-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .stage-card.orange { border-top-color: var(--orange); }
+    .stage-card.emerald { border-top-color: var(--emerald); }
+    .stage-card.violet { border-top-color: var(--violet); }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stage-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stage-card h4 { margin: 0; font-size: 12.8px; font-weight: 700; color: var(--ink); }
+    .stage-card p { margin: 0; font-size: 11.5px; color: var(--ink-2); }
+    .stage-ev { margin-top: auto; font-size: 10.8px; font-family: var(--font-mono); color: var(--muted); }
+
+    .sec-title-row { display: flex; align-items: center; gap: 10px; }
+    .sec-icon-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 3px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sec-icon-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero">
-      <div>
-        <h1>HARP-QoS &mdash; Policy, Intent &amp; Assurance Console</h1>
-        <p>Verified control layer around Linux CAKE &bull; Generated <code>$generated_at</code> &bull; Artifacts on disk: <strong>$run_count</strong></p>
-      </div>
-      <div><span class="badge $primary_badge">$primary_label</span></div>
-    </header>
+  <div id="chartTip"></div>
 
-    <div class="kpis">
-      $kpis_html
-    </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="6" fill="#f38020" />
+          <path d="M6 17 L10 10 L14 14 L20 7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="20" cy="7" r="2" fill="#ffffff" />
+        </svg>
+        <div>
+          <div class="brand-title">HARP-QoS Telemetry &amp; Assurance Console</div>
+          <div class="brand-sub">CAKE Policy / Capacity / Safety &middot; $generated_at &middot; $run_count runs</div>
+        </div>
+      </a>
 
-    <div class="charts-grid">
-      $charts_html
-    </div>
+      <nav class="nav-pills" aria-label="Dashboard Sections">
+        <a href="#sec-overview">Overview &amp; Gates</a>
+        <a href="#sec-architecture">Architecture</a>
+        <a href="#sec-capacity">Capacity (S2 / S2b)</a>
+        <a href="#sec-rootcause">Root Cause &amp; Guard (R1 / R2)</a>
+        <a href="#sec-stats">S1x &amp; Stats</a>
+        <a href="#sec-fairness">Fairness &amp; Dataplane</a>
+        <a href="#sec-safety">Safety, Cost &amp; ML</a>
+        <a href="#sec-explorer">Run Explorer</a>
+      </nav>
 
-    <section class="card">
-      <h2>
-        <span>Pre-Registered Hypotheses (H1&ndash;H5) &amp; Verification Gates</span>
+      <div class="top-actions">
         <span class="badge $primary_badge">$primary_label</span>
-      </h2>
+        <button class="theme-btn" id="themeToggle" type="button" onclick="toggleTheme()">Dark NOC</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero-banner" id="sec-overview">
+      <div>
+        <h1>Verified Policy, Intent &amp; Safety Assurance Around Linux CAKE</h1>
+        <p>Every chart below is derived directly from immutable artifacts under <code>results/raw/</code> and <code>results/summary/</code>. Negative findings (<code>H2 FAIL</code>, static Bulk mark queue shift, Seed 208/210 VM pauses, and blocked <code>S7</code>/<code>D2</code>/<code>tc-eBPF</code> gates) are surfaced alongside passing gates.</p>
+      </div>
+      <div><span class="badge $primary_badge">ON DISK: $run_count RUNS</span></div>
+    </section>
+
+    <div class="kpis">$kpis_html</div>
+
+    <!-- Pre-Registered Hypotheses -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Pre-Registered Hypotheses (H1&ndash;H5) &amp; Verification Gates</h2>
+          <p class="card-sub">Evaluated with exact two-sided Wilcoxon signed-rank, Holm-Bonferroni step-down adjustment, and 10,000 cluster bootstrap resamples.</p>
+        </div>
+        <div class="card-badges"><span class="badge $primary_badge">$primary_label</span></div>
+      </div>
       <table>
-        <thead><tr><th>ID</th><th>Status</th><th>Measured Outcome / Detail</th></tr></thead>
+        <thead><tr><th style="width:68px">Gate</th><th style="width:100px">Verdict</th><th>Measured Outcome / Pre-Registered Detail</th></tr></thead>
         <tbody>$hypotheses_rows</tbody>
       </table>
     </section>
 
-    <h2 style="margin: 8px 0 12px 0;">10 Dashboard Panels (6 Metric Families + Control / Policy / Safety / Cost)</h2>
-    <div class="panel-grid">
-      $panels_html
+    <!-- SECTION: COMPLETE SYSTEM ARCHITECTURE & ENGINEERING STAGES -->
+    <div class="sec-head" id="sec-architecture">
+      <div class="sec-title-row">
+        <span class="sec-icon-badge"><img class="asset-img" src="$asset_icon_dataplane" alt="CAKE Router Architecture" /></span>
+        <div>
+          <h2>Architecture &amp; Engineering Stages: How HARP-QoS Works End-to-End</h2>
+          <div class="sec-sub">Six tiers, three planes (Data, Control, Assurance), two separated loops around Linux CAKE, and the 7-stage build &amp; verification lifecycle.</div>
+        </div>
+      </div>
+      <span class="badge $primary_badge">ARCHITECTURE</span>
     </div>
 
     <section class="card">
-      <h2>
-        <span>Per-Run Experimental Explorer</span>
-        <span class="badge $primary_badge">$primary_label</span>
-      </h2>
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">1. End-to-End Packet Flow &amp; Two-Loop Control Architecture</h3>
+          <p class="card-sub">HARP-QoS is not a new AQM; it shapes slightly below ISP capacity (<code>R* &asymp; 0.95 C</code>) to move the queue out of the dumb ISP FIFO into CAKE's 4 priority tins.</p>
+        </div>
+        <div class="card-badges"><span class="badge EMULATED">6 NETNS TOPOLOGY</span></div>
+      </div>
+      <div class="arch-hero-wrap">
+        <div class="arch-img-frame">
+          <img class="asset-img" src="$asset_arch_hero" alt="HARP-QoS End-to-End Isometric QoS Architecture Pipeline" />
+        </div>
+        <div class="arch-steps">
+          <div class="arch-step">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Mixed Household Clients (<code>harp_h1..h3</code>)</strong>
+              <span>Call canary (30 fps + 50 pps), gamer UDP, ABR TVs, and 8-stream TCP bulk share <code>br-lan</code> on <code>192.168.10.0/24</code> &amp; <code>fd00:10::/64</code>.</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Router Toll Gate (<code>harp_rtr</code>: CAKE + <code>ctinfo &rarr; IFB</code>)</strong>
+              <span><code>r-wan</code> egress and <code>ifb-wan</code> ingress run <code>CAKE diffserv4 fwmark 0xff wash</code> with per-LAN-host isolation (<code>dual-srchost</code>/<code>dual-dsthost nat</code>).</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Separated Loops + Safety Guard (User Space)</strong>
+              <span><strong>Loop 1</strong> tunes total UL/DL bandwidth; <strong>Loop 2</strong> sets class-scoped <code>ct mark</code>s (never capacity); <strong>DoNoHarmGuard</strong> &amp; separate-PID <strong>Watchdog</strong> enforce SLOs.</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <div class="step-num">4</div>
+            <div>
+              <strong>Emulated ISP Bottleneck (<code>harp_isp</code> &rarr; <code>harp_srv</code>)</strong>
+              <span><code>netem</code> (base RTT) + <code>TBF</code> bottleneck drains empty when <code>R* &lt; C</code>; if static <code>Bulk</code> marks push bursts upstream into <code>i-rtr</code>, <code>A3b</code> revokes marks on sustained SLO breach.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="card-title" style="margin: 6px 0 10px 0;">2. Five Core Subsystems (Code Contracts &amp; Isolation Boundaries)</h3>
+      <div class="subsys-grid">
+        <article class="subsys-card">
+          <div class="subsys-head">
+            <div class="icon-mount"><img class="asset-img" src="$asset_icon_dataplane" alt="CAKE Data Plane Icon" /></div>
+            <div>
+              <div class="subsys-title">Linux CAKE &amp; Pre-NAT <code>ctinfo &rarr; IFB</code></div>
+              <div class="subsys-mod">tcplan.py · arm_apply.sh</div>
+            </div>
+          </div>
+          <p class="subsys-body">Recovers LAN intent marks before NAT reversal on download using <code>tc action ct &rarr; ctinfo cpmark 0xff &rarr; mirred ifb-wan</code>, split across <code>ip</code> + <code>ipv6</code> filters so ARP (<code>0x0806</code>) passes untouched.</p>
+          <div class="subsys-foot">1-based fwmark: 1=Bulk 2=BE 3=Video 4=Voice</div>
+        </article>
+
+        <article class="subsys-card">
+          <div class="subsys-head">
+            <div class="icon-mount"><img class="asset-img" src="$asset_icon_capacity" alt="Capacity Loop v2 Icon" /></div>
+            <div>
+              <div class="subsys-title">Loop 1: Capacity Controller v2 &amp; Prober</div>
+              <div class="subsys-mod">capacity.py · probes.py · telemetry.py</div>
+            </div>
+          </div>
+          <p class="subsys-body">Persistent non-blocking <code>&ge;20 Hz</code> 3-reflector UDP probing + Netlink byte deltas drive asymmetric UL/DL state machines with goodput-informed cuts and <code>STEADY</code> <code>&le;3/min</code> rate caps.</p>
+          <div class="subsys-foot">Target: step-down &le;3.0 s · non-inferiority vs A2</div>
+        </article>
+
+        <article class="subsys-card">
+          <div class="subsys-head">
+            <div class="icon-mount"><img class="asset-img" src="$asset_icon_intent" alt="Intent API and B1 Classifier Icon" /></div>
+            <div>
+              <div class="subsys-title">Loop 2: Intent Leases &amp; <code>B1</code> Classifier</div>
+              <div class="subsys-mod">api.py · lease.py · classifier.py · features.py</div>
+            </div>
+          </div>
+          <p class="subsys-body">Class-scoped FastAPI leases (<code>0600</code> token, monotonic TTL, HTTP <code>409</code> conflict) and metadata-only <code>B1</code> (no payload DPI, device-ID/port ablated, <code>UNKNOWN</code> abstains to Best Effort).</p>
+          <div class="subsys-foot">Target: activation &lt;2 s · tc-eBPF PLANNED</div>
+        </article>
+
+        <article class="subsys-card">
+          <div class="subsys-head">
+            <div class="icon-mount"><img class="asset-img" src="$asset_icon_guard" alt="Do-No-Harm Guard Icon" /></div>
+            <div>
+              <div class="subsys-title"><code>DoNoHarmGuard</code> &amp; Verifier v2 (<code>A3b</code>)</div>
+              <div class="subsys-mod">verifier.py · canary.py · controller.py</div>
+            </div>
+          </div>
+          <p class="subsys-body">Monitors live in-class call canary vs Best-Effort shadow canary against a <code>30 ms</code> added p95 ceiling. Auto-revokes harmful static marks (<code>nft flush</code> + <code>ct mark=0</code>) while holding confounders <code>INCONCLUSIVE</code>.</p>
+          <div class="subsys-foot">Sustained &ge;3 s breach triggers auto-revert</div>
+        </article>
+
+        <article class="subsys-card">
+          <div class="subsys-head">
+            <div class="icon-mount"><img class="asset-img" src="$asset_icon_watchdog" alt="Separate-PID Watchdog Icon" /></div>
+            <div>
+              <div class="subsys-title">Transactional Enforcer &amp; Watchdog</div>
+              <div class="subsys-mod">enforcer.py · watchdog_proc.py</div>
+            </div>
+          </div>
+          <p class="subsys-body">Snapshots <code>tc</code>/<code>nft</code> with atomic rollback on error, enforces <code>harp_*</code> namespace safety fences, and supervises via a separate OS PID (<code>1 Hz</code> heartbeat, <code>10 s</code> commit-confirm, <code>B_safe</code>).</p>
+          <div class="subsys-foot">Target: kill -9 restore &le;3.0 s · F1-F4 faults</div>
+        </article>
+      </div>
+
+      <h3 class="card-title" style="margin: 6px 0 10px 0;">3. How the Project Progressed: 7 Engineering &amp; Verification Stages</h3>
+      <div class="stages-grid">
+        <div class="stage-card">
+          <div class="stage-top"><span class="stage-tag">Stage 1 · P0-2 / P0-3</span><span class="badge $primary_badge">TESTBED</span></div>
+          <h4>Unprivileged 6-Netns Testbed &amp; Physics Gate</h4>
+          <p>Built rootless <code>unshare -r -m -n</code> topology (<code>h1..h3</code>, <code>rtr</code>, <code>isp</code>, <code>srv</code>) with offloads disabled and IPv6 DAD suppressed; verified unmanaged <code>A0</code> added latency matches the TBF buffer physics gate.</p>
+          <div class="stage-ev">scripts/testbed_up.sh · userns_run.sh</div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-top"><span class="stage-tag">Stage 2 · P1-1 / P2-1 / P2-2</span><span class="badge $primary_badge">DATAPLANE</span></div>
+          <h4><code>ctinfo &rarr; IFB</code> Dataplane &amp; ARP Blackhole Fix</h4>
+          <p>Split <code>protocol all</code> into explicit <code>ip</code> + <code>ipv6</code> filters to stop ARP drops; verified 1-based <code>fwmark 1..4</code> tin mapping and download mark recovery across both IPv4 &amp; IPv6.</p>
+          <div class="stage-ev">pytest -m kernel · docs/04_DATAPLANE.md</div>
+        </div>
+
+        <div class="stage-card orange">
+          <div class="stage-top"><span class="stage-tag">Stage 3 · P3-1 .. P3-3</span><span class="badge $primary_badge">LOOP 1</span></div>
+          <h4>Real CAKE JSON &amp; Persistent <code>20+ Hz</code> Capacity Loop</h4>
+          <p>Captured real kernel <code>tc -s -j</code> schema; replaced short blocking probe timeouts with persistent non-blocking UDP sockets across 3 reflectors; benchmarked against unmodified <code>cake-autorate v3.2.1</code>.</p>
+          <div class="stage-ev">tests/fixtures/tc_cake_real.json · capacity.py</div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-top"><span class="stage-tag">Stage 4 · P4 .. P6 (S4 / S5)</span><span class="badge $primary_badge">POLICY + SAFETY</span></div>
+          <h4>Intent API, <code>B1</code> Classifier &amp; Separate-PID Watchdog</h4>
+          <p>Wired authenticated Intent API leases to live Voice tin packets, verified metadata-only <code>B1</code> abstention, malformed <code>tc</code> snapshot rollback, <code>F1-F4</code> fault handling, and <code>SIGKILL</code> watchdog restoration.</p>
+          <div class="stage-ev">api.py · enforcer.py · watchdog_proc.py</div>
+        </div>
+
+        <div class="stage-card orange">
+          <div class="stage-top"><span class="stage-tag">Stage 5 · Round-3 R1 &amp; R2</span><span class="badge REVERT">DISCOVERY</span></div>
+          <h4>Root-Causing &ldquo;Marks Hurt&rdquo; &amp; Building <code>A3b</code> Auto-Revert</h4>
+          <p>Isolated why static <code>T0 Bulk</code> marks degrade unmarked <code>A1</code> by suppressing local <code>ifb-wan</code> drops and building upstream ISP <code>i-rtr</code> FIFO backlog; built <code>DoNoHarmGuard</code> dual-canary auto-revert.</p>
+          <div class="stage-ev">docs/ROOT_CAUSE_MARKS.md · verifier.py</div>
+        </div>
+
+        <div class="stage-card emerald">
+          <div class="stage-top"><span class="stage-tag">Stage 6 · R3..R7 &amp; R11</span><span class="badge $primary_badge">PREREG SUITE</span></div>
+          <h4>Multi-Seed Pre-Registered Rigour (<code>H1&ndash;H4</code> &amp; CAKE Sweep)</h4>
+          <p>Executed paired randomized runs across <code>prereg-v1</code> (S1x), <code>prereg-v3</code> (S2 step &amp; S2b LTE walk), <code>prereg-v4</code> (S3-lite multi-host fairness), S6 IPv6 NDP saturation recovery, and R11 CAKE option ablations.</p>
+          <div class="stage-ev">See live charts &amp; CIs below ($run_count runs on disk)</div>
+        </div>
+
+        <div class="stage-card violet">
+          <div class="stage-top"><span class="stage-tag">Stage 7 · R8..R10 &amp; Sec 7</span><span class="badge $primary_badge">AUDIT + UI</span></div>
+          <h4>Honesty Audit, VM Cost, D2 Pipeline &amp; Telemetry Console</h4>
+          <p>Audited every claim vs raw artifacts, benchmarked VM <code>x86_64</code> CPU/RSS, implemented header-only D2 <code>.pcap</code> pipeline, logged blocked hardware/eBPF gates, and generated this interactive console.</p>
+          <div class="stage-ev">CLAIMS_VS_EVIDENCE.md · results/INDEX.md</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
+        <div class="card-header" style="margin-bottom: 8px;">
+          <div>
+            <h3 class="card-title">4. Interactive Six-Tier Router Pipeline &amp; Telemetry Attachment Map</h3>
+            <p class="card-sub">Hover or click any subsystem node to highlight and jump to the live telemetry panel that measures it.</p>
+          </div>
+          <div class="card-badges"><span class="badge $primary_badge">$primary_label</span></div>
+        </div>
+        <div id="archMap" class="chart-box"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CAPACITY STEP RESPONSE (S2 & S2b) -->
+    <div class="sec-head" id="sec-capacity">
+      <div class="sec-title-row">
+        <span class="sec-icon-badge"><img class="asset-img" src="$asset_icon_capacity" alt="Capacity Loop v2" /></span>
+        <div>
+          <h2>Capacity Loop v2: Step Response (S2) &amp; Variable LTE/5G Walk (S2b)</h2>
+          <div class="sec-sub">Dual-synchronized time series comparing true ISP bottleneck capacity against shaper rate and interactive call added RTT.</div>
+        </div>
+      </div>
+      <span class="badge $primary_badge">LOOP 1 &middot; H1</span>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="s2Title">S2 (300 s Step: 100 &rarr; 20 &rarr; 100 Mbps): Rate Tracking &amp; Call Added RTT</h3>
+          <p class="card-sub" id="s2Sub">True ISP link drops at t=60 s and recovers at t=180 s &bull; Shaded band shows p25&ndash;p75 IQR across seeds &bull; Hover for synchronized values.</p>
+        </div>
+        <div class="card-badges" id="s2Badges"></div>
+      </div>
+      <div id="s2Controls" class="chart-toolbar"></div>
+      <div id="s2Chart" class="chart-box"></div>
+      <div id="s2Insight" class="insight-bar orange" style="display:none"></div>
+      <div id="s2TableWrap"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="s2bTitle">S2b (180 s Variable LTE/5G Walk: 20&ndash;100 Mbps): Adaptive Tracking vs Static CAKE</h3>
+          <p class="card-sub" id="s2bSub">5-second seeded random-walk capacity trace &bull; Shows why static A1 collapses into 137+ ms bufferbloat while A3b holds p50 near 3.5 ms.</p>
+        </div>
+        <div class="card-badges" id="s2bBadges"></div>
+      </div>
+      <div id="s2bControls" class="chart-toolbar"></div>
+      <div id="s2bChart" class="chart-box"></div>
+      <div id="s2bInsight" class="insight-bar" style="display:none"></div>
+      <div id="s2bTableWrap"></div>
+    </section>
+
+    <!-- SECTION 3: ROOT CAUSE (R1) & DO-NO-HARM GUARD (R2) -->
+    <div class="sec-head" id="sec-rootcause">
+      <div class="sec-title-row">
+        <span class="sec-icon-badge"><img class="asset-img" src="$asset_icon_guard" alt="Do-No-Harm Guard" /></span>
+        <div>
+          <h2>Root-Cause Discovery (R1) &amp; Live Do-No-Harm Guard Auto-Revert (R2)</h2>
+          <div class="sec-sub">Why static Bulk marks backfired by shifting congestion upstream into the ISP FIFO, and how dual-canary guarding stops it in ~4.1 s.</div>
+        </div>
+      </div>
+      <span class="badge $primary_badge">LOOP 2 + ASSURANCE</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="r1Title">R1 Root Cause: Static Bulk Marking Shifts Queue into Upstream ISP FIFO</h3>
+            <p class="card-sub" id="r1Sub">Upstream i-rtr TBF backlog (ms @ 25 Mbps) over 8 s + local CAKE drops vs ISP overlimits.</p>
+          </div>
+          <div class="card-badges" id="r1Badges"></div>
+        </div>
+        <div id="r1Chart" class="chart-box"></div>
+        <div id="r1AblTableWrap"></div>
+        <div id="r1Insight" class="insight-bar red" style="display:none"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="r2Title">R2 Do-No-Harm Guard (A3b): Dual-Canary Detection &amp; Auto-Revert</h3>
+            <p class="card-sub" id="r2Sub">Rolling 1 s added p95 RTT for In-Class call vs Best-Effort shadow canary against 30 ms SLO ceiling.</p>
+          </div>
+          <div class="card-badges" id="r2Badges"></div>
+        </div>
+        <div id="r2Chart" class="chart-box"></div>
+        <div id="r2Insight" class="insight-bar orange" style="display:none"></div>
+      </section>
+    </div>
+
+    <!-- SECTION 4: S1x PAIRED SEEDS & STATISTICAL FOREST PLOT -->
+    <div class="sec-head" id="sec-stats">
+      <div>
+        <h2>Paired Experimental Rigour: S1x Per-Seed Trajectories &amp; Bootstrap Forest Plot</h2>
+        <div class="sec-sub">Complete paired evidence across prereg-v1 (n=10), prereg-v3 (n=8), and prereg-v4 (n=8) &mdash; including the honest H2 FAIL driven by Seed 108.</div>
+      </div>
+      <span class="badge $primary_badge">WILCOXON + HOLM + BOOTSTRAP</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="s1xTitle">S1x Paired Arm Distributions (Added Call p99 RTT, Seeds 101&ndash;110)</h3>
+            <p class="card-sub">Hover any seed dot to trace that exact seed across all 6 arms; IQR box + median bar overlaid.</p>
+          </div>
+          <div class="card-badges" id="s1xBadges"></div>
+        </div>
+        <div id="s1xChart" class="chart-box"></div>
+        <div id="s1xInsight" class="insight-bar warn" style="display:none"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Paired Effect Sizes (% Change &amp; 95% Bootstrap CIs) Across Pre-Reg Gates</h3>
+            <p class="card-sub">Negative % = latency / delay reduction (better); Positive % on Sat-Jain = fairness rescue.</p>
+          </div>
+          <div class="card-badges"><span class="badge $primary_badge">10,000 BOOTSTRAP</span></div>
+        </div>
+        <div id="forestChart" class="chart-box"></div>
+      </section>
+    </div>
+
+    <!-- SECTION 5: FAIRNESS (S3-LITE), INTENT LEASE (S4), CAKE ABLATIONS (R11) -->
+    <div class="sec-head" id="sec-fairness">
+      <div class="sec-title-row">
+        <span class="sec-icon-badge"><img class="asset-img" src="$asset_icon_intent" alt="Intent Leases and Classifier" /></span>
+        <div>
+          <h2>Multi-Host Fairness (S3-lite), Live Intent Leases (S4) &amp; CAKE Parameter Sweep (R11)</h2>
+          <div class="sec-sub">Demand-normalized satisfaction, max-min fair target adherence, conntrack->IFB tin enforcement, and tc-cake(8) option sensitivity.</div>
+        </div>
+      </div>
+      <span class="badge $primary_badge">H3 + C2 DATAPLANE</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="s3BarTitle">S3-lite Multi-Client Throughput vs Max-Min Fair Targets</h3>
+            <p class="card-sub">ABR1 (3M), ABR2 (6M), ABR3 (12M &rarr; 7.375M), Updater (25M &rarr; 7.375M) on 23.75 Mbps shaper.</p>
+          </div>
+          <div class="card-badges" id="s3Badges"></div>
+        </div>
+        <div id="s3BarChart" class="chart-box"></div>
+        <div id="s3Insight" class="insight-bar" style="display:none"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Fairness vs Full-15s Gamer Latency Trade-Off (All Paired Runs)</h3>
+            <p class="card-sub">Transparently visualizes A3b's fairness rescue (Jain &ge; 0.95) alongside its 4.1 s pre-revert gamer tail cost.</p>
+          </div>
+          <div class="card-badges" id="s3ScatBadges"></div>
+        </div>
+        <div id="s3ScatterChart" class="chart-box"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="s4Title">S4 Live Intent Lease: CAKE diffserv4 Tin Counters (Before vs After)</h3>
+            <p class="card-sub">Verifies pre-NAT download restoration via <code>tc ct &rarr; ctinfo cpmark &rarr; mirred &rarr; ifb-wan</code>.</p>
+          </div>
+          <div class="card-badges" id="s4Badges"></div>
+        </div>
+        <div id="s4Chart" class="chart-box"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="r11Title">R11 CAKE Parameter Sensitivity (Added p50 &rarr; p95 &rarr; p99 RTT &amp; Drops)</h3>
+            <p class="card-sub">Exploratory S1x seed 1 ablation showing rtt 20ms &amp; upstream ack-filter gains vs oceanic mismatch.</p>
+          </div>
+          <div class="card-badges" id="r11Badges"></div>
+        </div>
+        <div id="r11Chart" class="chart-box"></div>
+      </section>
+    </div>
+
+    <!-- SECTION 6: SAFETY, COST, CLASSIFIER GATE & 10 OPERATIONAL PANELS -->
+    <div class="sec-head" id="sec-safety">
+      <div class="sec-title-row">
+        <span class="sec-icon-badge"><img class="asset-img" src="$asset_icon_watchdog" alt="Watchdog Safety" /></span>
+        <div>
+          <h2>Fault Safety (S5 / F1&ndash;F4 / S6), Compute Cost (VM vs S7), Classifier Gate (D1 / D2) &amp; 10 Metric Panels</h2>
+          <div class="sec-sub">Separate-PID watchdog recovery, IPv6 NDP reachability under saturation, VM resource footprint, and non-circular classifier boundary.</div>
+        </div>
+      </div>
+      <span class="badge $primary_badge">H4 + H5 BOUNDARY</span>
+    </div>
+
+    <div class="grid-3">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Watchdog S5 kill -9, F1&ndash;F4 Faults &amp; S6 IPv6 NDP</h3>
+            <p class="card-sub">Measured restoration latency and fault gate compliance.</p>
+          </div>
+          <div class="card-badges" id="safBadges"></div>
+        </div>
+        <div id="safetyGates"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Controller CPU &amp; RSS Cost (VM x86_64 Only)</h3>
+            <p class="card-sub">Measured via <code>getrusage(RUSAGE_CHILDREN)</code>; physical router S7 remains blocked.</p>
+          </div>
+          <div class="card-badges" id="costBadges"></div>
+        </div>
+        <div id="costChart" class="chart-box"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Classifier B1 Overhead (D1) &amp; D2 Capture Gate</h3>
+            <p class="card-sub">No empirical D2/D3 accuracy claim; tc-eBPF map attach is PLANNED.</p>
+          </div>
+          <div class="card-badges" id="clfBadges"></div>
+        </div>
+        <div id="clfChart"></div>
+      </section>
+    </div>
+
+    <h3 style="margin: 12px 0 10px 0; font-size: 14px;">10 Operational Telemetry Panels (6 Metric Families + Control / Policy / Safety / Cost)</h3>
+    <div class="panel-grid" id="panelsGrid">$panels_html</div>
+
+    <!-- SECTION 7: PER-RUN EXPLORER & SCOPE DISCLOSURES -->
+    <div class="sec-head" id="sec-explorer">
+      <div>
+        <h2>Per-Run Artifact Explorer &amp; Provenance Ledger</h2>
+        <div class="sec-sub">Filter by scenario, arm, or safety verdict; click any column header to sort numerically.</div>
+      </div>
+      <span class="badge $primary_badge">$run_count ARTIFACTS</span>
+    </div>
+
+    <section class="card">
       <div class="filters">
-        <button class="btn active" onclick="filterScen('ALL', this)">All ($run_count)</button>
-        <button class="btn" onclick="filterScen('S2', this)">S2 Step (300s)</button>
-        <button class="btn" onclick="filterScen('S2b', this)">S2b LTE Walk</button>
-        <button class="btn" onclick="filterScen('S1x', this)">S1x Paired</button>
-        <button class="btn" onclick="filterScen('S3-lite', this)">S3-lite Fairness</button>
-        <button class="btn" onclick="filterScen('S6-NDP', this)">S6 IPv6 NDP</button>
-        <button class="btn" onclick="filterScen('R11', this)">R11 CAKE</button>
-        <input class="search" type="text" id="runSearch" placeholder="Filter by run id / arm / seed..." oninput="applyFilters()" />
+        <button class="btn active" type="button" onclick="filterScen('ALL', this)">All (<span id="visCount">$run_count</span>)</button>
+        <button class="btn" type="button" onclick="filterScen('S2', this)">S2 Step</button>
+        <button class="btn" type="button" onclick="filterScen('S2b', this)">S2b LTE Walk</button>
+        <button class="btn" type="button" onclick="filterScen('S1x', this)">S1x Paired</button>
+        <button class="btn" type="button" onclick="filterScen('S3-lite', this)">S3-lite</button>
+        <button class="btn" type="button" onclick="filterScen('S6-NDP', this)">S6 IPv6 NDP</button>
+        <button class="btn" type="button" onclick="filterScen('R11', this)">R11 CAKE</button>
+        <button class="btn" type="button" onclick="filterScen('CPU-cost', this)">CPU Cost</button>
+        <select class="ctrl-select" id="armFilter" onchange="applyFilters()" aria-label="Filter by Arm">
+          <option value="ALL">All Arms</option>
+          <option value="A3b">A3b (Guard)</option>
+          <option value="A3">A3</option>
+          <option value="A2s">A2s</option>
+          <option value="A2">A2 (cake-autorate)</option>
+          <option value="A1s">A1s</option>
+          <option value="A1">A1</option>
+          <option value="A0">A0</option>
+        </select>
+        <select class="ctrl-select" id="safetyFilter" onchange="applyFilters()" aria-label="Filter by Safety Verdict">
+          <option value="ALL">All Verdicts</option>
+          <option value="REVERT">REVERT only</option>
+          <option value="ACCEPT">ACCEPT only</option>
+        </select>
+        <input class="search" type="text" id="runSearch" placeholder="Search run_id / seed / label..." oninput="applyFilters()" />
       </div>
       <div class="table-scroll">
         <table id="runsTable">
-          <thead><tr><th>Run ID</th><th>Label</th><th>Scenario</th><th>Arm</th><th>Seed</th><th>Added p99 (ms)</th><th>Goodput (Mbps)</th><th>Jitter p95</th><th>Loss</th><th>Jain</th><th>Safety</th></tr></thead>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="sortTable(0, false)">Run ID</th>
+              <th class="sortable" onclick="sortTable(1, false)">Label</th>
+              <th class="sortable" onclick="sortTable(2, false)">Scenario</th>
+              <th class="sortable" onclick="sortTable(3, false)">Arm</th>
+              <th class="sortable num" onclick="sortTable(4, true)">Seed</th>
+              <th class="sortable num" onclick="sortTable(5, true)">Added p99</th>
+              <th class="sortable num" onclick="sortTable(6, true)">DL Mbps</th>
+              <th class="sortable num" onclick="sortTable(7, true)">Jitter</th>
+              <th class="sortable num" onclick="sortTable(8, true)">Loss %</th>
+              <th class="sortable num" onclick="sortTable(9, true)">Jain</th>
+              <th class="sortable" onclick="sortTable(10, false)">Safety</th>
+            </tr>
+          </thead>
           <tbody>$runs_rows</tbody>
         </table>
       </div>
     </section>
 
     <section class="card">
-      <h2>Scope Boundaries, Root-Cause Disclosures &amp; Emulation Cards</h2>
-      <ul>
-        <li><strong>Ingress IFB shaping:</strong> runs post-ISP queue and relies on responsive congestion control (TCP); non-responsive floods remain subject to upstream FIFO queuing (demonstrated in R1 <code>T0 Bulk</code> vs <code>i-rtr</code> TBF findings).</li>
-        <li><strong>Emulation boundary:</strong> Wired Linux network namespaces + TBF/netem (<code>EMULATED</code>); no Wi-Fi airtime claims and physical router CPU validation (<code>S7</code>) remains blocked/untested without sudo/hardware.</li>
-        <li><strong>Classifier boundary:</strong> Rules-based <code>B1</code> + user-space 8-bin extractor is unit-tested only; no empirical D2/D3 accuracy claim until human D2 captures reach target flow counts; <code>tc-eBPF</code> map attach is <code>PLANNED</code> (<code>EPERM</code> when <code>unprivileged_bpf_disabled=2</code>).</li>
-        <li><strong>Pre-registration integrity:</strong> <code>prereg-v1</code> S1x <code>n=10</code> reports honest <code>H2 FAIL (Holm p=0.08398)</code>; <code>prereg-v3</code> S2 <code>n=8</code> reports <code>H1 PASS</code> retaining Seed 208 (97.3 s VM suspend flagged).</li>
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Scope Boundaries, Limitations &amp; Captured Emulation Cards</h3>
+          <p class="card-sub">Explicit scientific boundaries enforced across all HARP-QoS claims.</p>
+        </div>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Ingress IFB shaping:</strong> runs post-ISP queue and relies on responsive congestion control (TCP); non-responsive floods remain subject to upstream FIFO queuing (proven in R1 <code>T0 Bulk</code> vs <code>i-rtr</code> TBF backlog findings).</li>
+        <li><strong>Emulation boundary:</strong> Wired Linux network namespaces + TBF/netem (<code>EMULATED</code>); no Wi-Fi airtime claims, and physical router CPU validation (<code>S7</code>) remains blocked/untested without sudo/router hardware.</li>
+        <li><strong>Classifier boundary:</strong> Rules-based <code>B1</code> + user-space 8-bin extractor is unit-tested only; no empirical D2/D3 accuracy claim until live D2 captures meet class counts; <code>tc-eBPF</code> map attach is <code>PLANNED</code> (<code>EPERM</code> under <code>unprivileged_bpf_disabled=2</code>).</li>
+        <li><strong>Pre-registration integrity:</strong> <code>prereg-v1</code> S1x <code>n=10</code> reports honest <code>H2 FAIL (Holm p=0.08398)</code>; <code>prereg-v3</code> S2/S2b <code>n=8</code> retains VM suspend seeds <code>208</code> (97.3 s) and <code>210</code> (987.6 s) without post-hoc exclusion.</li>
       </ul>
       <details style="margin-top: 12px;">
         <summary>Inspect Captured Emulation Cards ($run_count runs)</summary>
         <pre>$emulation_cards</pre>
       </details>
     </section>
-  </div>
+  </main>
+
+  <script id="harpData" type="application/json">$payload_json</script>
   <script>
+  (function() {
+    var D = {};
+    try {
+      D = JSON.parse(document.getElementById('harpData').textContent || '{}');
+    } catch (e) { D = {}; }
+
+    var ARM_COLORS = {
+      CAP: '#1e293b',
+      A3b: '#f38020',
+      A3: '#2563eb',
+      A2: '#d97706',
+      A1: '#059669',
+      A1s: '#7c3aed',
+      A2s: '#4f46e5',
+      A0: '#dc2626',
+      GP: '#0284c7'
+    };
+    var ARM_LABELS = {
+      CAP: 'True ISP Capacity',
+      A3b: 'A3b (HARP + Guard)',
+      A3: 'A3 (HARP Cap v2)',
+      A2: 'A2 (cake-autorate)',
+      A1: 'A1 (Static CAKE)',
+      A1s: 'A1s (Static Marks)',
+      A2s: 'A2s (CA + Marks)',
+      A0: 'A0 (Unmanaged FIFO)',
+      GP: 'A3b Goodput'
+    };
+
+    function cVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+    function armColor(k) {
+      if (k === 'CAP') return cVar('--cap-line') || '#1e293b';
+      return ARM_COLORS[k] || '#64748b';
+    }
+
+    var NS = 'http://www.w3.org/2000/svg';
+    function svgEl(tag, attrs, text) {
+      var el = document.createElementNS(NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function(k) {
+          if (attrs[k] !== null && attrs[k] !== undefined) el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function clearEl(id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = '';
+      return el;
+    }
+
+    function emptyBox(id, msg) {
+      var el = clearEl(id);
+      if (!el) return;
+      var box = document.createElement('div');
+      box.className = 'empty-chart';
+      box.textContent = msg || 'NO MEASURED DATA ON DISK';
+      el.appendChild(box);
+    }
+
+    function niceTicks(minV, maxV, count) {
+      if (!(maxV > minV)) { maxV = minV + 1; }
+      var span = maxV - minV;
+      var rawStep = span / Math.max(2, count - 1);
+      var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      var norm = rawStep / mag;
+      var step = norm <= 1 ? 1 * mag : norm <= 2 ? 2 * mag : norm <= 5 ? 5 * mag : 10 * mag;
+      var lo = Math.floor(minV / step) * step;
+      var hi = Math.ceil(maxV / step) * step;
+      var ticks = [];
+      for (var v = lo; v <= hi + step * 0.01; v += step) {
+        ticks.push(Number(v.toFixed(6)));
+      }
+      return { min: lo, max: hi, ticks: ticks };
+    }
+
+    var tip = document.getElementById('chartTip');
+    function showTip(evt, title, rows) {
+      if (!tip) return;
+      var html = '<div class="tip-title">' + title + '</div>';
+      rows.forEach(function(r) {
+        var dot = r.color ? '<span class="swatch" style="background:' + r.color + '"></span>' : '';
+        html += '<div class="tip-row"><span class="tip-lbl">' + dot + r.label + '</span><strong>' + r.value + '</strong></div>';
+      });
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      var pad = 14;
+      var w = tip.offsetWidth || 220;
+      var h = tip.offsetHeight || 120;
+      var x = evt.clientX + pad;
+      var y = evt.clientY + pad;
+      if (x + w > window.innerWidth - 10) x = evt.clientX - w - pad;
+      if (y + h > window.innerHeight - 10) y = evt.clientY - h - pad;
+      tip.style.left = Math.max(8, x) + 'px';
+      tip.style.top = Math.max(8, y) + 'px';
+    }
+    function hideTip() { if (tip) tip.style.display = 'none'; }
+
+    // Theme toggle
+    window.toggleTheme = function() {
+      var cur = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('harp_theme', next); } catch (e) {}
+      var btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = next === 'dark' ? 'Light Radar' : 'Dark NOC';
+      renderAllCharts();
+    };
+    try {
+      var saved = localStorage.getItem('harp_theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        var tb = document.getElementById('themeToggle');
+        if (tb) tb.textContent = 'Light Radar';
+      }
+    } catch (e) {}
+
+    // ------------------------------------------------------------------
+    // 0. Interactive Architecture Pipeline Schematic
+    // ------------------------------------------------------------------
+    function renderArchMap() {
+      var host = clearEl('archMap');
+      if (!host) return;
+      var svg = svgEl('svg', { viewBox: '0 0 1160 220', role: 'img', 'aria-label': 'HARP-QoS Packet and Control Pipeline' });
+      var gridCol = cVar('--border-strong');
+      var surfAlt = cVar('--surface-alt');
+      var surf = cVar('--surface');
+      var ink = cVar('--ink');
+      var muted = cVar('--muted');
+      var orange = cVar('--orange');
+      var blue = cVar('--blue');
+      var emerald = cVar('--emerald');
+      var red = cVar('--red');
+
+      // Lane backgrounds
+      svg.appendChild(svgEl('rect', { x: 8, y: 8, width: 1144, height: 92, rx: 8, fill: surfAlt, stroke: gridCol }));
+      svg.appendChild(svgEl('text', { x: 20, y: 26, fill: muted, 'font-size': 10.5, 'font-weight': 700 }, 'DATA PLANE (T5 / T6) · LINUX NAMESPACE KERNEL PIPELINE'));
+      svg.appendChild(svgEl('rect', { x: 8, y: 114, width: 1144, height: 96, rx: 8, fill: surfAlt, stroke: gridCol }));
+      svg.appendChild(svgEl('text', { x: 20, y: 132, fill: muted, 'font-size': 10.5, 'font-weight': 700 }, 'CONTROL & ASSURANCE PLANES (T1 - T4) · SEPARATED CAPACITY & POLICY LOOPS'));
+
+      var nodes = [
+        { x: 20, y: 36, w: 175, h: 52, title: 'LAN Hosts (h1..h3)', sub: 'Call, Gamer, 8-flow Bulk', stroke: emerald, panels: ['fairness', 'throughput'] },
+        { x: 225, y: 36, w: 205, h: 52, title: 'nftables + conntrack', sub: 'B1 + class lease -> ct mark', stroke: blue, panels: ['policy_intent', 'loss'] },
+        { x: 460, y: 36, w: 205, h: 52, title: 'r-wan Egress CAKE', sub: 'diffserv4 dual-srchost nat', stroke: orange, panels: ['queue_depth', 'latency', 'jitter'] },
+        { x: 695, y: 36, w: 195, h: 52, title: 'Emulated ISP (TBF)', sub: 'netem + FIFO bottleneck', stroke: red, panels: ['latency', 'loss'] },
+        { x: 920, y: 36, w: 220, h: 52, title: 'ctinfo -> ifb-wan CAKE', sub: 'ct -> cpmark -> mirred ingress', stroke: orange, panels: ['queue_depth', 'throughput', 'fairness'] },
+
+        { x: 20, y: 144, w: 260, h: 54, title: 'Loop 1: Capacity v2 (capacity.py)', sub: '20 Hz 3-reflector probes -> tc change', stroke: orange, panels: ['control_state', 'latency', 'throughput'] },
+        { x: 305, y: 144, w: 260, h: 54, title: 'Loop 2: Intent API & B1 Classifier', sub: '0600 token, TTL, 8-bin hist, UNKNOWN', stroke: blue, panels: ['policy_intent'] },
+        { x: 590, y: 144, w: 270, h: 54, title: 'DoNoHarmGuard (verifier.py)', sub: 'Dual canary p95<=30ms -> revoke ct mark', stroke: orange, panels: ['safety', 'latency'] },
+        { x: 885, y: 144, w: 255, h: 54, title: 'Separate-PID Watchdog', sub: '1 Hz heartbeat, 10s confirm, B_safe', stroke: red, panels: ['safety', 'cost'] }
+      ];
+
+      // Arrows on top row
+      [195, 430, 665, 890].forEach(function(ax) {
+        svg.appendChild(svgEl('line', { x1: ax + 2, y1: 62, x2: ax + 26, y2: 62, stroke: muted, 'stroke-width': 2 }));
+        svg.appendChild(svgEl('polygon', { points: (ax + 28) + ',62 ' + (ax + 21) + ',58 ' + (ax + 21) + ',66', fill: muted }));
+      });
+      // Vertical coupling arrow between Control and Data plane
+      svg.appendChild(svgEl('line', { x1: 562, y1: 88, x2: 562, y2: 142, stroke: orange, 'stroke-width': 1.6, 'stroke-dasharray': '4,3' }));
+      svg.appendChild(svgEl('line', { x1: 327, y1: 88, x2: 435, y2: 142, stroke: blue, 'stroke-width': 1.6, 'stroke-dasharray': '4,3' }));
+
+      nodes.forEach(function(n) {
+        var g = svgEl('g', { class: 'pipe-node' });
+        g.appendChild(svgEl('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 6, fill: surf, stroke: n.stroke, 'stroke-width': 1.6 }));
+        g.appendChild(svgEl('text', { x: n.x + 10, y: n.y + 21, fill: ink, 'font-size': 12, 'font-weight': 700 }, n.title));
+        g.appendChild(svgEl('text', { x: n.x + 10, y: n.y + 39, fill: muted, 'font-size': 10.1, 'font-family': 'ui-monospace,monospace' }, n.sub));
+        g.addEventListener('mouseenter', function(evt) {
+          document.querySelectorAll('.panel-card').forEach(function(pc) {
+            pc.classList.toggle('hl', n.panels.indexOf(pc.getAttribute('data-panel')) !== -1);
+          });
+          showTip(evt, n.title, [{ label: 'Attached metric panels', value: n.panels.join(', '), color: n.stroke }]);
+        });
+        g.addEventListener('mouseleave', function() {
+          document.querySelectorAll('.panel-card').forEach(function(pc) { pc.classList.remove('hl'); });
+          hideTip();
+        });
+        g.addEventListener('click', function() {
+          var el = document.querySelector('[data-panel="' + n.panels[0] + '"]');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        svg.appendChild(g);
+      });
+      host.appendChild(svg);
+    }
+
+    // ------------------------------------------------------------------
+    // 1 & 2. S2 & S2b Dual-Synchronized Step Response Charts
+    // ------------------------------------------------------------------
+    var stepState = {
+      S2: { seed: 'AGG', logY: false, visible: { CAP: true, A3b: true, A3: true, A2: true, A1: true, GP: false } },
+      S2b: { seed: 'AGG', logY: false, visible: { CAP: true, A3b: true, A2: true, A1: true, GP: false } }
+    };
+
+    function renderStepModule(ds, scenKey, prefix) {
+      if (!ds || !ds.t_axis || !ds.t_axis.length) {
+        emptyBox(prefix + 'Chart', 'NO MEASURED DATA ON DISK');
+        return;
+      }
+      var st = stepState[scenKey];
+      var badgesEl = document.getElementById(prefix + 'Badges');
+      if (badgesEl) {
+        badgesEl.innerHTML = '<span class="badge ' + ds.label + '">' + ds.label + '</span>' +
+          '<span class="badge PENDING">n=' + ds.seeds.length + ' seeds (' + ds.seeds[0] + '..' + ds.seeds[ds.seeds.length - 1] + ')</span>';
+      }
+
+      // Controls
+      var ctrl = clearEl(prefix + 'Controls');
+      if (ctrl) {
+        var left = document.createElement('div');
+        left.className = 'ctrl-group';
+        var lbl = document.createElement('span');
+        lbl.className = 'ctrl-label';
+        lbl.textContent = 'View:';
+        left.appendChild(lbl);
+
+        var sel = document.createElement('select');
+        sel.className = 'ctrl-select';
+        var optAgg = document.createElement('option');
+        optAgg.value = 'AGG';
+        optAgg.textContent = 'Aggregate (n=' + ds.seeds.length + ' Median + IQR)';
+        sel.appendChild(optAgg);
+        ds.seeds.forEach(function(s) {
+          var o = document.createElement('option');
+          o.value = String(s);
+          var gaps = ds.per_seed[String(s)] && ds.per_seed[String(s)].vm_gaps ? ds.per_seed[String(s)].vm_gaps : {};
+          var gKeys = Object.keys(gaps);
+          o.textContent = 'Seed ' + s + (gKeys.length ? ' [VM gap: ' + gKeys[0] + ' ' + gaps[gKeys[0]] + 's]' : '');
+          sel.appendChild(o);
+        });
+        sel.value = st.seed;
+        sel.onchange = function() { st.seed = sel.value; drawStepChart(ds, scenKey, prefix); };
+        left.appendChild(sel);
+
+        var scaleBtn = document.createElement('button');
+        scaleBtn.type = 'button';
+        scaleBtn.className = 'btn' + (st.logY ? ' active' : '');
+        scaleBtn.textContent = st.logY ? 'RTT Scale: Log10' : 'RTT Scale: Linear';
+        scaleBtn.onclick = function() { st.logY = !st.logY; renderStepModule(ds, scenKey, prefix); };
+        left.appendChild(scaleBtn);
+        ctrl.appendChild(left);
+
+        var right = document.createElement('div');
+        right.className = 'ctrl-group';
+        var keys = ['CAP'].concat(ds.arms.slice().reverse());
+        if (ds.arms.indexOf('A3b') !== -1) keys.push('GP');
+        keys.forEach(function(k) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'series-chip' + (st.visible[k] ? '' : ' off');
+          var sw = k === 'CAP' ? '<span class="swatch-dash"></span>' : '<span class="swatch" style="background:' + armColor(k) + '"></span>';
+          chip.innerHTML = sw + '<span>' + (ARM_LABELS[k] || k) + '</span>';
+          chip.onclick = function() { st.visible[k] = !st.visible[k]; renderStepModule(ds, scenKey, prefix); };
+          right.appendChild(chip);
+        });
+        ctrl.appendChild(right);
+      }
+
+      drawStepChart(ds, scenKey, prefix);
+
+      // Scorecard Table
+      var tblHost = clearEl(prefix + 'TableWrap');
+      if (tblHost && ds.scorecard && ds.scorecard.length) {
+        var html = '<table><thead><tr>' +
+          '<th>Arm</th><th class="num">n</th><th class="num">Goodput (Mbps)</th><th class="num">Util</th>' +
+          (scenKey === 'S2' ? '<th class="num">Down Stay-2s (s)</th><th class="num">Up 90% R* (s)</th>' : '') +
+          '<th class="num">Added p50 (ms)</th><th class="num">Added p95 (ms)</th><th class="num">Added p99 (ms)</th>' +
+          '<th class="num">Excess Delay Int (ms*s)</th><th class="num">Loss %</th><th class="num">Revoked</th>' +
+          '</tr></thead><tbody>';
+        ds.scorecard.forEach(function(r) {
+          html += '<tr>' +
+            '<td><span class="arm-pill arm-' + r.arm + '">' + r.arm + '</span></td>' +
+            '<td class="num">' + r.n + '</td>' +
+            '<td class="num">' + (r.dl_mbps !== null ? r.dl_mbps.toFixed(2) : 'n/a') + '</td>' +
+            '<td class="num">' + (r.util !== null ? (r.util * 100).toFixed(1) + '%' : 'n/a') + '</td>' +
+            (scenKey === 'S2'
+              ? '<td class="num">' + (r.down_stay2s_s !== null ? r.down_stay2s_s.toFixed(2) : 'N/A') + '</td>' +
+                '<td class="num">' + (r.up_to_90_s !== null ? r.up_to_90_s.toFixed(2) : 'N/A') + '</td>'
+              : '') +
+            '<td class="num">' + (r.added_p50_ms !== null ? r.added_p50_ms.toFixed(2) : 'n/a') + '</td>' +
+            '<td class="num">' + (r.added_p95_ms !== null ? r.added_p95_ms.toFixed(2) : 'n/a') + '</td>' +
+            '<td class="num">' + (r.added_p99_ms !== null ? r.added_p99_ms.toFixed(2) : 'n/a') + '</td>' +
+            '<td class="num"><strong>' + (r.ex_int_ms_s !== null ? r.ex_int_ms_s.toFixed(0) : 'n/a') + '</strong></td>' +
+            '<td class="num">' + (r.loss_pct !== null ? r.loss_pct.toFixed(2) + '%' : 'n/a') + '</td>' +
+            '<td class="num">' + r.revoked + '/' + r.n + '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        tblHost.innerHTML = html;
+      }
+
+      // Dynamic Insight Callout strictly from scorecard values
+      var ins = document.getElementById(prefix + 'Insight');
+      if (ins && ds.scorecard) {
+        var map = {};
+        ds.scorecard.forEach(function(r) { map[r.arm] = r; });
+        var msgs = [];
+        if (scenKey === 'S2' && map.A3b && map.A2) {
+          var s2f = (D.s1x_stats && D.s1x_stats.forest) ? D.s1x_stats.forest.find(function(x) { return x.group.indexOf('S2 ') === 0 && x.contrast.indexOf('A3b vs A2 (Excess') === 0; }) : null;
+          var pctEx = s2f ? s2f.pct_change.toFixed(1) : (map.A2.ex_int_ms_s ? ((map.A3b.ex_int_ms_s / map.A2.ex_int_ms_s - 1) * 100).toFixed(1) : 'n/a');
+          msgs.push('<strong>Empirical S2 takeaway:</strong> <code>A3b</code> drops into the 20 Mbps band in <strong>' + map.A3b.down_stay2s_s + ' s</strong> (vs <code>A2</code> ' + map.A2.down_stay2s_s + ' s), cuts excess delay integral by <strong>' + pctEx + '%</strong> (' + map.A3b.ex_int_ms_s + ' vs ' + map.A2.ex_int_ms_s + ' ms*s), and cuts loss from ' + map.A2.loss_pct + '% to ' + map.A3b.loss_pct + '%.');
+        } else if (scenKey === 'S2b' && map.A3b && map.A1) {
+          msgs.push('<strong>Empirical S2b takeaway:</strong> On a dynamic LTE/5G link, static <code>A1</code> suffers <strong>' + map.A1.added_p50_ms + ' ms</strong> median added RTT (' + map.A1.ex_int_ms_s + ' ms*s excess delay), while adaptive <code>A3b</code> keeps median added RTT at <strong>' + map.A3b.added_p50_ms + ' ms</strong> (' + map.A3b.ex_int_ms_s + ' ms*s).');
+        }
+        var flagged = [];
+        ds.seeds.forEach(function(s) {
+          var g = ds.per_seed[String(s)] && ds.per_seed[String(s)].vm_gaps;
+          if (g) Object.keys(g).forEach(function(a) { flagged.push('Seed ' + s + ' ' + a + ' (' + g[a] + 's VM suspend gap)'); });
+        });
+        if (flagged.length) msgs.push('<strong>Disclosed anomalies (all retained):</strong> ' + flagged.join('; ') + '.');
+        if (msgs.length) { ins.innerHTML = msgs.join(' '); ins.style.display = 'block'; }
+      }
+    }
+
+    function drawStepChart(ds, scenKey, prefix) {
+      var host = clearEl(prefix + 'Chart');
+      if (!host) return;
+      var st = stepState[scenKey];
+      var isAgg = st.seed === 'AGG';
+      var tAxis = ds.t_axis;
+      var n = tAxis.length;
+      var dur = ds.dur_s || (tAxis[n - 1] + (ds.bucket_s || 2));
+
+      var capSeries = isAgg ? ds.capacity_mbps : ((ds.per_seed[st.seed] && ds.per_seed[st.seed].capacity_mbps) || ds.capacity_mbps);
+
+      // Build series arrays
+      var rateSeries = {};
+      var rttSeries = {};
+      var iqrBand = null;
+      var gpArr = null;
+      var revTime = null;
+
+      ds.arms.forEach(function(a) {
+        if (isAgg) {
+          rateSeries[a] = ds.aggregate[a].rate_med;
+          rttSeries[a] = ds.aggregate[a].rtt_med;
+          if (a === 'A3b') {
+            iqrBand = { rLo: ds.aggregate[a].rate_p25, rHi: ds.aggregate[a].rate_p75, dLo: ds.aggregate[a].rtt_p25, dHi: ds.aggregate[a].rtt_p75 };
+            gpArr = ds.aggregate[a].gp_med;
+            revTime = ds.aggregate[a].median_revert_s;
+          }
+        } else {
+          var sObj = ds.per_seed[st.seed] && ds.per_seed[st.seed].arms[a];
+          rateSeries[a] = sObj ? sObj.rate_mbps : [];
+          rttSeries[a] = sObj ? sObj.added_p95_ms : [];
+          if (a === 'A3b' && sObj) {
+            gpArr = sObj.goodput_mbps;
+            revTime = sObj.revert_time_s;
+          }
+        }
+      });
+
+      var W = 1140, H = 430;
+      var L = 58, R = 24;
+      var topY0 = 24, topY1 = 196;
+      var botY0 = 238, botY1 = 398;
+      var plotW = W - L - R;
+
+      var xOf = function(t) { return L + (t / dur) * plotW; };
+
+      // Y scale top: Mbps
+      var maxMbps = 110;
+      [capSeries, gpArr].concat(ds.arms.map(function(a) { return rateSeries[a]; })).forEach(function(arr) {
+        if (!arr) return;
+        arr.forEach(function(v) { if (v !== null && v > maxMbps) maxMbps = v; });
+      });
+      var yTopScale = niceTicks(0, Math.min(160, maxMbps * 1.06), 5);
+      var yTop = function(v) { return topY1 - ((v - yTopScale.min) / (yTopScale.max - yTopScale.min)) * (topY1 - topY0); };
+
+      // Y scale bottom: Added RTT p95 (ms)
+      var maxRtt = 45;
+      ds.arms.forEach(function(a) {
+        if (!st.visible[a] || !rttSeries[a]) return;
+        rttSeries[a].forEach(function(v) { if (v !== null && v > maxRtt) maxRtt = v; });
+      });
+      maxRtt = Math.min(340, Math.max(40, maxRtt * 1.08));
+      var yBotScale = st.logY ? { min: 0, max: Math.log10(1 + maxRtt), ticks: [0, 5, 15, 30, 80, 200, 300].filter(function(x) { return x <= maxRtt * 1.1; }) } : niceTicks(0, maxRtt, 5);
+      var yBot = function(v) {
+        var vv = Math.max(0, v);
+        if (st.logY) {
+          return botY1 - (Math.log10(1 + vv) / Math.max(0.1, yBotScale.max)) * (botY1 - botY0);
+        }
+        return botY1 - ((vv - yBotScale.min) / (yBotScale.max - yBotScale.min)) * (botY1 - botY0);
+      };
+
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': scenKey + ' Time-Series' });
+      var gridCol = cVar('--grid');
+      var muted = cVar('--muted');
+      var ink = cVar('--ink');
+
+      // Titles for top & bottom panes
+      svg.appendChild(svgEl('text', { x: L, y: 14, fill: ink, 'font-size': 11.5, 'font-weight': 700 }, 'A. ISP Link Capacity vs CAKE Shaper Rate (Mbps)'));
+      svg.appendChild(svgEl('text', { x: L, y: 226, fill: ink, 'font-size': 11.5, 'font-weight': 700 }, 'B. Call Canary Added RTT p95 (ms)' + (st.logY ? ' [Log10(1+ms)]' : '')));
+
+      // Grid & ticks Top
+      yTopScale.ticks.forEach(function(tk) {
+        var yy = yTop(tk);
+        svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: gridCol, 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: L - 8, y: yy + 3.5, fill: muted, 'font-size': 10.5, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+
+      // Grid & ticks Bottom
+      yBotScale.ticks.forEach(function(tk) {
+        var yy = yBot(tk);
+        svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: gridCol, 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: L - 8, y: yy + 3.5, fill: muted, 'font-size': 10.5, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+
+      // X ticks
+      var xStep = dur >= 240 ? 60 : 30;
+      for (var xt = 0; xt <= dur + 0.1; xt += xStep) {
+        var xx = xOf(xt);
+        svg.appendChild(svgEl('line', { x1: xx, y1: topY0, x2: xx, y2: topY1, stroke: gridCol, 'stroke-width': 0.8, 'stroke-dasharray': '2,3' }));
+        svg.appendChild(svgEl('line', { x1: xx, y1: botY0, x2: xx, y2: botY1, stroke: gridCol, 'stroke-width': 0.8, 'stroke-dasharray': '2,3' }));
+        svg.appendChild(svgEl('text', { x: xx, y: botY1 + 16, fill: muted, 'font-size': 10.5, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, xt + 's'));
+      }
+
+      function addSvgPill(parent, x, y, txt, col, anchor) {
+        var tw = txt.length * 6.0 + 10;
+        var rx = anchor === 'end' ? (x - tw + 4) : (x - 4);
+        parent.appendChild(svgEl('rect', { x: rx, y: y - 10, width: tw, height: 13.5, rx: 3, fill: cVar('--surface'), opacity: 0.92, stroke: col, 'stroke-width': 0.6 }));
+        parent.appendChild(svgEl('text', { x: x, y: y, fill: col, 'font-size': 9.8, 'font-weight': 700, 'text-anchor': anchor || 'start', 'font-family': 'ui-monospace,monospace' }, txt));
+      }
+
+      // Event annotations for S2
+      if (scenKey === 'S2') {
+        [
+          { t: 60, lbl: 't=60s ISP 100->20M', col: cVar('--red') },
+          { t: 180, lbl: 't=180s ISP 20->100M', col: cVar('--emerald') }
+        ].forEach(function(ev) {
+          var ex = xOf(ev.t);
+          svg.appendChild(svgEl('line', { x1: ex, y1: topY0, x2: ex, y2: botY1, stroke: ev.col, 'stroke-width': 1.2, 'stroke-dasharray': '4,3', opacity: 0.75 }));
+          addSvgPill(svg, ex + 5, topY0 + 11, ev.lbl, ev.col, 'start');
+        });
+      }
+      if (revTime !== null && revTime > 0 && revTime < dur) {
+        var rx = xOf(revTime);
+        svg.appendChild(svgEl('line', { x1: rx, y1: botY0, x2: rx, y2: botY1, stroke: armColor('A3b'), 'stroke-width': 1.3, 'stroke-dasharray': '3,3' }));
+        addSvgPill(svg, rx + 5, botY0 + 11, 'A3b Guard Revert @' + revTime + 's', armColor('A3b'), 'start');
+      }
+
+      // 30 ms SLO reference on bottom plot
+      if (30 <= maxRtt) {
+        var sloY = yBot(30);
+        svg.appendChild(svgEl('line', { x1: L, y1: sloY, x2: W - R, y2: sloY, stroke: cVar('--red'), 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.65 }));
+        addSvgPill(svg, W - R - 4, sloY - 4, '30 ms Guard Ceiling', cVar('--red'), 'end');
+      }
+
+      function buildPath(arr, yFn, stepMode) {
+        var d = '';
+        var prevY = null;
+        for (var i = 0; i < n; i++) {
+          var v = arr[i];
+          if (v === null || v === undefined) { prevY = null; continue; }
+          var px = xOf(tAxis[i]).toFixed(1);
+          var py = yFn(v).toFixed(1);
+          if (prevY === null) {
+            d += 'M' + px + ',' + py;
+          } else if (stepMode) {
+            d += 'H' + px + 'V' + py;
+          } else {
+            d += 'L' + px + ',' + py;
+          }
+          prevY = py;
+        }
+        return d;
+      }
+
+      function buildBand(loArr, hiArr, yFn) {
+        var ptsTop = [];
+        var ptsBot = [];
+        for (var i = 0; i < n; i++) {
+          if (loArr[i] === null || hiArr[i] === null || loArr[i] === undefined || hiArr[i] === undefined) continue;
+          var px = xOf(tAxis[i]).toFixed(1);
+          ptsTop.push(px + ',' + yFn(hiArr[i]).toFixed(1));
+          ptsBot.unshift(px + ',' + yFn(loArr[i]).toFixed(1));
+        }
+        if (ptsTop.length < 2) return '';
+        return 'M' + ptsTop.join('L') + 'L' + ptsBot.join('L') + 'Z';
+      }
+
+      // IQR bands for A3b
+      if (iqrBand && st.visible.A3b) {
+        var bTop = buildBand(iqrBand.rLo, iqrBand.rHi, yTop);
+        if (bTop) svg.appendChild(svgEl('path', { d: bTop, fill: armColor('A3b'), opacity: 0.16 }));
+        var bBot = buildBand(iqrBand.dLo, iqrBand.dHi, yBot);
+        if (bBot) svg.appendChild(svgEl('path', { d: bBot, fill: armColor('A3b'), opacity: 0.16 }));
+      }
+
+      // Goodput overlay
+      if (st.visible.GP && gpArr) {
+        var dGp = buildPath(gpArr, yTop, false);
+        if (dGp) svg.appendChild(svgEl('path', { d: dGp, fill: 'none', stroke: armColor('GP'), 'stroke-width': 1.5, opacity: 0.8 }));
+      }
+
+      // Draw arm lines (A1 -> A2 -> A3 -> A3b so A3b sits clearly on top)
+      ds.arms.forEach(function(a) {
+        if (!st.visible[a]) return;
+        var sw = a === 'A3b' ? 2.4 : 1.7;
+        var dR = buildPath(rateSeries[a] || [], yTop, true);
+        if (dR) svg.appendChild(svgEl('path', { d: dR, fill: 'none', stroke: armColor(a), 'stroke-width': sw }));
+        var dD = buildPath(rttSeries[a] || [], yBot, false);
+        if (dD) svg.appendChild(svgEl('path', { d: dD, fill: 'none', stroke: armColor(a), 'stroke-width': sw }));
+      });
+
+      // True capacity dashed overlay on top
+      if (st.visible.CAP && capSeries && capSeries.length) {
+        var dCap = buildPath(capSeries, yTop, true);
+        if (dCap) svg.appendChild(svgEl('path', { d: dCap, fill: 'none', stroke: armColor('CAP'), 'stroke-width': 1.8, 'stroke-dasharray': '5,4' }));
+      }
+
+      // Synchronized hover crosshair
+      var xhair = svgEl('line', { x1: L, y1: topY0, x2: L, y2: botY1, stroke: muted, 'stroke-width': 1.1, 'stroke-dasharray': '2,2', style: 'display:none' });
+      svg.appendChild(xhair);
+      var hit = svgEl('rect', { x: L, y: topY0, width: plotW, height: botY1 - topY0, fill: 'transparent', style: 'cursor:crosshair' });
+      hit.addEventListener('mousemove', function(evt) {
+        var rect = svg.getBoundingClientRect();
+        var svgX = ((evt.clientX - rect.left) / rect.width) * W;
+        var tMouse = ((svgX - L) / plotW) * dur;
+        var idx = Math.max(0, Math.min(n - 1, Math.round(tMouse / (ds.bucket_s || 2))));
+        var cx = xOf(tAxis[idx]);
+        xhair.setAttribute('x1', cx); xhair.setAttribute('x2', cx); xhair.style.display = '';
+
+        var rows = [];
+        if (st.visible.CAP && capSeries[idx] !== undefined) {
+          rows.push({ label: 'ISP Cap', value: capSeries[idx] + ' Mbps', color: armColor('CAP') });
+        }
+        ds.arms.slice().reverse().forEach(function(a) {
+          if (!st.visible[a]) return;
+          var rv = rateSeries[a] ? rateSeries[a][idx] : null;
+          var dv = rttSeries[a] ? rttSeries[a][idx] : null;
+          rows.push({
+            label: a,
+            value: (rv !== null && rv !== undefined ? rv + 'M' : '-') + ' / ' + (dv !== null && dv !== undefined ? dv + ' ms' : '-'),
+            color: armColor(a)
+          });
+        });
+        if (st.visible.GP && gpArr && gpArr[idx] !== null && gpArr[idx] !== undefined) {
+          rows.push({ label: 'A3b Goodput', value: gpArr[idx] + ' Mbps', color: armColor('GP') });
+        }
+        showTip(evt, scenKey + ' @ t = ' + tAxis[idx] + 's' + (isAgg ? ' (median)' : ' (seed ' + st.seed + ')'), rows);
+      });
+      hit.addEventListener('mouseleave', function() { xhair.style.display = 'none'; hideTip(); });
+      svg.appendChild(hit);
+      host.appendChild(svg);
+    }
+
+    // ------------------------------------------------------------------
+    // 3. R1 Root-Cause Upstream ISP Backlog & Mechanistic Shift
+    // ------------------------------------------------------------------
+    function renderR1(r1) {
+      if (!r1 || !r1.rows || !r1.rows.length) {
+        emptyBox('r1Chart', 'NO MEASURED DATA ON DISK');
+        return;
+      }
+      var badges = document.getElementById('r1Badges');
+      if (badges) badges.innerHTML = '<span class="badge ' + r1.label + '">' + r1.label + '</span><span class="badge PENDING">Exploratory Seed 1</span>';
+
+      var host = clearEl('r1Chart');
+      var W = 665, H = 292;
+      var L = 46, R = 16, T = 26, B = 248;
+      var midX = 368; // Left: time series, Right: summary horizontal bars
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'R1 Upstream ISP FIFO Backlog' });
+      var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+
+      svg.appendChild(svgEl('text', { x: L, y: 15, fill: ink, 'font-size': 11, 'font-weight': 700 }, 'A. Upstream ISP i-rtr FIFO Queue (ms @ 25M)'));
+      svg.appendChild(svgEl('text', { x: midX + 34, y: 15, fill: ink, 'font-size': 11, 'font-weight': 700 }, 'B. Call Added p99 (ms) & CAKE Drops'));
+
+      var maxT = 8.0, maxMs = 130.0;
+      Object.keys(r1.series).forEach(function(m) {
+        r1.series[m].forEach(function(pt) {
+          if (pt[0] > maxT) maxT = pt[0];
+          if (pt[1] > maxMs) maxMs = pt[1];
+        });
+      });
+      var ySc = niceTicks(0, maxMs * 1.05, 5);
+      var xOf = function(t) { return L + (t / maxT) * (midX - L - 10); };
+      var yOf = function(v) { return B - (v / ySc.max) * (B - T); };
+
+      ySc.ticks.forEach(function(tk) {
+        var yy = yOf(tk);
+        svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: midX - 10, y2: yy, stroke: gridCol }));
+        svg.appendChild(svgEl('text', { x: L - 6, y: yy + 3.5, fill: muted, 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+      for (var xt = 0; xt <= 8; xt += 2) {
+        var xx = xOf(xt);
+        svg.appendChild(svgEl('text', { x: xx, y: B + 15, fill: muted, 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, xt + 's'));
+      }
+
+      var modeCol = { 'A1': '#059669', 'marks-voice-only': '#2563eb', 'marks-bulk-only': '#d97706', 'A1s': '#dc2626' };
+      var modeName = { 'A1': 'A1 (Unmarked)', 'marks-voice-only': 'Voice-only (h1=T3)', 'marks-bulk-only': 'Bulk-only (h3=T0)', 'A1s': 'A1s (h1=T3,h3=T0)' };
+
+      Object.keys(r1.series).forEach(function(m) {
+        var pts = r1.series[m];
+        if (!pts.length) return;
+        var d = pts.map(function(p, i) { return (i ? 'L' : 'M') + xOf(p[0]).toFixed(1) + ',' + yOf(p[1]).toFixed(1); }).join('');
+        svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: modeCol[m] || '#64748b', 'stroke-width': m === 'A1s' || m === 'A1' ? 2.1 : 1.7 }));
+      });
+
+      // Right pane bars: Added p99 + drops annotation
+      var barX = midX + 34, barMaxW = W - R - barX - 85;
+      var maxP99 = Math.max.apply(null, r1.rows.map(function(r) { return r.added_p99_ms || 1; }));
+      r1.rows.forEach(function(row, idx) {
+        var ry = T + 18 + idx * 52;
+        var col = modeCol[row.mode] || '#64748b';
+        var bw = Math.max(4, ((row.added_p99_ms || 0) / maxP99) * barMaxW);
+        svg.appendChild(svgEl('text', { x: barX, y: ry, fill: ink, 'font-size': 10.5, 'font-weight': 700 }, modeName[row.mode] || row.mode));
+        svg.appendChild(svgEl('rect', { x: barX, y: ry + 5, width: barMaxW, height: 14, rx: 3, fill: cVar('--surface-alt'), stroke: gridCol }));
+        svg.appendChild(svgEl('rect', { x: barX, y: ry + 5, width: bw.toFixed(1), height: 14, rx: 3, fill: col }));
+        svg.appendChild(svgEl('text', { x: barX + barMaxW + 6, y: ry + 16, fill: ink, 'font-size': 10.5, 'font-family': 'ui-monospace,monospace' }, row.added_p99_ms + ' ms'));
+        svg.appendChild(svgEl('text', { x: barX, y: ry + 32, fill: muted, 'font-size': 9.8, 'font-family': 'ui-monospace,monospace' },
+          'CAKE drops: ' + (row.ifb_drops !== null ? row.ifb_drops : '?') + ' | ISP over: ' + (row.isp_overlimits || '?')));
+      });
+
+      // Hover readout on left pane
+      var xh = svgEl('line', { x1: L, y1: T, x2: L, y2: B, stroke: muted, 'stroke-dasharray': '2,2', style: 'display:none' });
+      svg.appendChild(xh);
+      var hit = svgEl('rect', { x: L, y: T, width: midX - L - 10, height: B - T, fill: 'transparent', style: 'cursor:crosshair' });
+      hit.addEventListener('mousemove', function(evt) {
+        var rect = svg.getBoundingClientRect();
+        var sx = ((evt.clientX - rect.left) / rect.width) * W;
+        var tm = ((sx - L) / (midX - L - 10)) * maxT;
+        var rows = [];
+        Object.keys(r1.series).forEach(function(m) {
+          var pts = r1.series[m];
+          if (!pts.length) return;
+          var best = pts.reduce(function(a, b) { return Math.abs(b[0] - tm) < Math.abs(a[0] - tm) ? b : a; });
+          rows.push({ label: modeName[m] || m, value: best[1] + ' ms', color: modeCol[m] });
+        });
+        xh.setAttribute('x1', sx); xh.setAttribute('x2', sx); xh.style.display = '';
+        showTip(evt, 'i-rtr ISP Queue @ t=' + tm.toFixed(1) + 's', rows);
+      });
+      hit.addEventListener('mouseleave', function() { xh.style.display = 'none'; hideTip(); });
+      svg.appendChild(hit);
+      host.appendChild(svg);
+
+      // Ablations micro-table if present
+      var ablHost = clearEl('r1AblTableWrap');
+      if (ablHost && r1.ablations && r1.ablations.length) {
+        var h = '<table><thead><tr><th>R1 Ablation Variant</th><th class="num">Added p50</th><th class="num">Added p95</th><th class="num">Added p99</th><th class="num">Bulk Mbps</th></tr></thead><tbody>';
+        r1.ablations.forEach(function(a) {
+          h += '<tr><td><code>' + a.variant + '</code></td><td class="num">' + a.added_p50_ms + ' ms</td><td class="num">' + a.added_p95_ms + ' ms</td><td class="num"><strong>' + a.added_p99_ms + ' ms</strong></td><td class="num">' + a.bulk_mbps + '</td></tr>';
+        });
+        h += '</tbody></table>';
+        ablHost.innerHTML = h;
+      }
+
+      var ins = document.getElementById('r1Insight');
+      if (ins) {
+        var a1r = r1.rows.find(function(x) { return x.mode === 'A1'; }) || {};
+        var a1sr = r1.rows.find(function(x) { return x.mode === 'A1s'; }) || {};
+        ins.innerHTML = '<strong>Confirmed mechanism:</strong> Marking <code>h3</code> into <code>T0 Bulk</code> cuts <code>ifb-wan</code> drops 3&ndash;4x (' + a1r.ifb_drops + ' &rarr; ' + a1sr.ifb_drops + '), driving TCP bursts into the upstream ISP FIFO (overlimits ' + a1r.isp_overlimits + ' &rarr; ' + a1sr.isp_overlimits + ', max queue <strong>' + a1sr.isp_max_ms + ' ms</strong>).';
+        ins.style.display = 'block';
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 4. R2 Do-No-Harm Guard Dual-Canary Live Auto-Revert Trace
+    // ------------------------------------------------------------------
+    function renderR2(r2) {
+      if (!r2 || !r2.in_class_p95 || !r2.in_class_p95.length) {
+        emptyBox('r2Chart', 'NO MEASURED DATA ON DISK');
+        return;
+      }
+      var badges = document.getElementById('r2Badges');
+      if (badges) badges.innerHTML = '<span class="badge ' + r2.label + '">' + r2.label + '</span><span class="badge REVERT">REVERT @ ' + r2.revert_time_s + 's</span>';
+
+      var host = clearEl('r2Chart');
+      var W = 640, H = 310;
+      var L = 48, R = 18, T = 26, B = 268;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'R2 DoNoHarmGuard Dual Canary Auto-Revert' });
+      var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+      var orange = cVar('--orange'), blue = cVar('--blue'), red = cVar('--red');
+
+      var maxT = Math.max(r2.in_class_p95[r2.in_class_p95.length - 1][0], 10);
+      var maxY = 40;
+      r2.in_class_p95.concat(r2.be_shadow_p95 || []).forEach(function(p) { if (p[1] !== null && p[1] > maxY) maxY = p[1]; });
+      var ySc = niceTicks(0, maxY * 1.12, 5);
+      var xOf = function(t) { return L + (t / maxT) * (W - L - R); };
+      var yOf = function(v) { return B - (v / ySc.max) * (B - T); };
+
+      // Settling window (0..1s) and breach window (1s..revert)
+      var x1s = xOf(Math.min(1.0, maxT));
+      svg.appendChild(svgEl('rect', { x: L, y: T, width: x1s - L, height: B - T, fill: muted, opacity: 0.08 }));
+      svg.appendChild(svgEl('text', { x: (L + x1s) / 2, y: T + 12, fill: muted, 'font-size': 9.5, 'text-anchor': 'middle' }, 'Settle'));
+
+      if (r2.revert_time_s && r2.revert_time_s > 1.0) {
+        var xRev = xOf(r2.revert_time_s);
+        svg.appendChild(svgEl('rect', { x: x1s, y: T, width: Math.max(0, xRev - x1s), height: B - T, fill: red, opacity: 0.07 }));
+      }
+
+      ySc.ticks.forEach(function(tk) {
+        var yy = yOf(tk);
+        svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: gridCol }));
+        svg.appendChild(svgEl('text', { x: L - 6, y: yy + 3.5, fill: muted, 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+      for (var xt = 0; xt <= maxT + 0.1; xt += 2) {
+        var xx = xOf(xt);
+        svg.appendChild(svgEl('text', { x: xx, y: B + 16, fill: muted, 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, xt + 's'));
+      }
+
+      // 30 ms SLO ceiling
+      var ceilY = yOf(r2.ceiling_ms || 30);
+      svg.appendChild(svgEl('line', { x1: L, y1: ceilY, x2: W - R, y2: ceilY, stroke: red, 'stroke-width': 1.4, 'stroke-dasharray': '5,4' }));
+      var cLbl = 'SLO Ceiling: 30.0 ms added p95';
+      var cTw = cLbl.length * 6.0 + 10;
+      svg.appendChild(svgEl('rect', { x: W - R - cTw - 2, y: ceilY - 15, width: cTw, height: 13.5, rx: 3, fill: cVar('--surface'), opacity: 0.92, stroke: red, 'stroke-width': 0.6 }));
+      svg.appendChild(svgEl('text', { x: W - R - 6, y: ceilY - 5, fill: red, 'font-size': 9.8, 'font-weight': 700, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, cLbl));
+
+      function pathPts(pts) {
+        var d = '', open = false;
+        pts.forEach(function(p) {
+          if (p[1] === null) { open = false; return; }
+          d += (open ? 'L' : 'M') + xOf(p[0]).toFixed(1) + ',' + yOf(p[1]).toFixed(1);
+          open = true;
+        });
+        return d;
+      }
+
+      if (r2.be_shadow_p95 && r2.be_shadow_p95.length) {
+        svg.appendChild(svgEl('path', { d: pathPts(r2.be_shadow_p95), fill: 'none', stroke: blue, 'stroke-width': 1.8, 'stroke-dasharray': '4,2' }));
+      }
+      svg.appendChild(svgEl('path', { d: pathPts(r2.in_class_p95), fill: 'none', stroke: orange, 'stroke-width': 2.4 }));
+
+      if (r2.revert_time_s) {
+        var rx = xOf(r2.revert_time_s);
+        svg.appendChild(svgEl('line', { x1: rx, y1: T, x2: rx, y2: B, stroke: red, 'stroke-width': 1.8 }));
+        var rLbl = 'REVERT @ ' + r2.revert_time_s + 's (ct mark=0)';
+        var rTw = rLbl.length * 6.1 + 10;
+        svg.appendChild(svgEl('rect', { x: rx + 4, y: T + 3, width: rTw, height: 14, rx: 3, fill: cVar('--surface'), opacity: 0.94, stroke: red, 'stroke-width': 0.6 }));
+        svg.appendChild(svgEl('text', { x: rx + 8, y: T + 13.5, fill: red, 'font-size': 10, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, rLbl));
+      }
+
+      // Legend inline
+      svg.appendChild(svgEl('text', { x: L, y: 14, fill: orange, 'font-size': 10.5, 'font-weight': 700 }, '— In-Class Call p95'));
+      svg.appendChild(svgEl('text', { x: L + 130, y: 14, fill: blue, 'font-size': 10.5, 'font-weight': 700 }, '-- BE Shadow p95'));
+
+      // Hover
+      var xh = svgEl('line', { x1: L, y1: T, x2: L, y2: B, stroke: muted, 'stroke-dasharray': '2,2', style: 'display:none' });
+      svg.appendChild(xh);
+      var hit = svgEl('rect', { x: L, y: T, width: W - L - R, height: B - T, fill: 'transparent', style: 'cursor:crosshair' });
+      hit.addEventListener('mousemove', function(evt) {
+        var rect = svg.getBoundingClientRect();
+        var sx = ((evt.clientX - rect.left) / rect.width) * W;
+        var tm = ((sx - L) / (W - L - R)) * maxT;
+        var inPt = r2.in_class_p95.reduce(function(a, b) { return Math.abs(b[0] - tm) < Math.abs(a[0] - tm) ? b : a; });
+        var bePt = (r2.be_shadow_p95 || []).length ? r2.be_shadow_p95.reduce(function(a, b) { return Math.abs(b[0] - tm) < Math.abs(a[0] - tm) ? b : a; }) : null;
+        xh.setAttribute('x1', xOf(inPt[0])); xh.setAttribute('x2', xOf(inPt[0])); xh.style.display = '';
+        var rows = [{ label: 'In-Class p95', value: (inPt[1] !== null ? inPt[1] + ' ms' : 'n/a'), color: orange }];
+        if (bePt) rows.push({ label: 'BE Shadow p95', value: (bePt[1] !== null ? bePt[1] + ' ms' : 'n/a'), color: blue });
+        rows.push({ label: 'State', value: (r2.revert_time_s && inPt[0] >= r2.revert_time_s) ? 'MARKS REVOKED' : 'MONITORING', color: red });
+        showTip(evt, 'DoNoHarmGuard @ t=' + inPt[0] + 's', rows);
+      });
+      hit.addEventListener('mouseleave', function() { xh.style.display = 'none'; hideTip(); });
+      svg.appendChild(hit);
+      host.appendChild(svg);
+
+      var ins = document.getElementById('r2Insight');
+      if (ins) {
+        ins.innerHTML = '<strong>Verified self-healing:</strong> Pre-revert added p95 <strong>' + (r2.pre_p95_ms || 'n/a') + ' ms</strong> breached the 30 ms ceiling for 3.0 s; <code>DoNoHarmGuard</code> flushed <code>nft</code> &amp; cleared <code>ct mark</code> at <strong>t=' + r2.revert_time_s + 's</strong>, dropping post-revert p95 to <strong>' + (r2.post_p95_ms || 'n/a') + ' ms</strong> while bulk stayed at ' + (r2.dl_mbps || 'n/a') + ' Mbps.';
+        ins.style.display = 'block';
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 5. S1x Paired Dot-Strip & Seed Trajectory + 6. Forest Plot
+    // ------------------------------------------------------------------
+    function renderS1xAndForest(st) {
+      if (!st || !st.s1x_arms || !st.s1x_arms.length) {
+        emptyBox('s1xChart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var bEl = document.getElementById('s1xBadges');
+        if (bEl) bEl.innerHTML = '<span class="badge EMULATED">EMULATED</span><span class="badge PENDING">n=' + st.s1x_seeds.length + ' paired seeds</span>';
+        var host = clearEl('s1xChart');
+        var W = 640, H = 320, L = 52, R = 20, T = 22, B = 278;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'S1x Paired Arm Distributions' });
+        var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+
+        var maxV = 50;
+        st.s1x_arms.forEach(function(a) {
+          (st.s1x_points[a] || []).forEach(function(p) { if (p.p99 > maxV) maxV = p.p99; });
+        });
+        var ySc = niceTicks(0, maxV * 1.08, 6);
+        var arms = st.s1x_arms;
+        var stepX = (W - L - R) / arms.length;
+        var xOfArm = function(i) { return L + (i + 0.5) * stepX; };
+        var yOf = function(v) { return B - (v / ySc.max) * (B - T); };
+
+        ySc.ticks.forEach(function(tk) {
+          var yy = yOf(tk);
+          svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: gridCol }));
+          svg.appendChild(svgEl('text', { x: L - 7, y: yy + 3.5, fill: muted, 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+        });
+
+        var traceLine = svgEl('path', { fill: 'none', stroke: cVar('--orange'), 'stroke-width': 1.8, 'stroke-dasharray': '3,2', style: 'display:none' });
+        svg.appendChild(traceLine);
+
+        // Box + median bar
+        st.s1x_stats.forEach(function(s, i) {
+          var cx = xOfArm(i);
+          var col = armColor(s.arm);
+          if (s.q25 !== null && s.q75 !== null) {
+            var yHi = yOf(s.q75), yLo = yOf(s.q25);
+            svg.appendChild(svgEl('rect', { x: cx - 16, y: yHi, width: 32, height: Math.max(2, yLo - yHi), rx: 3, fill: col, opacity: 0.16, stroke: col, 'stroke-width': 1 }));
+          }
+          if (s.p50_of_p99 !== null) {
+            var ym = yOf(s.p50_of_p99);
+            svg.appendChild(svgEl('line', { x1: cx - 20, y1: ym, x2: cx + 20, y2: ym, stroke: col, 'stroke-width': 2.8 }));
+            svg.appendChild(svgEl('text', { x: cx, y: B + 30, fill: muted, 'font-size': 9.8, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, s.p50_of_p99 + 'ms'));
+          }
+          svg.appendChild(svgEl('text', { x: cx, y: B + 16, fill: ink, 'font-size': 11.5, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, s.arm));
+        });
+
+        // Individual seed dots with paired hover path
+        arms.forEach(function(a, i) {
+          var cx = xOfArm(i);
+          var pts = st.s1x_points[a] || [];
+          pts.forEach(function(pt, idx) {
+            var jx = ((idx % 3) - 1) * 5;
+            var cy = yOf(pt.p99);
+            var dot = svgEl('circle', { cx: cx + jx, cy: cy, r: pt.seed === 108 ? 4.8 : 3.8, fill: armColor(a), stroke: cVar('--surface'), 'stroke-width': 1.2, style: 'cursor:pointer' });
+            if (pt.seed === 108 && a === 'A3') {
+              svg.appendChild(svgEl('text', { x: cx - 8, y: cy - 8, fill: cVar('--red'), 'font-size': 9.8, 'font-weight': 700, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, 'Seed 108 (' + pt.p99 + 'ms)'));
+            }
+            dot.addEventListener('mouseenter', function(evt) {
+              var dStr = '';
+              var rows = [];
+              arms.forEach(function(armK, ai) {
+                var f = (st.s1x_points[armK] || []).find(function(x) { return x.seed === pt.seed; });
+                if (f) {
+                  dStr += (dStr ? 'L' : 'M') + xOfArm(ai).toFixed(1) + ',' + yOf(f.p99).toFixed(1);
+                  rows.push({ label: armK, value: f.p99 + ' ms', color: armColor(armK) });
+                }
+              });
+              traceLine.setAttribute('d', dStr); traceLine.style.display = '';
+              showTip(evt, 'Paired Seed ' + pt.seed + ' (Added p99)', rows);
+            });
+            dot.addEventListener('mouseleave', function() { traceLine.style.display = 'none'; hideTip(); });
+            svg.appendChild(dot);
+          });
+        });
+        host.appendChild(svg);
+
+        var ins = document.getElementById('s1xInsight');
+        if (ins) {
+          var map = {};
+          st.s1x_stats.forEach(function(x) { map[x.arm] = x; });
+          if (map.A1 && map.A3 && map.A2s) {
+            ins.innerHTML = '<strong>Honest H2 Null Disclosure:</strong> <code>A3</code> (' + map.A3.p50_of_p99 + ' ms) improved vs <code>A2s</code> (' + map.A2s.p50_of_p99 + ' ms) on 8/10 seeds, but <strong>Seed 108</strong> (A3=187.3 vs A2s=118.1 ms) left exact Holm p=0.08398 (&gt;0.05 &rarr; <strong>H2 FAIL</strong>). Worse: both <code>A1s</code> (' + (map.A1s ? map.A1s.p50_of_p99 : 'n/a') + ' ms) and <code>A3</code> degraded unmarked <code>A1</code> (' + map.A1.p50_of_p99 + ' ms).';
+            ins.style.display = 'block';
+          }
+        }
+      }
+
+      // Forest plot (grouped by pre-registration suite)
+      if (!st || !st.forest || !st.forest.length) {
+        emptyBox('forestChart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var fHost = clearEl('forestChart');
+        var rows = st.forest;
+        var items = [];
+        var lastGrp = null;
+        rows.forEach(function(r) {
+          if (r.group !== lastGrp) {
+            items.push({ kind: 'hdr', group: r.group, n: r.n });
+            lastGrp = r.group;
+          }
+          items.push({ kind: 'row', r: r });
+        });
+        var rowH = 26, topPad = 24;
+        var W = 700, H = topPad + items.length * rowH + 26;
+        var L = 212, R = 205;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Bootstrap 95% CI Forest Plot' });
+        var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+
+        var minPct = -105, maxPct = 115;
+        rows.forEach(function(r) {
+          if (r.pct_change > 110) maxPct = Math.max(maxPct, r.pct_change + 25);
+        });
+        var xOfPct = function(p) {
+          var clamped = Math.max(minPct, Math.min(maxPct, p));
+          return L + ((clamped - minPct) / (maxPct - minPct)) * (W - L - R);
+        };
+
+        var x0 = xOfPct(0);
+        svg.appendChild(svgEl('line', { x1: x0, y1: topPad, x2: x0, y2: H - 22, stroke: ink, 'stroke-width': 1.2, 'stroke-dasharray': '3,3' }));
+        svg.appendChild(svgEl('text', { x: x0, y: 14, fill: muted, 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, '0% (Null)'));
+
+        [-100, -50, 0, 50, 100, 200, 300].forEach(function(tk) {
+          if (tk < minPct || tk > maxPct) return;
+          var tx = xOfPct(tk);
+          svg.appendChild(svgEl('line', { x1: tx, y1: topPad, x2: tx, y2: H - 22, stroke: gridCol, 'stroke-width': 0.8 }));
+          svg.appendChild(svgEl('text', { x: tx, y: H - 7, fill: muted, 'font-size': 9.5, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, (tk > 0 ? '+' : '') + tk + '%'));
+        });
+
+        items.forEach(function(it, idx) {
+          var y = topPad + idx * rowH + 14;
+          if (it.kind === 'hdr') {
+            svg.appendChild(svgEl('rect', { x: 4, y: y - 10, width: W - 8, height: rowH - 4, rx: 4, fill: cVar('--surface-alt') }));
+            svg.appendChild(svgEl('text', { x: 10, y: y + 4, fill: ink, 'font-size': 10.2, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, it.group + ' (n=' + it.n + ')'));
+            return;
+          }
+          var r = it.r;
+          var isNeg = r.pct_change < 0;
+          var isFairWin = r.contrast.indexOf('Sat-Jain') !== -1 && r.pct_change > 0;
+          var good = isNeg || isFairWin;
+          var sig = r.holm_p < 0.05;
+          var col = !r.prereg ? muted : (sig ? (good ? cVar('--emerald') : cVar('--red')) : cVar('--amber'));
+          var tag = !r.prereg ? 'EXP' : (sig ? (good ? 'PASS' : 'HURT') : 'NS');
+
+          svg.appendChild(svgEl('line', { x1: 6, y1: y + 10, x2: W - 6, y2: y + 10, stroke: gridCol, 'stroke-width': 0.5 }));
+          svg.appendChild(svgEl('text', { x: 10, y: y + 3, fill: r.prereg ? ink : muted, 'font-size': 10.4, 'font-weight': r.prereg ? 600 : 400 }, r.contrast));
+
+          var cx = xOfPct(r.pct_change);
+          var ratio = r.median_diff !== 0 ? (r.pct_change / r.median_diff) : 1;
+          var loPct = r.ci_lo * ratio;
+          var hiPct = r.ci_hi * ratio;
+          var xLo = xOfPct(Math.min(loPct, hiPct));
+          var xHi = xOfPct(Math.max(loPct, hiPct));
+
+          svg.appendChild(svgEl('line', { x1: xLo, y1: y, x2: xHi, y2: y, stroke: col, 'stroke-width': 2 }));
+          svg.appendChild(svgEl('circle', { cx: cx, cy: y, r: 4.0, fill: col }));
+
+          var pTxt = (r.pct_change > 0 ? '+' : '') + r.pct_change + '% · p=' + r.holm_p.toFixed(4) + ' [' + tag + ']';
+          svg.appendChild(svgEl('text', { x: W - R + 10, y: y + 3.5, fill: col, 'font-size': 9.8, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, pTxt));
+
+          var rowHit = svgEl('rect', { x: 0, y: y - 11, width: W, height: rowH, fill: 'transparent', style: 'cursor:pointer' });
+          rowHit.addEventListener('mousemove', function(evt) {
+            showTip(evt, r.group + ' · ' + r.contrast, [
+              { label: 'Sample size', value: 'n = ' + r.n, color: col },
+              { label: 'Median diff', value: (r.median_diff > 0 ? '+' : '') + r.median_diff + ' ' + r.unit + ' (' + (r.pct_change > 0 ? '+' : '') + r.pct_change + '%)', color: col },
+              { label: '95% Bootstrap CI', value: '[' + r.ci_lo + ', ' + r.ci_hi + '] ' + r.unit },
+              { label: 'Wilcoxon / Holm p', value: r.raw_p.toFixed(5) + ' / ' + r.holm_p.toFixed(5) },
+              { label: 'Rank-biserial r', value: r.rank_biserial }
+            ]);
+          });
+          rowHit.addEventListener('mouseleave', hideTip);
+          svg.appendChild(rowHit);
+        });
+        fHost.appendChild(svg);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 7. S3-Lite Fairness + Trade-off Scatter
+    // ------------------------------------------------------------------
+    function renderS3(s3) {
+      if (!s3 || !s3.per_arm || !s3.per_arm.length) {
+        emptyBox('s3BarChart', 'NO MEASURED DATA ON DISK');
+        emptyBox('s3ScatterChart', 'NO MEASURED DATA ON DISK');
+        return;
+      }
+      var bEl = document.getElementById('s3Badges');
+      if (bEl) bEl.innerHTML = '<span class="badge ' + s3.label + '">' + s3.label + '</span><span class="badge PENDING">n=' + (s3.per_arm[0] ? s3.per_arm[0].n : 0) + ' seeds</span>';
+      var sbEl = document.getElementById('s3ScatBadges');
+      if (sbEl) sbEl.innerHTML = '<span class="badge PENDING">' + (s3.scatter ? s3.scatter.length : 0) + ' runs</span>';
+
+      // Left: Grouped clients vs max-min target
+      var host = clearEl('s3BarChart');
+      var W = 620, H = 295, L = 44, R = 16, T = 26, B = 248;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'S3-lite Per-Client Throughput vs Max-Min Target' });
+      var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+      var clients = s3.client_labels || ['ABR1', 'ABR2', 'ABR3', 'Updater'];
+      var targets = s3.targets_mbps || [3.0, 6.0, 7.375, 7.375];
+      var arms = s3.per_arm;
+
+      var maxM = 12;
+      arms.forEach(function(a) { (a.clients_mbps || []).forEach(function(v) { if (v !== null && v > maxM) maxM = v; }); });
+      var ySc = niceTicks(0, maxM * 1.1, 5);
+      var grpW = (W - L - R) / clients.length;
+      var yOf = function(v) { return B - (v / ySc.max) * (B - T); };
+
+      ySc.ticks.forEach(function(tk) {
+        var yy = yOf(tk);
+        svg.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: gridCol }));
+        svg.appendChild(svgEl('text', { x: L - 6, y: yy + 3.5, fill: muted, 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+
+      clients.forEach(function(cName, ci) {
+        var gx0 = L + ci * grpW + 14;
+        var bw = (grpW - 28) / arms.length;
+
+        arms.forEach(function(a, ai) {
+          var val = a.clients_mbps[ci] || 0;
+          var bx = gx0 + ai * bw + 2;
+          var by = yOf(val);
+          var rect = svgEl('rect', { x: bx, y: by, width: Math.max(6, bw - 4), height: Math.max(1, B - by), rx: 3, fill: armColor(a.arm) });
+          rect.addEventListener('mousemove', function(evt) {
+            showTip(evt, cName + ' · ' + a.arm, [
+              { label: 'Median goodput', value: val + ' Mbps', color: armColor(a.arm) },
+              { label: 'Max-min target', value: targets[ci] + ' Mbps' },
+              { label: 'Arm Sat-Jain', value: a.sat_jain_med }
+            ]);
+          });
+          rect.addEventListener('mouseleave', hideTip);
+          svg.appendChild(rect);
+        });
+
+        // Draw max-min fair target line and pill above bars so tall bars cannot obscure the label
+        var ty = yOf(targets[ci]);
+        svg.appendChild(svgEl('line', { x1: gx0 - 4, y1: ty, x2: gx0 + arms.length * bw + 4, y2: ty, stroke: ink, 'stroke-width': 1.5, 'stroke-dasharray': '4,3' }));
+        var tLbl = 'Target ' + targets[ci] + 'M';
+        var tCx = gx0 + (arms.length * bw) / 2;
+        var tW = tLbl.length * 5.6 + 8;
+        svg.appendChild(svgEl('rect', { x: tCx - tW / 2, y: ty - 14, width: tW, height: 12, rx: 3, fill: cVar('--surface'), opacity: 0.94 }));
+        svg.appendChild(svgEl('text', { x: tCx, y: ty - 4.5, fill: ink, 'font-size': 9.2, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, tLbl));
+
+        svg.appendChild(svgEl('text', { x: gx0 + (arms.length * bw) / 2, y: B + 16, fill: ink, 'font-size': 10.8, 'font-weight': 700, 'text-anchor': 'middle' }, cName));
+      });
+
+      // Legend
+      arms.forEach(function(a, i) {
+        var lx = L + i * 74;
+        svg.appendChild(svgEl('rect', { x: lx, y: 6, width: 9, height: 9, rx: 2, fill: armColor(a.arm) }));
+        svg.appendChild(svgEl('text', { x: lx + 13, y: 14, fill: ink, 'font-size': 10.5, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, a.arm));
+      });
+      host.appendChild(svg);
+
+      var ins = document.getElementById('s3Insight');
+      if (ins) {
+        var m = {}; arms.forEach(function(a) { m[a.arm] = a; });
+        if (m.A1s && m.A3b) {
+          ins.innerHTML = '<strong>Fairness rescue:</strong> <code>A1s</code> starves the 25M Updater to <strong>' + m.A1s.clients_mbps[3] + ' Mbps</strong> (min_sat=' + m.A1s.min_sat_med + ', Jain=' + m.A1s.sat_jain_med + ' FAIL), whereas <code>A3b</code> restores it to <strong>' + m.A3b.clients_mbps[3] + ' Mbps</strong> (Jain=<strong>' + m.A3b.sat_jain_med + '</strong>, min_sat=' + m.A3b.min_sat_med + ').';
+          ins.style.display = 'block';
+        }
+      }
+
+      // Right: Scatter (Sat-Jain vs Gamer Added p99)
+      var sHost = clearEl('s3ScatterChart');
+      var pts = s3.scatter || [];
+      if (!pts.length) { emptyBox('s3ScatterChart', 'NO MEASURED DATA ON DISK'); return; }
+      var SW = 620, SH = 295, SL = 54, SR = 20, ST = 26, SB = 252;
+      var sSvg = svgEl('svg', { viewBox: '0 0 ' + SW + ' ' + SH, role: 'img', 'aria-label': 'Fairness vs Gamer p99 Trade-Off Scatter' });
+      var minJ = 0.84, maxJ = 1.005;
+      pts.forEach(function(p) { if (p.sat_jain < minJ) minJ = Math.max(0.7, p.sat_jain - 0.02); });
+      var maxGp = 100;
+      pts.forEach(function(p) { if (p.gamer_p99 > maxGp) maxGp = p.gamer_p99; });
+      var yS = niceTicks(0, maxGp * 1.08, 5);
+      var xOfJ = function(j) { return SL + ((j - minJ) / (maxJ - minJ)) * (SW - SL - SR); };
+      var yOfG = function(g) { return SB - (g / yS.max) * (SB - ST); };
+
+      // Target Jain >= 0.95 shaded zone
+      var x95 = xOfJ(0.95);
+      sSvg.appendChild(svgEl('rect', { x: x95, y: ST, width: SW - SR - x95, height: SB - ST, fill: cVar('--emerald'), opacity: 0.08 }));
+      sSvg.appendChild(svgEl('line', { x1: x95, y1: ST, x2: x95, y2: SB, stroke: cVar('--emerald'), 'stroke-dasharray': '4,3' }));
+      sSvg.appendChild(svgEl('text', { x: x95 + 4, y: ST + 12, fill: cVar('--emerald'), 'font-size': 9.8, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, 'H3 Target >= 0.95'));
+
+      yS.ticks.forEach(function(tk) {
+        var yy = yOfG(tk);
+        sSvg.appendChild(svgEl('line', { x1: SL, y1: yy, x2: SW - SR, y2: yy, stroke: gridCol }));
+        sSvg.appendChild(svgEl('text', { x: SL - 6, y: yy + 3.5, fill: muted, 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, tk));
+      });
+      [0.85, 0.90, 0.95, 1.00].forEach(function(jt) {
+        if (jt < minJ || jt > maxJ) return;
+        var xx = xOfJ(jt);
+        sSvg.appendChild(svgEl('text', { x: xx, y: SB + 16, fill: muted, 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, jt.toFixed(2)));
+      });
+      sSvg.appendChild(svgEl('text', { x: (SL + SW - SR) / 2, y: SH - 6, fill: muted, 'font-size': 10.5, 'text-anchor': 'middle' }, 'Satisfaction-Jain Index (Higher = Fairer)'));
+
+      pts.forEach(function(p) {
+        var cx = xOfJ(p.sat_jain), cy = yOfG(p.gamer_p99);
+        var c = svgEl('circle', { cx: cx, cy: cy, r: 4.5, fill: armColor(p.arm), opacity: 0.88, stroke: cVar('--surface'), 'stroke-width': 1.2, style: 'cursor:pointer' });
+        c.addEventListener('mousemove', function(evt) {
+          showTip(evt, p.arm + ' · Seed ' + p.seed, [
+            { label: 'Satisfaction-Jain', value: p.sat_jain, color: armColor(p.arm) },
+            { label: 'Gamer Added p99', value: p.gamer_p99 + ' ms' },
+            { label: 'Updater DL', value: (p.updater_mbps !== null ? p.updater_mbps + ' Mbps' : 'n/a') }
+          ]);
+        });
+        c.addEventListener('mouseleave', hideTip);
+        sSvg.appendChild(c);
+      });
+      sHost.appendChild(sSvg);
+    }
+
+    // ------------------------------------------------------------------
+    // 8. S4 Live Lease CAKE Tins + R11 CAKE Ablations
+    // ------------------------------------------------------------------
+    function renderS4AndR11(s4, r11) {
+      if (!s4 || !s4.tins || (!s4.tins['r-wan'] && !s4.tins['ifb-wan'])) {
+        emptyBox('s4Chart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var b4 = document.getElementById('s4Badges');
+        if (b4) b4.innerHTML = '<span class="badge ' + s4.label + '">' + s4.label + '</span><span class="badge ACCEPT">effect ' + s4.time_to_effect_s + 's · mark=' + s4.mark + ' (' + s4.tin + ')</span>';
+        var h4 = clearEl('s4Chart');
+        var W = 640, H = 264, L = 152, R = 82, T = 26, B = 234;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'S4 Lease CAKE Tin Packet Counters' });
+        var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+
+        var devs = ['r-wan', 'ifb-wan'].filter(function(d) { return s4.tins[d]; });
+        var tinLabels = { bulk: 'T0 Bulk', best_effort: 'T1 Best Effort', video: 'T2 Video', voice: 'T3 Voice' };
+        var tinCols = { bulk: cVar('--violet'), best_effort: cVar('--blue'), video: cVar('--amber'), voice: cVar('--orange') };
+        var rowIdx = 0;
+        var totalRows = devs.length * 4;
+        var rowH = (B - T) / Math.max(1, totalRows);
+
+        devs.forEach(function(dev, di) {
+          if (di > 0) {
+            var divY = T + rowIdx * rowH;
+            svg.appendChild(svgEl('line', { x1: 6, y1: divY - 2, x2: W - 6, y2: divY - 2, stroke: gridCol, 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+          }
+          var arr = s4.tins[dev];
+          var maxP = Math.max.apply(null, arr.map(function(x) { return Math.max(x.after_pkts, 1); }));
+          arr.forEach(function(t) {
+            var y = T + rowIdx * rowH;
+            var wBef = Math.max(2, (t.before_pkts / maxP) * (W - L - R));
+            var wAft = Math.max(2, (t.after_pkts / maxP) * (W - L - R));
+            svg.appendChild(svgEl('text', { x: L - 8, y: y + 14, fill: ink, 'font-size': 10.2, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, dev + ' · ' + (tinLabels[t.tin] || t.tin)));
+            svg.appendChild(svgEl('rect', { x: L, y: y + 3, width: wBef.toFixed(1), height: 7, rx: 2, fill: muted, opacity: 0.45 }));
+            svg.appendChild(svgEl('rect', { x: L, y: y + 12, width: wAft.toFixed(1), height: 9, rx: 2, fill: tinCols[t.tin] || cVar('--blue') }));
+            var dTxt = t.delta_pkts > 0 ? ('+' + t.delta_pkts + ' pkts') : String(t.after_pkts);
+            svg.appendChild(svgEl('text', { x: L + Math.max(wBef, wAft) + 6, y: y + 19, fill: t.tin === 'voice' ? cVar('--orange') : muted, 'font-size': 10, 'font-weight': t.tin === 'voice' ? 700 : 400, 'font-family': 'ui-monospace,monospace' }, dTxt));
+            rowIdx++;
+          });
+        });
+        svg.appendChild(svgEl('text', { x: L, y: 14, fill: muted, 'font-size': 10 }, 'Grey bar: Before Lease | Colored bar: After Lease (+delta packets)'));
+        h4.appendChild(svg);
+      }
+
+      // R11
+      if (!r11 || !r11.length) {
+        emptyBox('r11Chart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var b11 = document.getElementById('r11Badges');
+        if (b11) b11.innerHTML = '<span class="badge EMULATED">EMULATED</span><span class="badge PENDING">' + r11.length + ' variants</span>';
+        var h11 = clearEl('r11Chart');
+        var W = 640, H = 268, L = 165, R = 122, T = 26, B = 230;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'R11 CAKE Parameter Sensitivity' });
+        var gridCol = cVar('--grid'), muted = cVar('--muted'), ink = cVar('--ink');
+        var maxR = Math.max.apply(null, r11.map(function(x) { return x.added_p99_ms || 10; }));
+        var xSc = niceTicks(0, maxR * 1.12, 5);
+        var xOf = function(v) { return L + ((v - xSc.min) / (xSc.max - xSc.min)) * (W - L - R); };
+        var rowH = (B - T) / r11.length;
+
+        xSc.ticks.forEach(function(tk) {
+          var xx = xOf(tk);
+          svg.appendChild(svgEl('line', { x1: xx, y1: T, x2: xx, y2: B, stroke: gridCol }));
+          svg.appendChild(svgEl('text', { x: xx, y: B + 14, fill: muted, 'font-size': 9.8, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, tk + 'ms'));
+        });
+
+        r11.forEach(function(r, idx) {
+          var y = T + idx * rowH + rowH * 0.5;
+          var x50 = xOf(Math.max(0, r.added_p50_ms || 0));
+          var x95 = xOf(r.added_p95_ms || 0);
+          var x99 = xOf(r.added_p99_ms || 0);
+          var col = (r.added_p99_ms || 99) < 20 ? cVar('--emerald') : ((r.added_p99_ms || 99) < 45 ? cVar('--blue') : cVar('--red'));
+
+          svg.appendChild(svgEl('text', { x: L - 8, y: y + 3.5, fill: ink, 'font-size': 10.5, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, r.variant));
+          svg.appendChild(svgEl('line', { x1: x50, y1: y, x2: x99, y2: y, stroke: col, 'stroke-width': 2.4 }));
+          svg.appendChild(svgEl('circle', { cx: x50, cy: y, r: 3, fill: cVar('--surface'), stroke: col, 'stroke-width': 1.6 }));
+          svg.appendChild(svgEl('circle', { cx: x95, cy: y, r: 3.5, fill: col, opacity: 0.7 }));
+          svg.appendChild(svgEl('circle', { cx: x99, cy: y, r: 4.8, fill: col }));
+          svg.appendChild(svgEl('text', { x: x99 + 8, y: y + 3.5, fill: ink, 'font-size': 10, 'font-family': 'ui-monospace,monospace' }, r.added_p99_ms + 'ms (' + r.dl_mbps + 'M)'));
+        });
+        svg.appendChild(svgEl('text', { x: L, y: 14, fill: muted, 'font-size': 10 }, 'Stem spans Added p50 (open) -> p95 -> p99 (solid) RTT'));
+        h11.appendChild(svg);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 9. Safety / Cost / Classifier Gate
+    // ------------------------------------------------------------------
+    function renderSafetyCostClassifier(saf, cost, d1, d2) {
+      // Safety & S6
+      var sHost = clearEl('safetyGates');
+      if (!saf || (!saf.fault_results && !(saf.s6_runs && saf.s6_runs.length))) {
+        emptyBox('safetyGates', 'NO MEASURED DATA ON DISK');
+      } else {
+        var sb = document.getElementById('safBadges');
+        if (sb) sb.innerHTML = '<span class="badge ' + saf.label + '">' + saf.label + '</span><span class="badge PASS">H4 PASS</span>';
+        var fr = saf.fault_results || {};
+        var html = '';
+        if (fr.s5_kill9_restore_s !== undefined) {
+          var pct = Math.min(100, (fr.s5_kill9_restore_s / 3.0) * 100);
+          html += '<div class="gate-row"><span>S5 kill -9 restore</span><div class="gate-track"><div class="gate-fill" style="width:' + pct + '%;background:var(--emerald)"></div></div><strong class="mono">' + fr.s5_kill9_restore_s + 's / 3.0s</strong></div>';
+          html += '<div class="gate-row"><span>Malformed tc rollback</span><div class="gate-track"><div class="gate-fill" style="width:100%;background:var(--emerald)"></div></div><strong class="mono">' + (fr.malformed_tc_rolled_back ? 'ROLLED BACK' : 'FAIL') + '</strong></div>';
+          html += '<div class="gate-row"><span>F1/F2 Fault Revert</span><div class="gate-track"><div class="gate-fill" style="width:100%;background:var(--emerald)"></div></div><strong class="mono">' + fr.f1_detected + '/' + fr.total_seeds + ', ' + fr.f2_detected + '/' + fr.total_seeds + '</strong></div>';
+          html += '<div class="gate-row"><span>F3 Confounder / F4 Freeze</span><div class="gate-track"><div class="gate-fill" style="width:100%;background:var(--blue)"></div></div><strong class="mono">' + fr.f3_inconclusive + '/' + fr.total_seeds + ' INC, ' + fr.f4_freeze + '/' + fr.total_seeds + ' FRZ</strong></div>';
+        }
+        (saf.s6_runs || []).forEach(function(r) {
+          var gp = Math.min(100, ((r.max_ndp_gap_s || 0) / 1.0) * 100);
+          html += '<div class="gate-row"><span>S6 IPv6 NDP (' + r.arm + ')</span><div class="gate-track"><div class="gate-fill" style="width:' + gp + '%;background:var(--orange)"></div></div><strong class="mono">' + r.max_ndp_gap_s + 's / 1.0s (' + r.rx + '/' + r.tx + ')</strong></div>';
+        });
+        sHost.innerHTML = html;
+      }
+
+      // Cost
+      if (!cost || !cost.length) {
+        emptyBox('costChart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var cb = document.getElementById('costBadges');
+        if (cb) cb.innerHTML = '<span class="badge EMULATED">VM x86_64</span><span class="badge FAIL">S7 ROUTER BLOCKED</span>';
+        var cHost = clearEl('costChart');
+        var h = '<table><thead><tr><th>Arm (n=5)</th><th class="num">CPU % (1 core)</th><th class="num">Peak RSS</th><th class="num">p99 (ms)</th></tr></thead><tbody>';
+        cost.forEach(function(c) {
+          var cpuW = Math.min(100, ((c.cpu_med || 0) / 20.0) * 100);
+          h += '<tr><td><span class="arm-pill arm-' + c.arm + '">' + c.arm + '</span></td>' +
+            '<td class="num"><strong>' + c.cpu_med + '%</strong> <span style="color:var(--muted)">(' + c.cpu_min + '..' + c.cpu_max + ')</span>' +
+            '<div class="gate-track" style="height:5px;margin-top:3px"><div class="gate-fill" style="width:' + cpuW + '%;background:' + armColor(c.arm) + '"></div></div></td>' +
+            '<td class="num">' + c.rss_med + ' MiB</td><td class="num">' + c.p99_med + ' ms</td></tr>';
+        });
+        h += '</tbody></table><div class="insight-bar warn" style="margin-top:10px"><strong>S7 Gate:</strong> Physical embedded ARM router CPU (&le; +2% vs A1) remains <code>BLOCKED</code> without sudo/hardware.</div>';
+        cHost.innerHTML = h;
+      }
+
+      // Classifier D1 / D2
+      if (!d1 && !d2) {
+        emptyBox('clfChart', 'NO MEASURED DATA ON DISK');
+      } else {
+        var clfb = document.getElementById('clfBadges');
+        if (clfb) clfb.innerHTML = '<span class="badge SYNTHETIC">SYNTHETIC D1 ONLY</span><span class="badge PENDING">tc-eBPF PLANNED</span>';
+        var clfHost = clearEl('clfChart');
+        var ch = '';
+        if (d1 && d1.streams && d1.streams.length) {
+          ch += '<div class="table-wrap"><table style="font-size:11px"><thead><tr><th>D1 Stream</th><th class="num">N</th><th>B0</th><th>B1</th><th class="num">us</th></tr></thead><tbody>';
+          d1.streams.forEach(function(s) {
+            ['10', '20', '100'].forEach(function(nKey) {
+              var row = s.by_packet_count && s.by_packet_count[nKey];
+              if (!row) return;
+              var b1Short = row.b1_metadata_only === 'INTERACTIVE_REALTIME' ? 'REALTIME' : row.b1_metadata_only;
+              var b0Short = row.b0_port_only === 'BEST_EFFORT' ? 'BE' : row.b0_port_only;
+              ch += '<tr><td><code>' + s.stream.replace('SYNTHETIC_D1_', '') + '</code></td>' +
+                '<td class="num">' + nKey + '</td><td>' + b0Short + '</td>' +
+                '<td><strong>' + b1Short + '</strong></td>' +
+                '<td class="num">' + row.feature_plus_classify_us + '</td></tr>';
+            });
+          });
+          ch += '</tbody></table></div>';
+        }
+        if (d2) {
+          ch += '<div class="insight-bar warn" style="margin-top:8px"><strong>D2 Real-Traffic Gate:</strong> <code>' + d2.total_sanitized_flows + '</code> / 150 flows per class captured (<code>ml_gate_valid=' + d2.ml_gate_valid + '</code>). B1 ships deterministic; no D2/D3 accuracy claimed.</div>';
+        }
+        clfHost.innerHTML = ch;
+      }
+    }
+
+    function renderAllCharts() {
+      document.querySelectorAll('img.asset-img').forEach(function(im) {
+        var s = im.getAttribute('src') || '';
+        if (!s || s.indexOf('data:image/') !== 0) {
+          var box = im.closest('.icon-mount, .sec-icon-badge, .arch-img-frame');
+          if (box) box.style.display = 'none';
+          else im.style.display = 'none';
+        }
+      });
+      renderArchMap();
+      renderStepModule(D.s2, 'S2', 's2');
+      renderStepModule(D.s2b, 'S2b', 's2b');
+      renderR1(D.r1_backlog);
+      renderR2(D.r2_guard);
+      renderS1xAndForest(D.s1x_stats);
+      renderS3(D.s3_fairness);
+      renderS4AndR11(D.s4_lease, D.r11);
+      renderSafetyCostClassifier(D.safety_s6, D.cpu_cost, D.d1, D.d2);
+    }
+
+    renderAllCharts();
+
+    // ------------------------------------------------------------------
+    // Per-Run Explorer Filter & Numeric Sort
+    // ------------------------------------------------------------------
     var currentScen = 'ALL';
-    function filterScen(scen, btn) {
+    var sortState = { col: -1, asc: true };
+
+    window.filterScen = function(scen, btn) {
       currentScen = scen;
       document.querySelectorAll('.filters .btn').forEach(function(b) { b.classList.remove('active'); });
       if (btn) btn.classList.add('active');
       applyFilters();
-    }
-    function applyFilters() {
+    };
+
+    window.applyFilters = function() {
       var q = (document.getElementById('runSearch').value || '').toLowerCase();
+      var armF = document.getElementById('armFilter').value;
+      var safF = document.getElementById('safetyFilter').value;
+      var vis = 0;
       document.querySelectorAll('#runsTable tbody tr').forEach(function(tr) {
+        if (tr.cells.length < 11) { tr.style.display = ''; return; }
         var txt = tr.innerText.toLowerCase();
-        var scenCell = (tr.cells[2] ? tr.cells[2].innerText : '').toUpperCase();
-        var matchScen = (currentScen === 'ALL') || scenCell.indexOf(currentScen.toUpperCase()) !== -1;
+        var scenCell = tr.cells[2].innerText.trim().toUpperCase();
+        var armCell = tr.cells[3].innerText.trim();
+        var safCell = tr.cells[10].innerText.trim().toUpperCase();
+        var matchScen = currentScen === 'ALL' || scenCell === currentScen.toUpperCase() || scenCell.indexOf(currentScen.toUpperCase()) !== -1;
+        var matchArm = armF === 'ALL' || armCell === armF;
+        var matchSaf = safF === 'ALL' || safCell.indexOf(safF) !== -1;
         var matchText = !q || txt.indexOf(q) !== -1;
-        tr.style.display = (matchScen && matchText) ? '' : 'none';
+        var show = matchScen && matchArm && matchSaf && matchText;
+        tr.style.display = show ? '' : 'none';
+        if (show) vis++;
       });
-    }
+      var vc = document.getElementById('visCount');
+      if (vc) vc.textContent = String(vis);
+    };
+
+    window.sortTable = function(colIdx, numeric) {
+      var tbody = document.querySelector('#runsTable tbody');
+      if (!tbody) return;
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      if (rows.length <= 1 && rows[0] && rows[0].cells.length < 11) return;
+      var asc = sortState.col === colIdx ? !sortState.asc : !numeric;
+      sortState = { col: colIdx, asc: asc };
+      rows.sort(function(a, b) {
+        var ca = a.cells[colIdx], cb = b.cells[colIdx];
+        if (numeric) {
+          var va = parseFloat(ca.getAttribute('data-sort'));
+          var vb = parseFloat(cb.getAttribute('data-sort'));
+          if (isNaN(va) && isNaN(vb)) return 0;
+          if (isNaN(va)) return 1;
+          if (isNaN(vb)) return -1;
+          return asc ? va - vb : vb - va;
+        }
+        var ta = ca.innerText.trim().toLowerCase();
+        var tb = cb.innerText.trim().toLowerCase();
+        return asc ? ta.localeCompare(tb) : tb.localeCompare(ta);
+      });
+      rows.forEach(function(r) { tbody.appendChild(r); });
+    };
+  })();
   </script>
 </body>
 </html>

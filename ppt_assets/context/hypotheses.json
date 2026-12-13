@@ -1,0 +1,27 @@
+[
+  {
+    "id": "H1",
+    "status": "PASS",
+    "detail": "EMULATED S2 (n=8 seeds 203..210): down=0.83s (<=3), up=8.01s (<=30), upper95=0.297 (<=1.10), gp_ratio=0.973 (>=0.90)"
+  },
+  {
+    "id": "H2",
+    "status": "FAIL",
+    "detail": "EMULATED S1x (n=10 paired seeds 101-110): holm_p=0.08398 (<0.05), rel_reduction=33.1% (>=25%), ci_lo=28.92ms (>0), bulk_ratio=1.024 (>=0.90); exact Wilcoxon p=0.08398, Holm p=0.08398 (H2 PASS requires Holm p<0.05 AND CI>0 AND effect>=25%)"
+  },
+  {
+    "id": "H3",
+    "status": "PASS",
+    "detail": "EMULATED S3-lite (n=8 prereg-v4 seeds 301..308): A3b sat_jain=0.9962 (>=0.95), min_sat=0.866 (>=0.80), A3b vs A1s updater 2.33->6.41M (Holm p=0.02344); S1x min bulk_share=0.753"
+  },
+  {
+    "id": "H4",
+    "status": "PASS",
+    "detail": "EMULATED S5+F1-F4+S6: restore=1.796s (<=3s), unshaped=0.0s (<=1s), F1/F2=20/20, F3=10/10 INCONCLUSIVE, F4=10/10 FREEZE, S6 IPv6 NDP gap=0.427s (<=1.0s)"
+  },
+  {
+    "id": "H5",
+    "status": "PENDING",
+    "detail": "COULD tier: optional ML gate not attempted; deterministic B1 ships per pre-registered rule"
+  }
+]

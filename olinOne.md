@@ -11,7 +11,7 @@
 
 Software networking projects fail for two classic reasons: either the code works on paper ("slidesware") and collapses when packets hit a real Linux kernel, or the team hides failed experiments and invents optimistic numbers. **HARP-QoS** was designed from day one to avoid both traps.
 
-Before you read a single line of Python or `tc`, memorize the **Three Evidence Labels** enforced across this entire repository ([AGENTS.md](AGENTS.md), [RULES.md](RULES.md)):
+Before you read a single line of Python or `tc`, memorize the **Three Evidence Labels** enforced across this entire repository ([docs/CLAIMS_VS_EVIDENCE.md](docs/CLAIMS_VS_EVIDENCE.md)):
 
 1. **`SYNTHETIC`** — Output from a pure mathematical or software-in-the-loop (SIL) queue model (such as [src/harp_qos/synthetic.py](src/harp_qos/synthetic.py)). Useful for checking control-loop logic in milliseconds, **never** reported as network performance.
 2. **`EMULATED`** — Output measured from real Linux kernel sockets, real TCP/UDP congestion control, real `sch_cake`, `sch_netem`, `sch_tbf`, `ifb`, `act_ctinfo`, and `nftables` executing inside isolated Linux network namespaces (`unshare -r -m -n` or `ip netns`). Every raw file lives untouched under `results/raw/<run>/`.
